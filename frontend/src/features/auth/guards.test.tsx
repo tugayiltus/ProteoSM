@@ -31,4 +31,13 @@ describe('route guards', () => {
     expect(await screen.findByRole('heading', { name: 'Merhaba, Ayşe' })).toBeInTheDocument();
     expect(screen.queryByText('Yönetim paneli')).not.toBeInTheDocument();
   });
+
+  it('shows the forbidden page and keeps the URL when an employee opens a staff page', async () => {
+    mockApi({ 'GET /api/v1/auth/me': { status: 200, body: EMPLOYEE_ME } });
+
+    const { router } = renderRoute('/workspace');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bu sayfayı görme yetkiniz yok' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/workspace');
+  });
 });

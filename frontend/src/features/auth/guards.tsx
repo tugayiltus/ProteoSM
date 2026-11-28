@@ -27,11 +27,14 @@ export function RequireSession({ children }: PropsWithChildren) {
   return <SessionContext value={me.data}>{children}</SessionContext>;
 }
 
-/** Other roles go home, or see the 403 page when `forbidden` is set (pages whose entry they never see, e.g. reports). */
-export function RequireRole({ roles, forbidden = false, children }: PropsWithChildren<{ roles: readonly Role[]; forbidden?: boolean }>) {
+/**
+ * Other roles see the 403 page, so a typed or shared URL never lands silently on another page.
+ * `handOver` sends them home instead: the admin entry passes other roles to the user application (ADR-0038).
+ */
+export function RequireRole({ roles, handOver = false, children }: PropsWithChildren<{ roles: readonly Role[]; handOver?: boolean }>) {
   const me = useSession();
   if (!roles.includes(me.role)) {
-    return forbidden ? <ForbiddenPage /> : <Navigate to={ROUTES.home} replace />;
+    return handOver ? <Navigate to={ROUTES.home} replace /> : <ForbiddenPage />;
   }
   return children;
 }

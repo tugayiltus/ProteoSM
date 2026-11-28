@@ -21,7 +21,7 @@ export const adminPages: RouteObject[] = [
       {
         path: ROUTES.admin,
         element: (
-          <RequireRole roles={ADMIN_ONLY}>
+          <RequireRole roles={ADMIN_ONLY} handOver>
             <Outlet />
           </RequireRole>
         ),

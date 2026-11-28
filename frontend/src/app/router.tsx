@@ -112,7 +112,7 @@ export const userPages: RouteObject[] = [
               {
                 // Employees never see the entry; a direct URL shows the 403 page instead of silently going home.
                 element: (
-                  <RequireRole roles={IT_STAFF_OR_ADMIN} forbidden>
+                  <RequireRole roles={IT_STAFF_OR_ADMIN}>
                     <Outlet />
                   </RequireRole>
                 ),
