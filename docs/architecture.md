@@ -121,7 +121,7 @@ One Linux host with Docker Engine and Compose v2 (ADR-0024). `tools/deploy.sh` r
 builds `proteosm-api` and `proteosm-worker` (tags: Git short hash, `latest`), runs `compose up` and
 waits for health through nginx. Settings come from `deploy/.env` (template `deploy/.env.example`);
 the images hold no secrets and run as non-root `app`. Postgres is not published to the host. Full
-procedure, rollback and the Proteone to ProteoSM move: `docs/operations.md`.
+procedure, rollback and the move from the former product name: `docs/operations.md`.
 
 Local development: `tools/run.sh` or `tools/dev-service.sh` (API `http://localhost:5311`, web
 `http://proteosm.localhost:5310`, Worker writes `.eml` files to `tmp/email-pickup`).
