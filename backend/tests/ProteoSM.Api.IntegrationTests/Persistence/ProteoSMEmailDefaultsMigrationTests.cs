@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
+using ProteoSM.Infrastructure.Persistence;
 using ProteoSM.Infrastructure.Persistence.Migrations;
 
 namespace ProteoSM.Api.IntegrationTests.Persistence;
@@ -23,6 +24,7 @@ public sealed class ProteoSMEmailDefaultsMigrationTests(PostgresDatabase databas
         await using var db = database.CreateDbContext();
         var migrator = db.GetService<IMigrator>();
         await migrator.MigrateAsync(BeforeMigration, Ct);
+        await RestoreFormerDefaultsAsync(db);
         var before = await db.EmailTemplates.AsNoTracking().ToDictionaryAsync(t => t.EventType, Ct);
         Assert.Contains("Proteone", before[Activation].Body, StringComparison.Ordinal);
         await db.Database.ExecuteSqlRawAsync("UPDATE email_templates SET body = {0} WHERE event_type = {1}", [EditedBody, PasswordReset], Ct);
@@ -48,6 +50,7 @@ public sealed class ProteoSMEmailDefaultsMigrationTests(PostgresDatabase databas
         await using var db = database.CreateDbContext();
         var migrator = db.GetService<IMigrator>();
         await migrator.MigrateAsync(BeforeMigration, Ct);
+        await RestoreFormerDefaultsAsync(db);
         await db.Database.ExecuteSqlRawAsync("UPDATE email_templates SET subject = 'Özel konu' WHERE event_type = {0}", [Activation], Ct);
         var body = await db.EmailTemplates.AsNoTracking().Where(t => t.EventType == Activation).Select(t => t.Body).SingleAsync(Ct);
 
@@ -63,5 +66,16 @@ public sealed class ProteoSMEmailDefaultsMigrationTests(PostgresDatabase databas
     {
         var types = ProteoSMEmailDefaults.Defaults.Select(d => d.EventType).ToList();
         Assert.Equal(types.Count, types.Distinct().Count());
+    }
+
+    // Both tests share one database, and Down only reverts unedited rows, so an edit left by the other test would
+    // survive the step back. Writing the former defaults makes each test independent of run order.
+    private static async Task RestoreFormerDefaultsAsync(AppDbContext db)
+    {
+        foreach (var (eventType, subject, body) in ProteoSMEmailDefaults.Defaults)
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "UPDATE email_templates SET subject = {0}, body = {1} WHERE event_type = {2}", [subject, body, eventType], Ct);
+        }
     }
 }
