@@ -69,9 +69,10 @@ Run through `tools/` scripts.
 
 ## Docs
 - `README.md` — overview, architecture, commands, quality gates.
-- Docs change only on request (`~/.claude/guides/docs-updates.md`); after a code change, name the doc that needs a line and stop.
+- Docs change only on request (`~/.claude/guides/core/docs-updates.md`); after a code change, name the doc that needs a line and stop.
 - `capabilities.md` — authoritative feature + tech-stack reference; ends with the `DOC-BASELINE` marker.
 - `SECURITY.md` — security policy and posture.
+- `docs/architecture.md` — C4 context + container diagrams (Mermaid).
 - `docs/operations.md` — operator manual (install, update/rollback, backup, restore, keys). `docs/release/` — acceptance, performance, restore-drill evidence.
 - User guide in `docs/user-guides/`. When asked to edit: update `PROGRESS.md`, regenerate `combined.md` / `combined.pdf` via `tools/build-user-guide.sh` (PDF only if a guide page changed; always A4).
 

@@ -104,6 +104,7 @@ Requires a running local PostgreSQL 17 (`brew services start postgresql@17`). Lo
 
 - [`capabilities.md`](capabilities.md) — features and tech stack
 - [`SECURITY.md`](SECURITY.md) — security policy
+- [`docs/architecture.md`](docs/architecture.md) — C4 context and container diagrams
 - [`docs/adr/`](docs/adr/README.md) — architecture decisions
 - [`docs/operations.md`](docs/operations.md) — operator manual (install, update, rollback, backup, restore, keys)
 - [`docs/release/`](docs/release/acceptance.md) — acceptance evidence, `performance.md`, `restore-drill.md`, `directory-contract-test.md`
