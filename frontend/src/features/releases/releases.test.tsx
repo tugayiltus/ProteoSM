@@ -122,6 +122,7 @@ describe('releases', () => {
   it('is not open to employees', async () => {
     mockApi(routes(EMPLOYEE_ME));
     const { router } = renderRoute('/releases');
-    await waitFor(() => expect(router.state.location.pathname).not.toBe('/releases'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bu sayfayı görme yetkiniz yok' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/releases');
   });
 });

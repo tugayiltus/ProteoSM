@@ -78,10 +78,11 @@ describe('AssetsPage', () => {
     });
   });
 
-  it('sends employees back to the home page', async () => {
+  it('shows employees the forbidden page', async () => {
     mockApi({ 'GET /api/v1/auth/me': { status: 200, body: EMPLOYEE_ME } });
     const { router } = renderRoute('/assets');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bu sayfayı görme yetkiniz yok' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/assets');
   });
 });

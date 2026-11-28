@@ -65,6 +65,7 @@ describe('ServicesPage', () => {
     mockApi(serviceRoutes({ 'GET /api/v1/auth/me': { status: 200, body: EMPLOYEE_ME } }) as never);
     const { router } = renderRoute('/services');
 
-    await waitFor(() => expect(router.state.location.pathname).not.toBe('/services'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bu sayfayı görme yetkiniz yok' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/services');
   });
 });

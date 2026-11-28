@@ -20,7 +20,8 @@ describe('ArticleEditorPage', () => {
     mockApi({ 'GET /api/v1/auth/me': { status: 200, body: EMPLOYEE_ME }, ...kbRoutes() });
     const { router } = renderRoute('/kb/new');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bu sayfayı görme yetkiniz yok' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/kb/new');
     expect(screen.queryByLabelText('Başlık')).not.toBeInTheDocument();
   });
 
