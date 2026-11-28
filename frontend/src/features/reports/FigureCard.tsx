@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import { figureListHref, type ReportFigure, type ReportName } from './api';
 import { chartHeight } from './chartSize';
 import { bucketLabel, describeFigure, formatNumber, metricLabel } from './formatMetric';
-import { companyToday, periodText } from './period';
 import type { ReportFilterValues } from './useReportFilter';
 
 // Chart.js stays out of the page chunk: it loads with the first distribution card (vendor-charts).
@@ -36,7 +35,6 @@ const WITHOUT_LIST: ReadonlySet<string> = new Set(['by_service']);
 export function FigureCard({ report, figure, filter }: FigureCardProps) {
   const { t } = useTranslation('reports');
   const view = describeFigure(figure);
-  const period = periodText(filter, companyToday());
   const title = metricLabel(figure.metric);
   const hasList = !WITHOUT_LIST.has(figure.metric);
   const titleId = useId();
@@ -49,9 +47,8 @@ export function FigureCard({ report, figure, filter }: FigureCardProps) {
       <article aria-labelledby={titleId} aria-describedby={view.headline !== null ? headlineId : undefined}>
         <VStack gap={2}>
           <Heading level={2} id={titleId}>
-            {view.isEmpty || !hasList ? title : <Link href={figureListHref(report, figure.metric, filter)}>{title}</Link>}
+            {!hasList ? title : <Link href={figureListHref(report, figure.metric, filter)}>{title}</Link>}
           </Heading>
-          {view.isEmpty && <Text type="supporting">{period === null ? t('figure.empty') : t('figure.emptyForPeriod', { period })}</Text>}
           {view.headline !== null && (
             <Text type="display-3" color="accent" id={headlineId}>
               {view.headline}
@@ -69,7 +66,7 @@ export function FigureCard({ report, figure, filter }: FigureCardProps) {
             </MetadataList>
           )}
           {view.note !== null && <Text type="supporting">{view.note}</Text>}
-          {figure.shape === 'ratio' && figure.denominator !== null && !view.isEmpty && (
+          {figure.shape === 'ratio' && figure.denominator !== null && (
             <Link href={figureListHref(report, figure.metric, filter, '', 'denominator')}>{t('figure.openDenominator', { count: figure.denominator })}</Link>
           )}
           {bars.length > 0 && (

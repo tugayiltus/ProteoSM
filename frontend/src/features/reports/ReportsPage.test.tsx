@@ -55,8 +55,10 @@ describe('ReportsPage', () => {
     mockApi(routes());
     renderRoute('/reports/incidents');
 
-    const card = await screen.findByRole('article', { name: 'İlk yanıt süresi' });
+    const card = await screen.findByRole('article', { name: 'Kayıt olmayan göstergeler' });
     expect(within(card).getByText('Son 30 gün için kayıt yok.')).toBeInTheDocument();
+    expect(within(card).getByText('İlk yanıt süresi')).toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'İlk yanıt süresi' })).not.toBeInTheDocument();
     const ratio = screen.getByRole('link', { name: 'SLA uyumu' }).closest('article') as HTMLElement;
     expect(within(ratio).getByText('%75')).toBeInTheDocument();
     expect(within(ratio).getByText('3 / 4')).toBeInTheDocument();
@@ -114,13 +116,14 @@ describe('ReportsPage', () => {
     expect(from).not.toHaveValue('2026-05-10');
   });
 
-  it('names the period on an empty card instead of linking to an empty list', async () => {
+  it('groups figures without data in one card that names the period and links to no empty list', async () => {
     const empty = { ...INCIDENTS, figures: [{ ...SLA_COMPLIANCE, value: null, numerator: 0, denominator: 0 }] };
     mockApi({ ...routes(), 'GET /api/v1/reports/incidents': { status: 200, body: empty } });
     renderRoute(`/reports/incidents?${RANGE}`);
 
-    const card = await screen.findByRole('article', { name: 'SLA uyumu' });
+    const card = await screen.findByRole('article', { name: 'Kayıt olmayan göstergeler' });
     expect(within(card).getByText('1 Eyl 2026 – 30 Eyl 2026 için kayıt yok.')).toBeInTheDocument();
+    expect(within(card).getByText('SLA uyumu')).toBeInTheDocument();
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
   });
 

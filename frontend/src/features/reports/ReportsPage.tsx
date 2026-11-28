@@ -26,7 +26,9 @@ import { Icons } from '../../shared/ui/icons';
 
 import { ActiveFilterChips } from './ActiveFilterChips';
 import { DEFAULT_REPORT, isReportName, REPORT_NAMES, useReport, type ReportName } from './api';
+import { EmptyFiguresCard } from './EmptyFiguresCard';
 import { FigureCard } from './FigureCard';
+import { describeFigure } from './formatMetric';
 import { PeriodPicker } from './PeriodPicker';
 import { ReportFilterBar } from './ReportFilterBar';
 import { activeFilterKeys, filterQuery, readReportFilter, REPORT_FILTER_FIELDS, useReportFilter, type ReportFilterKey } from './useReportFilter';
@@ -74,6 +76,9 @@ function ReportView({ report }: { report: ReportName }) {
   const { t: tc } = useTranslation();
   const isPhone = useIsPhone();
   const activeCount = activeFilterKeys(filter).length;
+  const figures = result.data?.figures ?? [];
+  const dataFigures = figures.filter((figure) => !describeFigure(figure).isEmpty);
+  const emptyFigures = figures.filter((figure) => describeFigure(figure).isEmpty);
   const setKeys = (Object.keys(filter) as ReportFilterKey[]).filter((key) => filter[key] !== undefined);
   const staysKeys = setKeys.filter((key) => REPORT_NAMES.some((other) => other !== report && REPORT_FILTER_FIELDS[other].includes(key)));
   const onlyHereKeys = setKeys.filter((key) => !staysKeys.includes(key));
@@ -109,9 +114,10 @@ function ReportView({ report }: { report: ReportName }) {
             <EmptyState message={t('page.empty')} />
           ) : (
             <Grid columns={FIGURE_COLUMNS} gap={4} align="start" aria-busy={result.isPlaceholderData}>
-              {result.data.figures.map((figure) => (
+              {dataFigures.map((figure) => (
                 <FigureCard key={figure.metric} report={report} figure={figure} filter={filter} />
               ))}
+              {emptyFigures.length > 0 && <EmptyFiguresCard figures={emptyFigures} filter={filter} />}
             </Grid>
           )}
         </>
