@@ -63,7 +63,8 @@ function SeatList({ licence, released }: { licence: LicenceDetail; released: boo
               <ListItem
                 key={seat.id}
                 label={target}
-                description={t(released ? 'detail.releasedAt' : 'detail.assignedAt', { date: formatDateTime(seat.releasedAt ?? seat.assignedAt) })}
+                // A string description is cut to one line; text in a node wraps beside the release button.
+                description={<Text type="supporting">{t(released ? 'detail.releasedAt' : 'detail.assignedAt', { date: formatDateTime(seat.releasedAt ?? seat.assignedAt) })}</Text>}
                 endContent={
                   released ? undefined : (
                     <HStack gap={2} vAlign="center" wrap="wrap">

@@ -82,15 +82,20 @@ function History({ movements }: { movements: AssetMovementItem[] }) {
         <ListItem
           key={movement.id}
           label={t(`movements.${movement.kind}`)}
-          description={[
-            formatDateTime(movement.occurredAt),
-            movement.userName && t('detail.to', { name: movement.userName }),
-            movement.userResponsibilityRetained && t('detail.retained'),
-            movement.reason,
-            movement.actorName && t('detail.by', { name: movement.actorName }),
-          ]
-            .filter(Boolean)
-            .join(META_SEPARATOR)}
+          // A string description is cut to one line; text in a node wraps, so the phone shows the whole entry.
+          description={
+            <Text type="supporting" wordBreak="break-word">
+              {[
+                formatDateTime(movement.occurredAt),
+                movement.userName && t('detail.to', { name: movement.userName }),
+                movement.userResponsibilityRetained && t('detail.retained'),
+                movement.reason,
+                movement.actorName && t('detail.by', { name: movement.actorName }),
+              ]
+                .filter(Boolean)
+                .join(META_SEPARATOR)}
+            </Text>
+          }
         />
       ))}
     </List>
