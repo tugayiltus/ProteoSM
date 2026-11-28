@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Deploys the ProteoSM stack (ADR-0024): quality gates, image build, fresh third-party images, then compose up (migrate
 # runs before api/worker), then waits until the API answers through nginx. The deployed tag (Git short hash) is
-# recorded in deploy/.version, so later tools/compose.sh calls keep using it. Refuses a working tree with uncommitted
+# recorded in deploy/.version only after that health check passed, so later tools/compose.sh calls keep using the
+# last known-good tag; a failed health check leaves the previous tag there and prints the rollback command. Refuses a working tree with uncommitted
 # changes. --skip-gates skips lint and tests (explicit only). --fresh-install starts an empty stack on a host that
 # still holds the data of a Proteone stack while the ProteoSM database is missing or empty (refused otherwise;
 # tools/lib/move-guard.sh, docs/operations.md, "Proteone to ProteoSM move").
@@ -56,8 +57,9 @@ fi
 tools/docker-build.sh
 version="$(git rev-parse --short HEAD)"
 previous="$(cat "$VERSION_FILE" 2>/dev/null || true)"
-echo "$version" > "$VERSION_FILE"
-echo "Deploying $version (previous: ${previous:-none}); recorded in $VERSION_FILE."
+echo "Deploying $version (previous: ${previous:-none})."
+# The new tag goes through the environment; deploy/.version keeps the known-good tag until the health check passed.
+export PROTEOSM_VERSION="$version"
 tools/compose.sh pull "${THIRD_PARTY_SERVICES[@]}"
 tools/compose.sh up -d --remove-orphans
 
@@ -65,7 +67,8 @@ https_port="$(env_value "$ENV_FILE" HTTPS_PORT)"
 https_port="${https_port:-$DEFAULT_HTTPS_PORT}"
 for ((second = 0; second < READY_TIMEOUT_SECONDS; second++)); do
   if curl -fsSk -o /dev/null "https://localhost:$https_port$HEALTH_PATH"; then
-    echo "ProteoSM is up on https://localhost:$https_port"
+    echo "$version" > "$VERSION_FILE"
+    echo "ProteoSM is up on https://localhost:$https_port; $version recorded in $VERSION_FILE."
     exit 0
   fi
   sleep 1
@@ -73,4 +76,7 @@ done
 
 echo "Timed out waiting for $HEALTH_PATH through nginx; see tools/compose.sh logs" >&2
 tools/compose.sh ps >&2
+echo "$VERSION_FILE still names ${previous:-no tag}. Rollback (docs/operations.md, Rollback): without a new migration," >&2
+echo "  PROTEOSM_VERSION=${previous:-<previous tag>} tools/compose.sh up -d --remove-orphans" >&2
+echo "with a new migration, restore the pre-update archive with tools/restore.sh." >&2
 exit 1

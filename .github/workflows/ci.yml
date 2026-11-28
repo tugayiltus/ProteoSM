@@ -80,6 +80,11 @@ jobs:
       - name: Build Worker image
         run: docker build --target worker -t proteosm-worker:ci .
 
+      - name: Image smoke
+        run: tools/ci-image-smoke.sh
+        env:
+          PROTEOSM_VERSION: ci
+
       - name: Upload test artifacts
         if: failure()
         uses: actions/upload-artifact@v7

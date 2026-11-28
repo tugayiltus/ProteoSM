@@ -1,4 +1,4 @@
-"""HTTP client for tools/restore-drill.sh (ADR-0025). Python standard library only.
+"""HTTP client for tools/restore-drill.sh (ADR-0025) and tools/ci-image-smoke.sh. Python standard library only.
 
 seed  <base-url> <state.json> <admin-email> <admin-temporary-password>
       Creates data on the source stack: an admin password, an intake team, an employee whose incident carries an
@@ -10,6 +10,10 @@ check <base-url> <state.json>
       Runs the checks against a restored stack and prints one JSON line per check as soon as it is known (CHECK_COUNT
       lines in all). An unreachable stack is a failed check (status UNREACHABLE), never an aborted run. Exits 1 when any
       check failed.
+smoke <base-url> <admin-email> <admin-temporary-password>
+      Signs the first admin in (sets a password), reads /auth/me and waits until every Worker job in WORKER_JOBS has
+      a heartbeat without an error and the worker status is "ok". Prints the seconds the Worker took. Exits 1 on a
+      timeout.
 """
 
 import http.cookiejar
@@ -40,6 +44,11 @@ PROBLEM_CODE_KEY = "code"
 INVALID_CREDENTIALS = "auth.invalid_credentials"
 # Number of rows check() prints; tools/restore-drill.sh asserts it.
 CHECK_COUNT = 5
+# Every job of backend/src/ProteoSM.Worker/Jobs (their JobName); a new job is added here too.
+WORKER_JOBS = {"Cleanup", "EmailSender", "ExportRunner", "LicenceMonitor", "OutboxDispatcher", "SlaMonitor"}
+WORKER_OK = "ok"
+WORKER_WAIT_SECONDS = 120
+WORKER_POLL_SECONDS = 2
 
 
 class Client:
@@ -220,12 +229,33 @@ def check(base, state_path):
     return 0 if failed == 0 else 1
 
 
+def smoke(base, admin_email, admin_temporary):
+    admin = Client(base)
+    admin.sign_in(admin_email, admin_temporary, ADMIN_PASSWORD)
+    me = admin.json("GET", "/auth/me")
+    if me.get("email") != admin_email:
+        raise SystemExit(f"/auth/me answered {me.get('email')!r}, expected {admin_email!r}")
+    started = time.monotonic()
+    workers = None
+    while time.monotonic() - started < WORKER_WAIT_SECONDS:
+        workers = admin.json("GET", "/admin/system/workers")
+        healthy = {job["job"] for job in workers["jobs"] if job["lastError"] is None and not job["stale"]}
+        if workers["status"] == WORKER_OK and WORKER_JOBS <= healthy:
+            print(f"worker_seconds={time.monotonic() - started:.1f}")
+            return 0
+        time.sleep(WORKER_POLL_SECONDS)
+    print(f"Worker not healthy after {WORKER_WAIT_SECONDS} s: {json.dumps(workers)}", file=sys.stderr)
+    return 1
+
+
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command == "seed" and len(sys.argv) == 6:
         seed(*sys.argv[2:6])
     elif command == "check" and len(sys.argv) == 4:
         sys.exit(check(sys.argv[2], sys.argv[3]))
+    elif command == "smoke" and len(sys.argv) == 5:
+        sys.exit(smoke(*sys.argv[2:5]))
     elif command == "check-count" and len(sys.argv) == 2:
         print(CHECK_COUNT)
     else:
