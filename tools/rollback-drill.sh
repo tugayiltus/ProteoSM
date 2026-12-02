@@ -32,8 +32,9 @@ readonly TEMP_PASSWORD_PREFIX="Temporary password (shown once): "
 readonly PILOT_SCALE="0.2"
 readonly REPORT="docs/release/rollback-drill.md"
 readonly LATEST_TAG="latest"
-# EF Core migration builder calls that remove or change what the old code reads or writes.
-readonly DESTRUCTIVE_PATTERN='migrationBuilder\.(DropColumn|DropTable|RenameColumn|RenameTable|AlterColumn|DropIndex|DropForeignKey|Sql)\('
+# EF Core migration builder calls in Up() that remove or change what the old code reads or writes. Raw SQL counts only
+# when it drops, alters, renames or deletes; a backfill UPDATE keeps the old code working.
+readonly DESTRUCTIVE_PATTERN='migrationBuilder\.(DropColumn|DropTable|RenameColumn|RenameTable|AlterColumn|DropIndex|DropForeignKey)\(|migrationBuilder\.Sql\(.*\b(DROP|ALTER|RENAME|DELETE|TRUNCATE)\b'
 
 for file in deploy/certs/proteosm.crt deploy/certs/proteosm.key; do
   if [[ ! -f "$file" ]]; then echo "Missing $file (tools/gen-self-signed-cert.sh for a test host)" >&2; exit 1; fi
@@ -102,7 +103,8 @@ destructive=""
 while IFS= read -r file; do
   [[ -z "$file" ]] && continue
   added_count=$((added_count + 1))
-  if grep -Eq "$DESTRUCTIVE_PATTERN" "$file"; then destructive="${destructive:+$destructive }$(basename "$file")"; fi
+  # Only the Up() body: Down() undoes the migration and always drops what Up() added.
+  if awk '/void Up\(/{up=1} /void Down\(/{up=0} up' "$file" | grep -Eiq "$DESTRUCTIVE_PATTERN"; then destructive="${destructive:+$destructive }$(basename "$file")"; fi
 done <<< "$added"
 if [[ -z "$destructive" ]]; then compatibility="expand-only"; else compatibility="old image incompatible"; fi
 echo "Migrations added: $added_count; destructive: ${destructive:-none}"
@@ -170,7 +172,7 @@ mkdir -p "$(dirname "$REPORT")"
   echo
   echo "## Migrations between N-1 and N"
   echo
-  echo "Added: $added_count. Destructive (\`DropColumn\`, \`DropTable\`, \`Rename*\`, \`AlterColumn\`, \`DropIndex\`, \`DropForeignKey\`, raw \`Sql\`): ${destructive:-none}."
+  echo "Added: $added_count. Destructive (\`DropColumn\`, \`DropTable\`, \`Rename*\`, \`AlterColumn\`, \`DropIndex\`, \`DropForeignKey\`, raw \`Sql\` with \`DROP\`/\`ALTER\`/\`RENAME\`/\`DELETE\`/\`TRUNCATE\`, in \`Up()\` only): ${destructive:-none}."
   echo "Compatibility: **$compatibility**. $([[ "$compatibility" == "expand-only" ]] && echo "A code-only rollback (start the N-1 images) is possible." || echo "Rollback is restore-only: restore the pre-update archive with N-1.")"
   echo
   echo "Times: N migrate ${migrate_seconds} s; N-1 restore (with safety backup, migrate and health wait) ${restore_seconds} s."
