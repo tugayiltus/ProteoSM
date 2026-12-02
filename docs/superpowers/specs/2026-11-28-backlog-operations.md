@@ -54,6 +54,8 @@ Acceptance
 
 Open decisions: expand/contract rule mandatory or advisory; run the drill on every PR or nightly/release only (cost); real nginx in CI or direct API.
 
+Done (2026-12-03): CI image smoke, deploy records the tag after health, `tools/rollback-drill.sh` (`docs/release/rollback-drill.md`). Decisions: expand/contract advisory; drill before a release, not per PR; the drill goes through its stack's nginx.
+
 ## C. Off-server backup, restore elsewhere, RPO/RTO
 
 Gap

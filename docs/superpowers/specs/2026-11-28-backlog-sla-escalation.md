@@ -46,3 +46,11 @@ Kayıt detayı (IT) > Geçmiş
 - One contact per team, or one global contact plus team override?
 - Should the escalation also go to the team lead when the ticket is unassigned (not proposed)?
 - Warning level escalation (before breach): yes or breach only?
+
+## Owner decisions (2026-12-03)
+
+Approved for code by Tugay. Order: 9, 1, 4, 2.
+
+- One global escalation contact; a team can set its own contact that overrides it.
+- Escalation mail on breach only; the warning level stays on screen.
+- No extra mail to the team lead for unassigned tickets (default taken: not proposed).

@@ -47,3 +47,11 @@ Kayıt detayı: SLA rozeti  "İlk yanıt 22 dk kaldı  (VPN P2)"
 - Request type vs service precedence (proposed: request type wins).
 - Re-target running timers when the service changes? (not proposed)
 - Per-service business hours beyond "7/24"?
+
+## Owner decisions (2026-12-03)
+
+Approved for code by Tugay. Order: 9, 1, 4, 2.
+
+- Request type target wins over the service target; then the service; then the default.
+- Per-service hours: only a "7/24" switch; otherwise the general business calendar.
+- Running timers are not re-targeted when the service changes (default taken: not proposed).

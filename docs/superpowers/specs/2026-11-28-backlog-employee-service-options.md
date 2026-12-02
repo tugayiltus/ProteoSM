@@ -45,3 +45,11 @@ Bir şey istiyorum
 - Free admin-written options (proposed) or generated from request types automatically?
 - Do options also cover incidents ("VPN bağlanmıyor"), or requests only in v1?
 - Show expected duration (from SLA)? Not proposed: it leaks SLA design.
+
+## Owner decisions (2026-12-03)
+
+Approved for code by Tugay. Order: 9, 1, 4, 2.
+
+- Options cover requests only in v1; incidents later.
+- Admin writes each option and maps it to a request type (no automatic generation).
+- Expected duration (SLA) is not shown (default taken: proposed).

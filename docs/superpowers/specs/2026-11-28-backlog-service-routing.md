@@ -53,3 +53,11 @@ Ticket detail (IT): `Hizmet: VPN   Ekip: Ağ Ekibi   (Yönlendirme: hizmetten)`.
 - Fallback when the owner team has no active member: default team (proposed) or still the owner team?
 - Should the desk see a "yönlendirme düzeltme" count in reports (tickets moved right after routing)?
 - Is a per-category fallback needed when no service is picked (not proposed)?
+
+## Owner decisions (2026-12-03)
+
+Approved for code by Tugay. Order: 9, 1, 4, 2.
+
+- Owner team without an active member: the ticket goes to the default team.
+- No "routing correction" count in reports in v1 (default taken).
+- No per-category fallback when no service is picked (default taken: not proposed).
