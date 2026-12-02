@@ -71,7 +71,7 @@ Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `
    tools/deploy.sh --skip-gates   # or tools/deploy.sh to run tools/lint.sh and tools/test.sh first
    ```
 
-   It refuses when `deploy/certs/proteosm.crt`, `deploy/certs/proteosm.key` or `deploy/.env` is missing, or when the working tree has uncommitted changes (the image tag must name the code it holds). It builds both images on fresh base images (`tools/docker-build.sh`, tags `<git short hash>` and `latest`), records the hash in `deploy/.version` (git-ignored), pulls `postgres` and `nginx`, runs `tools/compose.sh up -d --remove-orphans` and waits up to 180 s for `https://localhost:<HTTPS_PORT>/api/v1/health` through nginx. Exit 0 prints `ProteoSM is up on …`.
+   It refuses when `deploy/certs/proteosm.crt`, `deploy/certs/proteosm.key` or `deploy/.env` is missing, or when the working tree has uncommitted changes (the image tag must name the code it holds). It builds both images on fresh base images (`tools/docker-build.sh`, tags `<git short hash>` and `latest`), pulls `postgres` and `nginx`, runs `tools/compose.sh up -d --remove-orphans` with the new tag and waits up to 180 s for `https://localhost:<HTTPS_PORT>/api/v1/health` through nginx. Only after that health check passes does it record the hash in `deploy/.version` (git-ignored). Exit 0 prints `ProteoSM is up on …`. When the health check fails, `deploy/.version` still names the previous known-good tag and the script prints the rollback command.
 
    Image tag: every `tools/compose.sh` call (and so `tools/backup.sh`, `tools/restore.sh`) uses the tag in `deploy/.version`; a `PROTEOSM_VERSION` set in the shell overrides it. Without the file the tag is `latest`. Container logs rotate (`json-file`, 5 files of 10 MB per container).
 5. Create the first admin (works once; refused when any user exists, ADR-0007). The temporary password is printed once and must be changed at the first sign-in:
@@ -116,7 +116,7 @@ Images of earlier builds stay on the host under their Git short hash until remov
   tools/compose.sh up -d
   ```
 
-- **The update applied migrations** (`Applied N migration(s); latest …`): the older image does not know the new schema, and migrations are never rolled back. Pin the previous tag in `deploy/.version` as above, then restore the archive taken in step 1:
+- **The update applied migrations** (`Applied N migration(s); latest …`): migrations are never rolled back. When the rollback drill of this release (`docs/release/rollback-drill.md`, below) reports **expand-only**, the previous image works on the new schema: pin the previous tag as above and start it, no restore needed. Otherwise the older image may not work on the new schema: pin the previous tag in `deploy/.version` as above, then restore the archive taken in step 1:
 
   ```bash
   tools/restore.sh <path/to/pre-update-archive.tar.gz> --force
@@ -199,6 +199,10 @@ Sessions issued before the backup stay valid after a restore, because the key ri
 
 Run it after an update that changes the images or the backup scripts, and periodically to prove the archives restore.
 
+### Rollback drill
+
+`tools/rollback-drill.sh [git ref of N-1]` proves both rollback paths before a release, on one throw-away compose project (`proteosm-rollback-drill`, ports 9085/9448). The default N-1 is the parent of the newest migration commit; N is `HEAD` (clean working tree). It builds the missing images of both, seeds N-1 (`seed-pilot`, the restore-drill data), takes a backup with N-1, runs the N `migrate`, starts the N-1 images on the N schema, then restores the pre-update archive with the N-1 `tools/restore.sh --force`. The seeded-data checks run after each step. It also scans the `Up()` of every migration added since N-1: `DropColumn`, `DropTable`, `Rename*`, `AlterColumn`, `DropIndex`, `DropForeignKey` or raw SQL with `DROP`/`ALTER`/`RENAME`/`DELETE`/`TRUNCATE` mark the release **old image incompatible** (rollback is restore-only); otherwise it is **expand-only**. Migrations should be expand/contract: a destructive step ships one release after the code stops using the column (advisory). Writes `docs/release/rollback-drill.md`. Run it before a release with migrations; it is not part of CI (cost).
+
 ## Logs, health and status
 
 - Service state: `tools/compose.sh ps`.
@@ -262,6 +266,7 @@ Replace `deploy/certs/proteosm.crt` and `deploy/certs/proteosm.key`, then `tools
 | Backup now | `tools/backup.sh` |
 | Restore | `tools/restore.sh <archive.tar.gz> [--force] [--no-safety-backup]` |
 | Restore drill | `tools/restore-drill.sh` |
+| Rollback drill (before a release) | `tools/rollback-drill.sh [git ref of N-1]` |
 | Proteone to ProteoSM move drill | `tools/proteosm-move-drill.sh [git ref]` |
 | Test certificate | `tools/gen-self-signed-cert.sh [host-name]` |
 | Pilot seed | `tools/seed-pilot.sh --compose [--scale <factor>]` (needs `PROTEOSM_DEPLOYMENT=pilot`) |

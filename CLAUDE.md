@@ -32,6 +32,8 @@ Run through `tools/` scripts.
 - `tools/compose.sh <args>` — `docker compose` with `deploy/compose.yaml` + `deploy/.env`.
 - `tools/gen-self-signed-cert.sh [host]` — test certificate in `deploy/certs/`.
 - `tools/backup.sh`, `tools/restore.sh <archive> [--force]`, `tools/restore-drill.sh` — backup now, restore, drill on throw-away stacks (writes `docs/release/restore-drill.md`).
+- `tools/rollback-drill.sh [git ref of N-1]` — before a release with migrations: N-1 images on the N schema + restore of the pre-update archive (Docker; writes `docs/release/rollback-drill.md`).
+- `tools/ci-image-smoke.sh` — CI step "Image smoke": starts the built images, migrate + health, prints timings and image sizes.
 - `tools/seed-pilot.sh [--fresh|--drop|--compose] [--scale <f>]` — pilot data (local `proteosm_pilot*` DB or deployed stack).
 - `tools/perf-measure.sh` (`PERF_PASSWORD`) — perf run, writes `docs/release/performance.md`.
 - `tools/guide-screenshots.sh` (`GUIDE_PASSWORD`), `tools/build-user-guide.sh` — guide screenshots; `combined.md` + A4 `combined.pdf`.
@@ -73,7 +75,7 @@ Run through `tools/` scripts.
 - `capabilities.md` — authoritative feature + tech-stack reference; ends with the `DOC-BASELINE` marker.
 - `SECURITY.md` — security policy and posture.
 - `docs/architecture.md` — C4 context + container diagrams (Mermaid).
-- `docs/operations.md` — operator manual (install, update/rollback, backup, restore, keys). `docs/release/` — acceptance, performance, restore-drill evidence.
+- `docs/operations.md` — operator manual (install, update/rollback, backup, restore, keys). `docs/release/` — acceptance, performance, restore-drill and rollback-drill evidence.
 - User guide in `docs/user-guides/`. When asked to edit: update `PROGRESS.md`, regenerate `combined.md` / `combined.pdf` via `tools/build-user-guide.sh` (PDF only if a guide page changed; always A4).
 
 ## Session continuity & memory

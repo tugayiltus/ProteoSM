@@ -86,6 +86,7 @@ Full procedure, backups, restore, rollback and key handling: [`docs/operations.m
 | Backup now | `tools/backup.sh` |
 | Restore an archive | `tools/restore.sh <archive.tar.gz> [--force]` |
 | Restore drill on throw-away stacks (writes `docs/release/restore-drill.md`) | `tools/restore-drill.sh` |
+| Rollback drill: N-1 images on the N schema, then restore of the pre-update archive (writes `docs/release/rollback-drill.md`) | `tools/rollback-drill.sh [git ref of N-1]` |
 | Move drill: a stack under the former name, with data, moved to ProteoSM by backup and restore (`docs/operations.md`) | `tools/proteosm-move-drill.sh [git ref]` |
 
 On macOS, Docker runs in Colima; Colima shares only the home folder with containers.
@@ -107,7 +108,7 @@ Requires a running local PostgreSQL 17 (`brew services start postgresql@17`). Lo
 - [`docs/architecture.md`](docs/architecture.md) — C4 context and container diagrams
 - [`docs/adr/`](docs/adr/README.md) — architecture decisions
 - [`docs/operations.md`](docs/operations.md) — operator manual (install, update, rollback, backup, restore, keys)
-- [`docs/release/`](docs/release/acceptance.md) — acceptance evidence, `performance.md`, `restore-drill.md`, `directory-contract-test.md`
+- [`docs/release/`](docs/release/acceptance.md) — acceptance evidence, `performance.md`, `restore-drill.md`, `rollback-drill.md`, `directory-contract-test.md`
 - [`docs/user-guides/`](docs/user-guides/README.md) — end-user guide (Turkish, `combined.pdf`)
 - [`CLAUDE.md`](CLAUDE.md) — agent working notes
 - [`proteosm.md`](proteosm.md) — product analysis and roadmap
