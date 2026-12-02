@@ -38,6 +38,7 @@ interface PageMetrics {
   unlabelledInputs: number;
   imagesWithoutAlt: number;
   smallTargets: number;
+  smallTargetList: string[];
   title: string;
   text: string;
 }
@@ -74,7 +75,7 @@ function measureInPage(args: { tolerance: number; minTarget: number; sample: num
   const inner: string[] = [];
   const offscreen: string[] = [];
   const unnamed: string[] = [];
-  let smallTargets = 0;
+  const targets: { el: Element; rect: DOMRect; small: boolean }[] = [];
   const all = Array.from(main.querySelectorAll('*')).slice(0, 4000);
   for (const el of all) {
     const style = getComputedStyle(el);
@@ -102,9 +103,8 @@ function measureInPage(args: { tolerance: number; minTarget: number; sample: num
         if ((rect.right > window.innerWidth + args.tolerance || rect.left < -args.tolerance) && offscreen.length < args.max) {
           offscreen.push(`outside viewport: ${describe(el)}`);
         }
-        if ((rect.width < args.minTarget || rect.height < args.minTarget) && !el.matches('input[type="checkbox"], input[type="radio"]')) {
-          smallTargets += 1;
-        }
+        const small = (rect.width < args.minTarget || rect.height < args.minTarget) && !el.matches('input[type="checkbox"], input[type="radio"]');
+        targets.push({ el, rect, small });
         if (el.matches('a[href], button, [role="button"]')) {
           const named = (el.getAttribute('aria-label') ?? '').trim() !== '' || (el.getAttribute('aria-labelledby') ?? '') !== ''
             || (el.textContent ?? '').trim() !== '' || (el.getAttribute('title') ?? '') !== '' || el.querySelector('img[alt]:not([alt=""])') !== null;
@@ -112,6 +112,24 @@ function measureInPage(args: { tolerance: number; minTarget: number; sample: num
             unnamed.push(`${el.tagName.toLowerCase()} without name (${el.className.toString().slice(0, 40)})`);
           }
         }
+      }
+    }
+  }
+  // WCAG 2.5.8: a small target passes when it sits inline in text, or when a 24 px circle on its centre touches no other target.
+  const radius = args.minTarget / 2;
+  const centre = (r: DOMRect): [number, number] => [r.left + r.width / 2, r.top + r.height / 2];
+  const distanceToRect = ([x, y]: [number, number], r: DOMRect): number => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  const inline = (el: Element): boolean => el.tagName === 'A' && (el.parentElement?.textContent ?? '').trim().length > (el.textContent ?? '').trim().length && getComputedStyle(el).display.startsWith('inline');
+  const smallTargetList: string[] = [];
+  let smallTargets = 0;
+  for (const target of targets.filter((t) => t.small && !inline(t.el))) {
+    const c = centre(target.rect);
+    const crowded = targets.some((other) => other !== target && !other.el.contains(target.el) && !target.el.contains(other.el)
+      && (other.small ? Math.hypot(c[0] - centre(other.rect)[0], c[1] - centre(other.rect)[1]) < args.minTarget : distanceToRect(c, other.rect) < radius));
+    if (crowded) {
+      smallTargets += 1;
+      if (smallTargetList.length < args.max) {
+        smallTargetList.push(`${describe(target.el)} ${Math.round(target.rect.width)}x${Math.round(target.rect.height)}`);
       }
     }
   }
@@ -135,6 +153,7 @@ function measureInPage(args: { tolerance: number; minTarget: number; sample: num
     unlabelledInputs: unlabelled,
     imagesWithoutAlt: document.querySelectorAll('main img:not([alt])').length,
     smallTargets,
+    smallTargetList,
     title: document.title,
     text: (main.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, args.sample * 4),
   };
@@ -243,7 +262,7 @@ async function walk(options: WalkOptions): Promise<void> {
           note(role, view, theme, route, 'a11y', `${m.imagesWithoutAlt} images without alt`);
         }
         if (view === 'phone' && m.smallTargets > 0) {
-          note(role, view, theme, route, 'target-size', `${m.smallTargets} controls under ${MIN_TARGET_PX}px`);
+          note(role, view, theme, route, 'target-size', `${m.smallTargets} controls under ${MIN_TARGET_PX}px without spacing: ${m.smallTargetList.join('; ')}`);
         }
         if (ERROR_TEXT.test(m.text)) {
           note(role, view, theme, route, 'error-state', m.text.slice(0, SAMPLE_LENGTH));
