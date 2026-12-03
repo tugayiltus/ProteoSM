@@ -43,6 +43,7 @@ export const adminPages: RouteObject[] = [
                   { id: 'adminServices', path: ROUTES.adminServices, lazy: async () => ({ Component: (await import('../features/admin/services/ServicesAdminPage')).ServicesAdminPage }) },
                   { id: 'adminCategories', path: ROUTES.adminCategories, lazy: async () => ({ Component: (await import('../features/admin/catalog/CategoriesPage')).CategoriesPage }) },
                   { id: 'adminRequestTypes', path: ROUTES.adminRequestTypes, lazy: async () => ({ Component: (await import('../features/admin/catalog/RequestTypesPage')).RequestTypesPage }) },
+                  { id: 'adminServiceOptions', path: ROUTES.adminServiceOptions, lazy: async () => ({ Component: (await import('../features/admin/catalog/ServiceOptionsPage')).ServiceOptionsPage }) },
                   { id: 'adminBrands', path: ROUTES.adminBrands, lazy: async () => ({ Component: (await import('../features/admin/deviceCatalog/BrandsPage')).BrandsPage }) },
                   { id: 'adminModels', path: ROUTES.adminModels, lazy: async () => ({ Component: (await import('../features/admin/deviceCatalog/ModelsPage')).ModelsPage }) },
                   { id: 'adminEmailTemplates', path: ROUTES.adminEmailTemplates, lazy: async () => ({ Component: (await import('../features/admin/email/EmailTemplatesPage')).EmailTemplatesPage }) },

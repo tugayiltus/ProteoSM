@@ -528,6 +528,34 @@
     "confirmReactivate": "{{name}} aktifleştirilsin mi?",
     "firstUse": "Henüz talep tipi yok. İlk talep tipini ekleyin."
   },
+  "serviceOptions": {
+    "title": "Hizmet seçenekleri",
+    "new": "Yeni hizmet seçeneği",
+    "edit": "Hizmet seçeneğini düzenle",
+    "listCaption": "Hizmet seçeneği listesi",
+    "searchLabel": "Hizmet seçeneği ara",
+    "fields": {
+      "title": "Başlık",
+      "summary": "Kısa açıklama",
+      "summaryHint": "Çalışan seçeneği seçince bu metni görür.",
+      "requestType": "Talep tipi",
+      "service": "Hizmet",
+      "sortOrder": "Sıra"
+    },
+    "noService": "Hizmet yok",
+    "requestTypeInactive": "Talep tipi pasif",
+    "columns": {
+      "title": "Başlık",
+      "requestType": "Talep tipi",
+      "service": "Hizmet",
+      "sortOrder": "Sıra",
+      "status": "Durum",
+      "actions": "İşlemler"
+    },
+    "confirmDeactivate": "{{name}} pasifleştirilsin mi?",
+    "confirmReactivate": "{{name}} aktifleştirilsin mi?",
+    "firstUse": "Henüz hizmet seçeneği yok. İlk seçeneği ekleyin."
+  },
   "emailTemplates": {
     "title": "E-posta şablonları",
     "listCaption": "E-posta şablonları listesi",

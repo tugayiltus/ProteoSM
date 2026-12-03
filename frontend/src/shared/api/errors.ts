@@ -23,6 +23,7 @@ export const ERROR_CODES = {
   categoryNameTaken: 'categories.name_taken',
   categoryTooDeep: 'categories.too_deep',
   requestTypeNameTaken: 'request_types.name_taken',
+  serviceOptionTitleTaken: 'service_options.title_taken',
   announcementInvalidPeriod: 'announcements.invalid_period',
   valueInvalid: 'validation.invalid',
   monitoringNameTaken: 'monitoring.name_taken',

@@ -49,6 +49,7 @@ export const ROUTES = {
   adminSlaPolicy: '/admin/sla/policy',
   adminCategories: '/admin/categories',
   adminRequestTypes: '/admin/request-types',
+  adminServiceOptions: '/admin/service-options',
   adminBrands: '/admin/brands',
   adminModels: '/admin/models',
 } as const;

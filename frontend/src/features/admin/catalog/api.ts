@@ -6,12 +6,14 @@ import type { components } from '../../../shared/api/schema';
 export type CategoryItem = components['schemas']['CategoryItem'];
 export type CategoryScope = components['schemas']['CategoryScope'];
 export type RequestTypeItem = components['schemas']['RequestTypeItem'];
+export type ServiceOptionItem = components['schemas']['ServiceOptionItem'];
 
 export const CATEGORY_SCOPES: readonly CategoryScope[] = ['both', 'incident', 'request'];
 
 const catalogKeys = {
   categories: ['admin', 'categories'],
   requestTypes: ['admin', 'request-types'],
+  serviceOptions: ['admin', 'service-options'],
   reference: ['reference'],
 } as const;
 
@@ -89,6 +91,44 @@ export function useSetRequestTypeActive() {
       return isActive
         ? unwrap(api.POST('/api/v1/admin/request-types/{id}/reactivate', options))
         : unwrap(api.POST('/api/v1/admin/request-types/{id}/deactivate', options));
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useServiceOptions() {
+  return useQuery({ queryKey: catalogKeys.serviceOptions, queryFn: () => unwrap(api.GET('/api/v1/admin/service-options')) });
+}
+
+export interface ServiceOptionInput {
+  id: string | null;
+  version: number;
+  title: string;
+  summary: string | null;
+  requestTypeId: string;
+  serviceId: string | null;
+  sortOrder: number;
+}
+
+export function useSaveServiceOption() {
+  const invalidate = useInvalidate(catalogKeys.serviceOptions);
+  return useMutation({
+    mutationFn: ({ id, version, ...body }: ServiceOptionInput) =>
+      id === null
+        ? unwrap(api.POST('/api/v1/admin/service-options', { body }))
+        : unwrap(api.PUT('/api/v1/admin/service-options/{id}', { params: { path: { id } }, body: { version, ...body } })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useSetServiceOptionActive() {
+  const invalidate = useInvalidate(catalogKeys.serviceOptions);
+  return useMutation({
+    mutationFn: ({ id, version, isActive }: { id: string; version: number; isActive: boolean }) => {
+      const options = { params: { path: { id } }, body: { version } };
+      return isActive
+        ? unwrap(api.POST('/api/v1/admin/service-options/{id}/reactivate', options))
+        : unwrap(api.POST('/api/v1/admin/service-options/{id}/deactivate', options));
     },
     onSuccess: invalidate,
   });

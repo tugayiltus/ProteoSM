@@ -26,6 +26,7 @@ const CASES: ListCase[] = [
   { name: 'email deliveries', route: '/admin/email-deliveries', endpoint: 'GET /api/v1/admin/email-deliveries', empty: PAGED_EMPTY, firstUse: 'Henüz e-posta teslimatı yok.' },
   { name: 'categories', route: '/admin/categories', endpoint: 'GET /api/v1/admin/categories', empty: [], firstUse: 'Henüz kategori yok. İlk kategoriyi ekleyin.' },
   { name: 'request types', route: '/admin/request-types', endpoint: 'GET /api/v1/admin/request-types', empty: [], firstUse: 'Henüz talep tipi yok. İlk talep tipini ekleyin.' },
+  { name: 'service options', route: '/admin/service-options', endpoint: 'GET /api/v1/admin/service-options', empty: [], firstUse: 'Henüz hizmet seçeneği yok. İlk seçeneği ekleyin.' },
   { name: 'brands', route: '/admin/brands', endpoint: 'GET /api/v1/admin/brands', empty: [], firstUse: 'Henüz marka yok. İlk markayı ekleyin.' },
   { name: 'models', route: '/admin/models', endpoint: 'GET /api/v1/admin/models', empty: [], firstUse: 'Henüz model yok. İlk modeli ekleyin.' },
   { name: 'email templates', route: '/admin/email-templates', endpoint: 'GET /api/v1/admin/email-templates', empty: [], firstUse: 'Henüz e-posta şablonu yok.' },

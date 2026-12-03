@@ -6,6 +6,12 @@ import { renderRoute } from '../../../test/renderRoute';
 import { chooseOption, findSelect } from '../../../test/select';
 
 const HARDWARE = { id: 'c-1', name: 'Donanım', parentId: null, scope: 'both', isActive: true, version: 1 };
+const VPN_TYPE = { id: 'rt-1', name: 'VPN erişim talebi', requiresApproval: true, isActive: true, version: 1 };
+const VPN_SERVICE = { id: 's-1', name: 'VPN', ownerTeamId: 't-1', ownerTeamName: 'Ağ', isActive: true, assetCount: 0, version: 1 };
+const VPN_OPTION = {
+  id: 'so-1', title: 'VPN erişimi', summary: 'Uzaktan bağlantı', requestTypeId: 'rt-1', requestTypeName: 'VPN erişim talebi', requestTypeActive: true,
+  serviceId: 's-1', serviceName: 'VPN', sortOrder: 0, isActive: true, version: 1,
+};
 const PRINTER = { id: 'c-2', name: 'Yazıcı', parentId: 'c-1', scope: 'incident', isActive: true, version: 1 };
 
 describe('Catalog admin', () => {
@@ -68,6 +74,43 @@ describe('Catalog admin', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Oluştur' }));
 
     await waitFor(() => expect(posted).toEqual({ name: 'Yeni cihaz', requiresApproval: true }));
+  });
+
+  it('creates a service option mapped to a request type', async () => {
+    let posted: unknown;
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/admin/service-options': { status: 200, body: [] },
+      'GET /api/v1/admin/request-types': { status: 200, body: [VPN_TYPE, { ...VPN_TYPE, id: 'rt-2', name: 'Eski tip', isActive: false }] },
+      'GET /api/v1/services': { status: 200, body: { items: [VPN_SERVICE], total: 1 } },
+      'POST /api/v1/admin/service-options': async (request) => {
+        posted = await request.json();
+        return { status: 201, body: VPN_OPTION };
+      },
+    });
+    const { user } = renderRoute('/admin/service-options');
+
+    await user.click(await screen.findByRole('button', { name: 'Yeni hizmet seçeneği' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText(/^Başlık/), 'VPN erişimi');
+    await user.type(within(dialog).getByLabelText(/^Kısa açıklama/), 'Uzaktan bağlantı');
+    await chooseOption(user, /^Talep tipi/, 'VPN erişim talebi', dialog);
+    await chooseOption(user, /^Hizmet/, 'VPN', dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Oluştur' }));
+
+    await waitFor(() =>
+      expect(posted).toEqual({ title: 'VPN erişimi', summary: 'Uzaktan bağlantı', requestTypeId: 'rt-1', serviceId: 's-1', sortOrder: 0 }),
+    );
+  });
+
+  it('flags an option whose request type is inactive', async () => {
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/admin/service-options': { status: 200, body: [{ ...VPN_OPTION, requestTypeActive: false }] },
+    });
+    renderRoute('/admin/service-options');
+
+    expect((await screen.findAllByText('Talep tipi pasif')).length).toBeGreaterThan(0);
   });
 
   it('sets a team as the default intake team', async () => {
