@@ -105,3 +105,9 @@ Acceptance
 5. Result file lists machine, data volume, dates and first bottleneck.
 
 Open decisions: pilot headcount and daily ticket volume; acceptable p95; which tool.
+
+## Owner decisions for D (2026-12-04)
+
+- Load runner: a small Node script behind `tools/load-pilot.sh`, no new dependency (not k6).
+- Measure now on the local Mac with an assumed pilot of 100 users at 1x/2x/5x; pass criteria are asked from Tugay together with the first results.
+- Re-run on the real target server later, with the real headcount (C and A still wait for Tugay's real info).

@@ -46,3 +46,11 @@ Status: design only. No code. Date: 2026-11-28.
 - Auto-create the announcement or keep it a manual second step?
 - Need an email to affected requesters of linked tickets (ADR-0046 style, ticket variables only)?
 - Parent/child: only grouping (proposed) or also propagate resolution?
+
+## Owner decisions (2026-12-04)
+
+Approved for code by Tugay. Order: 3, 6, 5, 7, 8, ops D.
+
+- The announcement stays a manual second step, prefilled from the outage.
+- No email to requesters of linked tickets in v1.
+- Parent/child is grouping only; closing the outage does not resolve linked incidents.

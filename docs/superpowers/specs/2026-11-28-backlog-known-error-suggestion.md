@@ -47,3 +47,11 @@ Yanıta ekle pasif: "Yayımlanmış çalışan makalesi yok"
 - Also match by category when the ticket has no service?
 - Should publishing a known-error article be prompted when a problem becomes `known_error`?
 - Block free-text paste of `workaround` into a public reply (hard to detect) or leave to the agent?
+
+## Owner decisions (2026-12-04)
+
+Approved for code by Tugay. Order: 3, 6, 5, 7, 8, ops D.
+
+- Match by service only; no category match when the ticket has no service.
+- When a problem becomes `known_error`, prompt to publish its known-error article (a hint, not a block).
+- Free-text paste of the workaround into a public reply is not blocked; the agent stays responsible.

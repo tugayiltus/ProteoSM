@@ -49,3 +49,11 @@ Kapat > Değerlendirme
 - CAB (several approvers) and emergency change: separate decision; keep single admin approval for now?
 - Pre-approved "standard change" (template skips approval)? Not proposed in this design.
 - Who edits templates: admin only (proposed) or owner-team leads?
+
+## Owner decisions (2026-12-04)
+
+Approved for code by Tugay. Order: 3, 6, 5, 7, 8, ops D.
+
+- Approval stays single-admin; CAB and emergency change are a separate later item.
+- No pre-approved standard change: a template never skips approval.
+- Only admins edit templates.

@@ -47,3 +47,11 @@ Sonuç: 7 tamamlandı, 1 atlandı (kayıt değişti)
 - Send both `ticket_completed` and `ticket_cause_resolved` to the requester, or suppress one in bulk?
 - Allow bulk completion from `known_error` (workaround) with outcome `resolved`? (not proposed)
 - Cap per run (50 proposed)?
+
+## Owner decisions (2026-12-04)
+
+Approved for code by Tugay. Order: 3, 6, 5, 7, 8, ops D.
+
+- The requester gets only `ticket_completed` (with the rating link); `ticket_cause_resolved` is not sent again in bulk.
+- Bulk completion only from a `resolved` problem, not from `known_error`.
+- At most 50 incidents per run.

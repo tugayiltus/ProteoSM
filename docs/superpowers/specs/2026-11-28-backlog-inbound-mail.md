@@ -44,3 +44,11 @@ Ayarlar: Sunucu [ imap... ]  Kutu [ destek@ ]  Parola [Kayıtlı]  [Test et]
 - Create tickets from unmatched mail from known users (v2), or only review?
 - IMAP, or Microsoft Graph for the Entra tenant?
 - Shared mailbox address and who staffs the review queue?
+
+## Owner decisions (2026-12-04)
+
+Approved for code by Tugay. Order: 3, 6, 5, 7, 8, ops D.
+
+- Connection over IMAP (Google and other servers); Microsoft Graph not in v1.
+- Replies are added to the matching ticket; unmatched mail never creates a ticket, even from a known user: it goes to the review queue.
+- The default intake team staffs the review queue. Mailbox address: TODO: from Tugay before go-live (configurable setting).
