@@ -33,4 +33,26 @@ describe('Timeline', () => {
     expect(screen.getByText('Hizmetin ekibine yönlendirildi')).toBeInTheDocument();
     expect(screen.getByText('Varsayılan ekibe gönderildi (hizmetin ekibinde aktif üye yok)')).toBeInTheDocument();
   });
+
+  it('names the escalation contact and shows the delivery state with the skip reason', () => {
+    const escalated = (id: string, deliveryStatus: string, reason: string | null): TimelineItem => ({
+      id,
+      kind: 'sla_escalated',
+      visibility: 'internal',
+      actorName: null,
+      data: { metric: 'resolution', recipientName: 'Mehmet Demir', reason, outboxEventId: id },
+      occurredAt: OCCURRED_AT,
+      deliveryStatus,
+    });
+    render(
+      <AstryxProvider>
+        <Timeline events={[escalated('e1', 'sent', null), escalated('e2', 'skipped', 'contact_inactive'), escalated('e3', 'failed', null)]} />
+      </AstryxProvider>,
+    );
+
+    expect(screen.getAllByText('Eskalasyon bildirimi: Mehmet Demir')).toHaveLength(3);
+    expect(screen.getByText('Gönderildi')).toBeInTheDocument();
+    expect(screen.getByText('Atlandı: alıcı pasif')).toBeInTheDocument();
+    expect(screen.getByText('Hata')).toBeInTheDocument();
+  });
 });

@@ -16112,6 +16112,9 @@ export interface components {
             memberCount: number;
             /** Format: uint32 */
             version: number;
+            /** Format: uuid */
+            escalationUserId?: null | string;
+            escalationUserName?: null | string;
         };
         TeamMemberItem: {
             /** Format: uuid */

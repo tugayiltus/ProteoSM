@@ -2,7 +2,16 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Application.Features.Organization.Teams;
 
-public sealed record TeamItem(Guid Id, string Name, bool IsActive, bool IsDefaultIntake, int MemberCount, uint Version);
+/// <summary>The edit form sends the escalation contact back, so the list carries it (ADR-0051).</summary>
+public sealed record TeamItem(
+    Guid Id,
+    string Name,
+    bool IsActive,
+    bool IsDefaultIntake,
+    int MemberCount,
+    uint Version,
+    Guid? EscalationUserId = null,
+    string? EscalationUserName = null);
 
 public sealed record TeamMemberItem(Guid UserId, string FirstName, string LastName, string Email, UserRole Role, bool IsActive);
 

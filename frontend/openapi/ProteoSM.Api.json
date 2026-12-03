@@ -22309,6 +22309,19 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          },
+          "escalationUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "escalationUserName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

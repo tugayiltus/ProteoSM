@@ -38,3 +38,15 @@ export function useTeamCandidateOptions(): SelectOption[] {
     return unique.map((u) => ({ value: u.id, label: `${u.firstName} ${u.lastName} (${u.email})` }));
   }, [staff.data, admins.data]);
 }
+
+/**
+ * SLA escalation contact choices: the team candidates, plus the saved contact when it is no longer one
+ * (deactivated), so the form shows it instead of an empty value (ADR-0051).
+ */
+export function useEscalationContactOptions(saved: { id: string | null | undefined; label: string }): SelectOption[] {
+  const candidates = useTeamCandidateOptions();
+  return useMemo(
+    () => (saved.id && !candidates.some((option) => option.value === saved.id) ? [...candidates, { value: saved.id, label: saved.label }] : candidates),
+    [candidates, saved.id, saved.label],
+  );
+}

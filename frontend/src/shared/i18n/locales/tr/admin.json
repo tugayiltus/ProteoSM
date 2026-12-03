@@ -106,7 +106,8 @@
     "noMembers": "Bu ekipte henüz üye yok.",
     "fields": {
       "name": "Ekip adı",
-      "isDefaultIntake": "Yeni kayıtları bu ekip alsın"
+      "isDefaultIntake": "Yeni kayıtları bu ekip alsın",
+      "escalationUser": "SLA eskalasyon alıcısı"
     },
     "columns": {
       "name": "Ad",
@@ -117,6 +118,7 @@
     "confirmDeactivate": "{{name}} pasifleştirilsin mi?",
     "confirmReactivate": "{{name}} aktifleştirilsin mi?",
     "intakeHint": "Yalnızca bir ekip seçilebilir; seçtiğinizde önceki ekipten kaldırılır.",
+    "escalationHint": "Boşsa genel alıcı kullanılır.",
     "intakeBadge": "Kayıt alan ekip",
     "firstUse": "Henüz ekip yok. İlk ekibi ekleyin.",
     "memberAdded": "{{name}} ekibe eklendi.",
@@ -911,7 +913,11 @@
     "saved": "Ayarlar kaydedildi.",
     "affects": "Etkilediği akış",
     "licenceFlow": "Lisans bitiş uyarısı e-postaları ve Lisanslar ekranı",
-    "warrantyFlow": "Garanti raporu (Raporlar)"
+    "warrantyFlow": "Garanti raporu (Raporlar)",
+    "escalationUser": "SLA eskalasyon alıcısı",
+    "escalationHint": "SLA hedefi aşılan kayıt için ek bir e-posta alır. Ekibin kendi alıcısı varsa o kullanılır.",
+    "escalationFlow": "SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi",
+    "inactiveContact": "{{name}} (pasif)"
   },
   "announcements": {
     "title": "Duyurular",

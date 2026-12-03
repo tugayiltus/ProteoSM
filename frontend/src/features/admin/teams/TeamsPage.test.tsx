@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { findAlert } from '../../../test/alerts';
 import { ADMIN_ME, mockApi } from '../../../test/mockApi';
@@ -73,5 +73,28 @@ describe('TeamsPage', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Çıkar Mert Can' }));
     expect(await within(dialog).findByText('Mert Can ekipten çıkarıldı.')).toBeInTheDocument();
     expect(within(dialog).getByText(/hemen kaydedildi/)).toBeInTheDocument();
+  });
+
+  it('keeps the team escalation contact when only the name changes', async () => {
+    const withContact = { ...TEAM, isDefaultIntake: false, escalationUserId: 'm-2', escalationUserName: 'Elif Su' };
+    const api = mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/admin/teams': { status: 200, body: pageOf([withContact]) },
+      'GET /api/v1/admin/users': { status: 200, body: pageOf([CANDIDATE]) },
+      'PUT /api/v1/admin/teams/t-1': { status: 200, body: { ...withContact, name: 'Saha', version: 4, members: [] } },
+    });
+    const { user } = renderRoute('/admin/teams');
+
+    await user.click((await screen.findAllByRole('button', { name: /^Düzenle/ }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Boşsa genel alıcı kullanılır.')).toBeInTheDocument();
+    const name = within(dialog).getByRole('textbox', { name: /Ekip adı|Ad/ });
+    await user.clear(name);
+    await user.type(name, 'Saha');
+    await user.click(within(dialog).getByRole('button', { name: 'Kaydet' }));
+
+    await vi.waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
+    const body: unknown = await api.calls.find((c) => c.method === 'PUT')?.clone().json();
+    expect(body).toEqual({ version: 3, name: 'Saha', isDefaultIntake: false, escalationUserId: 'm-2' });
   });
 });

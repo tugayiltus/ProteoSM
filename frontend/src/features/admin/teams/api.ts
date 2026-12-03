@@ -42,8 +42,8 @@ export function useCreateTeam() {
 export function useUpdateTeam() {
   const invalidate = useInvalidateTeams();
   return useMutation({
-    mutationFn: ({ id, version, name, isDefaultIntake }: { id: string; version: number; name: string; isDefaultIntake: boolean }) =>
-      unwrap(api.PUT('/api/v1/admin/teams/{id}', { params: { path: { id } }, body: { version, name, isDefaultIntake } })),
+    mutationFn: ({ id, ...body }: { id: string; version: number; name: string; isDefaultIntake: boolean; escalationUserId: string | null }) =>
+      unwrap(api.PUT('/api/v1/admin/teams/{id}', { params: { path: { id } }, body })),
     onSuccess: invalidate,
   });
 }

@@ -21,7 +21,7 @@ describe('SettingsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Kaydet' }));
     expect(await screen.findByText('Ayarlar kaydedildi.')).toBeInTheDocument();
     const body: unknown = await api.calls.find((c) => c.method === 'PUT')?.clone().json();
-    expect(body).toEqual({ licenceNoticeDays: 45, warrantyWindowDays: 90, version: 7 });
+    expect(body).toEqual({ licenceNoticeDays: 45, warrantyWindowDays: 90, escalationUserId: null, version: 7 });
   });
 
   it('refuses a value out of range before it reaches the server', async () => {
@@ -51,7 +51,7 @@ describe('SettingsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Kaydet' }));
     await waitFor(() => expect(api.calls.filter((c) => c.method === 'PUT')).toHaveLength(2));
     const body: unknown = await api.calls.filter((c) => c.method === 'PUT').at(-1)?.clone().json();
-    expect(body).toEqual({ licenceNoticeDays: 45, warrantyWindowDays: 60, version: 9 });
+    expect(body).toEqual({ licenceNoticeDays: 45, warrantyWindowDays: 60, escalationUserId: null, version: 9 });
   });
 
   it('names the flow each setting changes', async () => {
@@ -60,5 +60,26 @@ describe('SettingsPage', () => {
 
     expect(await screen.findByText(/Etkilediği akış: Lisans bitiş uyarısı e-postaları ve Lisanslar ekranı\./)).toBeInTheDocument();
     expect(screen.getByText(/Etkilediği akış: Garanti raporu \(Raporlar\)\./)).toBeInTheDocument();
+  });
+
+  it('keeps a saved escalation contact that is no longer active and sends a new choice', async () => {
+    const lead = { id: 'u-2', firstName: 'Elif', lastName: 'Su', email: 'elif@example.com', role: 'it_staff', isActive: true };
+    const api = mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      [`GET ${PATH}`]: { status: 200, body: { ...SETTINGS, escalationUserId: 'u-gone', escalationUserName: 'Eski Lider' } },
+      'GET /api/v1/admin/users': { status: 200, body: { items: [lead], page: 1, pageSize: 20, totalCount: 1 } },
+      [`PUT ${PATH}`]: { status: 200, body: { ...SETTINGS, escalationUserId: 'u-2', escalationUserName: 'Elif Su', version: 8 } },
+    });
+    const { user } = renderRoute('/admin/settings');
+
+    const picker = await screen.findByRole('combobox', { name: /SLA eskalasyon alıcısı/ });
+    expect((await screen.findAllByText('Eski Lider (pasif)')).length).toBeGreaterThan(0);
+    await user.click(picker);
+    await user.click(await screen.findByRole('option', { name: /Elif Su/ }));
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+
+    await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
+    const body: unknown = await api.calls.find((c) => c.method === 'PUT')?.clone().json();
+    expect(body).toEqual({ licenceNoticeDays: 30, warrantyWindowDays: 90, escalationUserId: 'u-2', version: 7 });
   });
 });

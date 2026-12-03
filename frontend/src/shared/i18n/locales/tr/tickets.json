@@ -52,6 +52,19 @@
     "rejected": "Reddedildi",
     "void": "Geçersiz"
   },
+  "escalation": {
+    "label": "Eskalasyon bildirimi: {{name}}",
+    "statuses": {
+      "queued": "Kuyrukta",
+      "sent": "Gönderildi",
+      "failed": "Hata",
+      "skipped": "Atlandı"
+    },
+    "reasons": {
+      "contact_inactive": "alıcı pasif",
+      "contact_no_access": "alıcının bu kayda erişimi yok"
+    }
+  },
   "events": {
     "created": "Kayıt oluşturuldu",
     "assigned": "Kayıt üstlenildi",

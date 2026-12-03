@@ -25,7 +25,15 @@ public sealed class ListTeamsHandler(IAppDbContext db)
 
         return teams
             .OrderBy(t => t.Name).ThenBy(t => t.Id)
-            .Select(t => new TeamItem(t.Id, t.Name, t.IsActive, t.IsDefaultIntake, db.TeamMemberships.Count(m => m.TeamId == t.Id), t.Version))
+            .Select(t => new TeamItem(
+                t.Id,
+                t.Name,
+                t.IsActive,
+                t.IsDefaultIntake,
+                db.TeamMemberships.Count(m => m.TeamId == t.Id),
+                t.Version,
+                t.EscalationUserId,
+                db.Users.Where(u => u.Id == t.EscalationUserId).Select(u => u.FirstName + " " + u.LastName).FirstOrDefault()))
             .ToPagedResultAsync(new PageRequest(query.Page, query.PageSize), cancellationToken);
     }
 }

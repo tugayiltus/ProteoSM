@@ -131,6 +131,9 @@ public sealed class EscalationContactTests(ApiFactory factory) : IAsyncLifetime
         var withContact = await JsonAsync(saved);
         Assert.Equal(lead.Id, withContact.GetProperty("escalationUserId").GetGuid());
         Assert.False(string.IsNullOrWhiteSpace(withContact.GetProperty("escalationUserName").GetString()));
+        using var list = await _admin.GetAsync(TeamsPath);
+        var listed = (await JsonAsync(list)).GetProperty("items")[0];
+        Assert.Equal((lead.Id, withContact.GetProperty("escalationUserName").GetString()), (listed.GetProperty("escalationUserId").GetGuid(), listed.GetProperty("escalationUserName").GetString()));
 
         using var cleared = await PutTeamAsync(withContact, escalationUserId: null, name: "Ağ ve Altyapı");
         var after = await JsonAsync(cleared);
