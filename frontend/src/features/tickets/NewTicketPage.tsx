@@ -29,7 +29,7 @@ import { ROUTES, SCANNED_ASSET_PARAM, ticketPath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
 import { useMyAssets, useReferenceLocations, useScannedAsset } from '../assets/api';
 
-import { useAddComment, useCreateTicket, useReferenceCategories, useReferenceRequestTypes, type TicketKind } from './api';
+import { useAddComment, useCreateTicket, useReferenceCategories, useReferenceRequestTypes, useReferenceServiceOptions, type TicketKind } from './api';
 import { AttachmentInput } from './AttachmentInput';
 import { describeCommentError as describeUploadError } from './commentErrors';
 import type { TicketDetailState } from './TicketDetailPage';
@@ -63,6 +63,7 @@ const ticketSchema = z.object({
   locationId: z.string(),
   requestTypeId: z.string(),
   assetId: z.string(),
+  serviceOptionId: z.string(),
 });
 const requestSchema = ticketSchema.extend({ requestTypeId: z.string().min(1, ERROR_CODES.required) });
 
@@ -82,6 +83,7 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
   const categories = useReferenceCategories(kind);
   const locations = useReferenceLocations();
   const requestTypes = useReferenceRequestTypes();
+  const serviceOptions = useReferenceServiceOptions(kind === 'request');
   const myAssets = useMyAssets(kind === 'incident');
   const [params] = useSearchParams();
   const scannedId = kind === 'incident' ? params.get(SCANNED_ASSET_PARAM) : null;
@@ -104,11 +106,13 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
     formState: { isDirty },
   } = useForm<TicketFormValues>({
     resolver: zodResolver(isRequest ? requestSchema : ticketSchema),
-    defaultValues: { subject: carried?.subject ?? '', description: carried?.description ?? '', categoryId: carried?.categoryId ?? NO_SELECTION, locationId: carried?.locationId ?? NO_SELECTION, requestTypeId: NO_SELECTION, assetId: NO_SELECTION },
+    defaultValues: { subject: carried?.subject ?? '', description: carried?.description ?? '', categoryId: carried?.categoryId ?? NO_SELECTION, locationId: carried?.locationId ?? NO_SELECTION, requestTypeId: NO_SELECTION, assetId: NO_SELECTION, serviceOptionId: NO_SELECTION },
   });
   const hasChanges = isDirty || files.length > 0 || carried !== null;
   const requestTypeId = useWatch({ control, name: 'requestTypeId' });
   const needsApproval = requestTypes.data?.some((r) => r.id === requestTypeId && r.requiresApproval) ?? false;
+  const serviceOptionId = useWatch({ control, name: 'serviceOptionId' });
+  const chosenOption = serviceOptions.data?.find((o) => o.id === serviceOptionId);
 
   const categoryOptions = useMemo(() => (categories.data ?? []).map((c) => ({ value: c.id, label: c.path })), [categories.data]);
   const locationOptions = useMemo(() => (locations.data ?? []).map((l) => ({ value: l.id, label: l.path })), [locations.data]);
@@ -139,6 +143,18 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
     }
   }, [categoryDropped, setValue]);
   const typeOptions = useMemo(() => (requestTypes.data ?? []).map((r) => ({ value: r.id, label: r.name })), [requestTypes.data]);
+  const optionChoices = useMemo(() => (serviceOptions.data ?? []).map((o) => ({ value: o.id, label: o.title })), [serviceOptions.data]);
+  const chooseServiceOption = (id: string) => {
+    const option = serviceOptions.data?.find((o) => o.id === id);
+    if (option !== undefined) {
+      setValue('requestTypeId', option.requestTypeId, { shouldDirty: true, shouldValidate: true });
+    }
+  };
+  const chooseRequestType = (id: string) => {
+    if (chosenOption !== undefined && chosenOption.requestTypeId !== id) {
+      setValue('serviceOptionId', NO_SELECTION, { shouldDirty: true });
+    }
+  };
 
   const switchKind = () => {
     const { subject, description, locationId, categoryId } = getValues();
@@ -156,6 +172,7 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
         locationId: nullIfEmpty(values.locationId),
         requestTypeId: isRequest ? values.requestTypeId : null,
         assetId: isRequest ? null : nullIfEmpty(values.assetId),
+        serviceOptionId: isRequest ? nullIfEmpty(values.serviceOptionId) : null,
       },
       {
         onError: (error) => applyServerErrors(error, setError, FORM_FIELDS, CODE_FIELDS),
@@ -191,7 +208,19 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
             {scanProblem !== null && <Banner status="warning" title={scanProblem} />}
             {isRequest && (
               <VStack gap={3}>
-                <FormSelector control={control} name="requestTypeId" label={t('new.requestType')} options={typeOptions} placeholder={t('new.selectRequestType')} isRequired />
+                {optionChoices.length > 0 && (
+                  <FormSelector
+                    control={control}
+                    name="serviceOptionId"
+                    label={t('new.serviceOption')}
+                    options={optionChoices}
+                    placeholder={t('new.serviceOptionOther')}
+                    description={chosenOption?.summary ?? undefined}
+                    onValueChange={chooseServiceOption}
+                    isClearable
+                  />
+                )}
+                <FormSelector control={control} name="requestTypeId" label={t('new.requestType')} options={typeOptions} placeholder={t('new.selectRequestType')} onValueChange={chooseRequestType} isRequired />
                 {needsApproval && <Banner status="warning" title={t('new.approvalHint')} />}
               </VStack>
             )}

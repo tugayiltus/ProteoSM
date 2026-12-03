@@ -19,7 +19,12 @@ const referenceRoutes = {
       { id: 'rt-2', name: 'Yazılım kurulumu', requiresApproval: false },
     ],
   },
+  'GET /api/v1/reference/service-options': { status: 200, body: [] },
 };
+
+const LAPTOP_OPTION = { id: 'so-1', title: 'Yeni bilgisayar', summary: 'İşe yeni başlayan için dizüstü', requestTypeId: 'rt-1', requestTypeName: 'Yeni dizüstü', requiresApproval: true };
+const OPTION_LABEL = /^Ne lazım\?/;
+const CREATED_REQUEST = { ...INCIDENT, number: 'REQ-2026-000001', kind: 'request' };
 
 describe('incident device', () => {
   it('offers only my assigned devices, optional, and sends the chosen one', async () => {
@@ -100,7 +105,76 @@ describe('NewTicketPage', () => {
     await user.click(screen.getByRole('button', { name: 'Talep oluştur' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/tickets/REQ-2026-000001'));
-    expect(posted).toEqual({ subject: 'Yeni cihaz', description: 'Göreve başlıyorum', categoryId: null, locationId: null, requestTypeId: 'rt-1' });
+    expect(posted).toEqual({ subject: 'Yeni cihaz', description: 'Göreve başlıyorum', categoryId: null, locationId: null, requestTypeId: 'rt-1', serviceOptionId: null });
+  });
+});
+
+describe('service options on a new request', () => {
+  const optionRoutes = (onPost: (body: unknown) => void, options: unknown[] = [LAPTOP_OPTION]) => ({
+    ...referenceRoutes,
+    'GET /api/v1/reference/service-options': { status: 200, body: options },
+    'POST /api/v1/tickets/requests': async (request: Request) => {
+      onPost(await request.json());
+      return { status: 201, body: CREATED_REQUEST };
+    },
+    'GET /api/v1/tickets/REQ-2026-000001': { status: 200, body: CREATED_REQUEST },
+  });
+
+  it('preselects the request type from the chosen option and shows the approval hint', async () => {
+    mockApi(optionRoutes(() => undefined));
+    const { user } = renderRoute('/tickets/new/request');
+
+    await chooseOption(user, OPTION_LABEL, 'Yeni bilgisayar');
+
+    expect(await findSelect(/^Talep tipi/)).toHaveTextContent('Yeni dizüstü');
+    expect(screen.getByText('İşe yeni başlayan için dizüstü')).toBeInTheDocument();
+    expect(screen.getByText('Bu talep yöneticinizin onayından sonra işleme alınır.')).toBeInTheDocument();
+  });
+
+  it('sends the option id with the request', async () => {
+    let posted: unknown;
+    mockApi(optionRoutes((body) => (posted = body)));
+    const { user, router } = renderRoute('/tickets/new/request');
+
+    await chooseOption(user, OPTION_LABEL, 'Yeni bilgisayar');
+    await user.type(screen.getByLabelText(/^Konu/), 'Yeni cihaz');
+    await user.type(screen.getByLabelText(/^Açıklama/), 'Göreve başlıyorum');
+    await user.click(screen.getByRole('button', { name: 'Talep oluştur' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tickets/REQ-2026-000001'));
+    expect(posted).toEqual({ subject: 'Yeni cihaz', description: 'Göreve başlıyorum', categoryId: null, locationId: null, requestTypeId: 'rt-1', serviceOptionId: 'so-1' });
+  });
+
+  it('clears the option when the request type is changed by hand', async () => {
+    let posted: unknown;
+    mockApi(optionRoutes((body) => (posted = body)));
+    const { user, router } = renderRoute('/tickets/new/request');
+
+    await chooseOption(user, OPTION_LABEL, 'Yeni bilgisayar');
+    await chooseOption(user, /^Talep tipi/, 'Yazılım kurulumu');
+    expect(await findSelect(OPTION_LABEL)).toHaveTextContent('Diğer (talep tipini kendim seçeyim)');
+    await user.type(screen.getByLabelText(/^Konu/), 'Program');
+    await user.type(screen.getByLabelText(/^Açıklama/), 'Kurulum lazım');
+    await user.click(screen.getByRole('button', { name: 'Talep oluştur' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tickets/REQ-2026-000001'));
+    expect(posted).toEqual({ subject: 'Program', description: 'Kurulum lazım', categoryId: null, locationId: null, requestTypeId: 'rt-2', serviceOptionId: null });
+  });
+
+  it('hides the picker when there are no options', async () => {
+    mockApi(optionRoutes(() => undefined, []));
+    renderRoute('/tickets/new/request');
+
+    await findSelect(/^Talep tipi/);
+    expect(screen.queryByText(OPTION_LABEL)).not.toBeInTheDocument();
+  });
+
+  it('hides the picker on a new incident', async () => {
+    mockApi({ ...optionRoutes(() => undefined), 'GET /api/v1/me/assets': { status: 200, body: [] } });
+    renderRoute('/tickets/new/incident');
+
+    await screen.findByLabelText(/^Konu/);
+    expect(screen.queryByText(OPTION_LABEL)).not.toBeInTheDocument();
   });
 });
 

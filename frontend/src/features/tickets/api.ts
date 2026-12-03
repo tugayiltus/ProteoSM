@@ -124,6 +124,10 @@ export function useReferenceRequestTypes() {
   return useQuery({ queryKey: [...ticketKeys.reference, 'request-types'], queryFn: () => unwrap(api.GET('/api/v1/reference/request-types')) });
 }
 
+export function useReferenceServiceOptions(enabled: boolean) {
+  return useQuery({ queryKey: [...ticketKeys.reference, 'service-options'], queryFn: () => unwrap(api.GET('/api/v1/reference/service-options')), enabled });
+}
+
 export function useReferenceTeams(enabled: boolean) {
   return useQuery({ queryKey: [...ticketKeys.reference, 'teams'], queryFn: () => unwrap(api.GET('/api/v1/reference/teams')), enabled });
 }
@@ -142,15 +146,17 @@ export interface NewTicketInput {
   requestTypeId: string | null;
   /** Incidents only: a device currently assigned to the requester. */
   assetId: string | null;
+  /** Requests only: the service option the employee picked (ADR-0048). */
+  serviceOptionId: string | null;
 }
 
 export function useCreateTicket() {
   const invalidate = useInvalidateTickets();
   return useMutation({
-    mutationFn: ({ kind, requestTypeId, assetId, ...body }: NewTicketInput) =>
+    mutationFn: ({ kind, requestTypeId, assetId, serviceOptionId, ...body }: NewTicketInput) =>
       kind === 'incident'
         ? unwrap(api.POST('/api/v1/tickets/incidents', { body: { ...body, assetId } }))
-        : unwrap(api.POST('/api/v1/tickets/requests', { body: { ...body, requestTypeId: requestTypeId ?? '' } })),
+        : unwrap(api.POST('/api/v1/tickets/requests', { body: { ...body, requestTypeId: requestTypeId ?? '', serviceOptionId } })),
     onSuccess: invalidate,
   });
 }

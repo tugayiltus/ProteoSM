@@ -88,6 +88,8 @@
     "location": "Lokasyon",
     "requestType": "Talep tipi",
     "selectRequestType": "Talep tipi seçin",
+    "serviceOption": "Ne lazım?",
+    "serviceOptionOther": "Diğer (talep tipini kendim seçeyim)",
     "approvalHint": "Bu talep yöneticinizin onayından sonra işleme alınır.",
     "files": "Dosya ekle (en fazla 5, her biri en fazla 10 MB)",
     "filesHint": "PDF, PNG, JPEG, TXT veya CSV.",
