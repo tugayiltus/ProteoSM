@@ -13,6 +13,8 @@ Spec: `docs/superpowers/specs/2026-11-28-backlog-critical-outage.md` (owner deci
 - An ended outage takes no edit, entry, link or unlink (`outages.ended`, 409).
 - One active outage per service: unique partial index plus a check under `SerializationLocks.OutageLink`; one outage per incident: unique index on `outage_tickets.ticket_id`.
 - Red-proof of step 3: the write rule and the employee 404 were removed and two tests failed. The 409 check has a second guard (the unique index, translated to the same code), so removing only the check keeps the test green by design.
+- Red-proof of step 6: each of the scope link (`canOpen`), the staff-only ticket card, the P1 offer and the announcement prefill reading failed its test when removed. The write actions have two guards (the action card hides, and each button checks); removing both failed the test, removing one did not.
+- The ticket outage card renders nothing while it loads, so an unlinked incident never flashes an empty card.
 
 | # | Step | Check | Status |
 |---|------|-------|--------|
@@ -21,6 +23,6 @@ Spec: `docs/superpowers/specs/2026-11-28-backlog-critical-outage.md` (owner deci
 | 3 | Handlers + endpoints: declare, list, get, edit, add entry, link, unlink, end, `GET /tickets/{number}/outage` | `OutageTests` (integration) cover acceptance 1–7; red-proof on the 409 check, the scope check and the employee 404 | done |
 | 4 | Error codes, audit actions, Turkish texts | `TranslationCoverageTests` green | done |
 | 5 | `tools/gen-api-types.sh` | exit 0 | done |
-| 6 | Frontend: `features/outages` (api, card, detail page, declare/edit/end dialogs), service detail card, ticket card, İş listem section, admin announcement prefill | vitest for outages + services + tickets + workspace + admin announcements; red-proof | pending |
-| 7 | Gates | `tools/lint.sh` exit 0; focused tests | pending |
+| 6 | Frontend: `features/outages` (api, card, detail page, declare/edit/end dialogs), service detail card, ticket card, İş listem section, admin announcement prefill | vitest for outages + services + tickets + workspace + admin announcements; red-proof | done |
+| 7 | Gates | `tools/lint.sh` exit 0; focused tests | done |
 | 8 | Phase end | full `tools/test.sh`, `tools/e2e.sh`, `tools/ui-qa.sh` | pending (phase end) |
