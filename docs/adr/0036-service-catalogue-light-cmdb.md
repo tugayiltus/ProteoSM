@@ -55,3 +55,7 @@ When SAP, e-mail or VPN failed, IT could not see in one place which devices carr
 ## Amendment 2026-11-24
 
 The figure "Hizmete göre" shows counts only; it has no links to record lists, as designed. The API keeps the rows behind the figure, because exports and the consistency check of figures use them. The record lists have their own service filter.
+
+## Amendment 2026-12-03
+
+ADR-0049 replaces the clause "The service never routes a ticket, picks a team": at creation, a request's service can send the ticket to the service's owner team. A later service change still never moves the team, and the service still changes no SLA.

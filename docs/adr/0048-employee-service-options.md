@@ -42,3 +42,7 @@ Employees open requests by picking a request type. Request type names are writte
 ### Risks
 - An option whose service is later deactivated still creates requests, but without a service. The admin sees the service name in the list and can edit the option.
 - Request types renamed or merged later can leave options with misleading titles; admins must review the list after such changes.
+
+## Amendment 2026-12-03
+
+An inactive or missing service option returns 409 `tickets.service_option_inactive`, not `common.reference_inactive`, so the request form can reload the options (commit `c1dfc74d`). An admin can edit an option that keeps its current inactive request type or service; a newly chosen type or service must be active. Since ADR-0049, the option's service also routes the request.
