@@ -20,6 +20,7 @@ export const PROBLEM: ProblemDetail = {
   cancelReason: null,
   articleId: null,
   articleTitle: null,
+  articleIsPublic: false,
   createdAt: '2026-11-20T08:00:00Z',
   knownErrorAt: null,
   resolvedAt: null,

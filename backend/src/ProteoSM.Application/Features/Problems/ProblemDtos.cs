@@ -56,4 +56,5 @@ public sealed record ProblemDetail(
     bool CanWork,
     uint Version,
     ServiceRef? Service,
-    ProblemSlaDto? Sla = null);
+    ProblemSlaDto? Sla = null,
+    bool ArticleIsPublic = false);

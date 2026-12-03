@@ -8,6 +8,7 @@ import { renderRoute } from '../../test/renderRoute';
 import type { ProblemDetail } from './api';
 
 const BASE = `/api/v1/problems/${PROBLEM.number}`;
+const PUBLISH_HINT = 'Arıza yanıtlarına yalnızca yayımlanmış, çalışanlara açık makale eklenebilir. Bu bilinen hatanın makalesini yayımlayın.';
 const DIAGNOSED: ProblemDetail = { ...PROBLEM, status: 'investigating', rootCause: 'DHCP kira süresi kısa', workaround: 'VPN istemcisini yeniden başlatın' };
 
 const TICKETS = [
@@ -265,6 +266,17 @@ describe('ProblemDetailPage', () => {
     expect(created).toBe(true);
     expect(link).toHaveAttribute('href', '/kb/art-1');
     expect(screen.queryByRole('button', { name: 'Makale oluştur' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('a known error with a public article (%s) shows the publish hint: %s', async (articleIsPublic, hinted) => {
+    mockApi(problemRoutes({ ...DIAGNOSED, status: 'known_error', articleId: 'art-1', articleTitle: 'VPN sertifika', articleIsPublic }) as never);
+    renderRoute(`/problems/${PROBLEM.number}`);
+
+    expect(await screen.findByRole('link', { name: 'VPN sertifika' })).toBeInTheDocument();
+    expect(screen.queryByText(PUBLISH_HINT) !== null).toBe(hinted);
   });
 
   it.each(['open', 'investigating', 'cancelled'] as const)('does not offer the article while the problem is %s', async (status) => {

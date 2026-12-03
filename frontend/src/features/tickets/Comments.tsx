@@ -31,9 +31,12 @@ const VISIBILITIES: readonly Visibility[] = ['public', 'internal'];
 export interface CommentBoxHandle {
   /** Shows the public reply tab and puts the cursor in the message field. A typed draft stays. */
   focusReply: () => void;
+  /** Adds a line to the public reply draft, shows that tab and puts the cursor in the message field. */
+  insertReply: (text: string) => void;
 }
 
 const attachmentUrl = (number: string, id: string) => `/api/v1/tickets/${number}/${ATTACHMENTS_PATH}/${id}`;
+const appendLine = (current: string, text: string) => (current.trim() === '' ? text : `${current}\n${text}`);
 const isVisibility = (value: string): value is Visibility => (VISIBILITIES as readonly string[]).includes(value);
 
 export function CommentList({ ticket, comments }: { ticket: TicketDetail; comments: readonly CommentItem[] }) {
@@ -102,6 +105,13 @@ export function CommentBox({ ticket, handle }: { ticket: TicketDetail; handle?: 
       flushSync(() => setVisibility('public'));
       bodyRef.current?.focus();
     },
+    insertReply: (text) => {
+      flushSync(() => {
+        setVisibility('public');
+        setDrafts((current) => ({ ...current, public: appendLine(current.public, text) }));
+      });
+      bodyRef.current?.focus();
+    },
   }));
 
   const submit = () =>
@@ -137,7 +147,7 @@ export function CommentBox({ ticket, handle }: { ticket: TicketDetail; handle?: 
         <FormAlert message={add.error ? describeCommentError(add.error) : null} />
         {/* Locked while sending: the success handler clears the box, which would drop anything typed meanwhile. */}
         <TextArea ref={bodyRef} label={t('comment.body')} value={body} isDisabled={add.isPending} onChange={setBody} />
-        <ReplyArticlePicker onInsert={(text) => setBody((current) => (current.trim() === '' ? text : `${current}\n${text}`))} />
+        <ReplyArticlePicker onInsert={(text) => setBody((current) => appendLine(current, text))} />
         <AttachmentInput key={`${visibility}-${formKey}`} label={t('comment.files')} hint={t('new.filesHint')} files={files} onChange={setFiles} />
         <HStack>
           <Button type="submit" label={t('comment.send')} variant="primary" isDisabled={body.trim() === '' && files.length === 0} isLoading={add.isPending} />

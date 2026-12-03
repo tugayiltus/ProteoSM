@@ -377,5 +377,15 @@
     "changeUntil": "{{date}} tarihine kadar değiştirebilirsiniz.",
     "none": "Puan yok",
     "windowClosed": "Bu kaydı puanlama süresi doldu."
+  },
+  "knownErrors": {
+    "title": "Bilinen hatalar",
+    "none": "Bu hizmet için bilinen hata yok.",
+    "noService": "Bilinen hataları görmek için arızaya bir hizmet seçin.",
+    "insert": "Yanıta ekle",
+    "noPublicArticle": "Yayımlanmış çalışan makalesi yok",
+    "linked": "Bağlı",
+    "showAll_one": "Tümünü göster ({{count}})",
+    "showAll_other": "Tümünü göster ({{count}})"
   }
 }

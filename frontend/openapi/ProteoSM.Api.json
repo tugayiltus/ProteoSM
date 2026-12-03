@@ -6307,6 +6307,45 @@
         }
       }
     },
+    "/api/v1/tickets/{number}/known-errors": {
+      "get": {
+        "tags": [
+          "Tickets"
+        ],
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketKnownErrors"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tickets/{number}/rating": {
       "put": {
         "tags": [
@@ -18326,6 +18365,51 @@
           }
         }
       },
+      "KnownErrorSuggestion": {
+        "required": [
+          "number",
+          "title",
+          "impact",
+          "workaround",
+          "articleId",
+          "articleTitle",
+          "articleIsPublic"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "workaround": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "articleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "articleTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "articleIsPublic": {
+            "type": "boolean"
+          }
+        }
+      },
       "LdapLoginRequest": {
         "required": [
           "identifier",
@@ -20215,6 +20299,10 @@
                 "$ref": "#/components/schemas/ProblemSlaDto"
               }
             ]
+          },
+          "articleIsPublic": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -22757,6 +22845,25 @@
           "incident",
           "request"
         ]
+      },
+      "TicketKnownErrors": {
+        "required": [
+          "total",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnownErrorSuggestion"
+            }
+          }
+        }
       },
       "TicketListItem": {
         "required": [

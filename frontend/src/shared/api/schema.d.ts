@@ -6699,6 +6699,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{number}/known-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketKnownErrors"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{number}/rating": {
         parameters: {
             query?: never;
@@ -15031,6 +15077,16 @@ export interface components {
             key: null | string;
             value: string[];
         };
+        KnownErrorSuggestion: {
+            number: string;
+            title: string;
+            impact: components["schemas"]["Level"];
+            workaround: null | string;
+            /** Format: uuid */
+            articleId: null | string;
+            articleTitle: null | string;
+            articleIsPublic: boolean;
+        };
         LdapLoginRequest: {
             identifier: string;
             password: string;
@@ -15564,6 +15620,8 @@ export interface components {
             version: number;
             service: null | components["schemas"]["ServiceRef"];
             sla?: null | components["schemas"]["ProblemSlaDto"];
+            /** @default false */
+            articleIsPublic: boolean;
         };
         ProblemDetails: {
             type?: null | string;
@@ -16212,6 +16270,11 @@ export interface components {
         TicketEventKind: "created" | "assigned" | "transferred" | "status_changed" | "public_comment" | "internal_note" | "priority_changed" | "approval_requested" | "approval_decided" | "approval_voided" | "approval_reassigned" | "related_request_created" | "asset_linked" | "asset_unlinked" | "completed" | "cancelled" | "change_linked" | "change_unlinked" | "problem_linked" | "problem_unlinked" | "service_set" | "service_cleared" | "rating_given" | "routed" | "sla_escalated";
         /** @enum {unknown} */
         TicketKind: "incident" | "request";
+        TicketKnownErrors: {
+            /** Format: int32 */
+            total: number;
+            items: components["schemas"]["KnownErrorSuggestion"][];
+        };
         TicketListItem: {
             /** Format: uuid */
             id: string;

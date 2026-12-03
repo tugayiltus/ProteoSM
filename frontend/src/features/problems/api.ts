@@ -16,6 +16,7 @@ export type ProblemTimelineItem = Schemas['ProblemTimelineItem'];
 export type ProblemTicketItem = Schemas['ProblemTicketItem'];
 export type ProblemChangeItem = Schemas['ProblemChangeItem'];
 export type TicketProblemItem = Schemas['TicketProblemItem'];
+export type KnownErrorSuggestion = Schemas['KnownErrorSuggestion'];
 export type ProblemChangeSideItem = Schemas['ProblemChangeSideItem'];
 export type ProblemSla = NonNullable<ProblemDetail['sla']>;
 export type Level = Schemas['Level'];
@@ -52,6 +53,8 @@ export const problemKeys = {
   /** The problem of one incident, and the problems one change fixes: under `all`, so every problem write refreshes them. */
   ofTicket: (ticketNumber: string) => ['problems', 'of-ticket', ticketNumber],
   ofChange: (changeNumber: string) => ['problems', 'of-change', changeNumber],
+  /** Keyed by service too: a new service on the incident asks for its own known errors. */
+  knownErrorsOf: (ticketNumber: string, serviceId: string) => ['problems', 'known-errors', ticketNumber, serviceId],
 } as const;
 
 export interface ProblemListParams {
@@ -122,6 +125,15 @@ export function useTicketProblem(ticketNumber: string, enabled: boolean) {
     queryKey: problemKeys.ofTicket(ticketNumber),
     queryFn: async (): Promise<TicketProblemItem | null> =>
       (await unwrap(api.GET('/api/v1/tickets/{number}/problem', { params: { path: { number: ticketNumber } } }))) ?? null,
+  });
+}
+
+/** Known errors of the incident's service (IT staff only; employees get 404, so the caller gates the query by role). */
+export function useTicketKnownErrors(ticketNumber: string, serviceId: string | undefined) {
+  return useQuery({
+    enabled: serviceId !== undefined,
+    queryKey: problemKeys.knownErrorsOf(ticketNumber, serviceId ?? ''),
+    queryFn: () => unwrap(api.GET('/api/v1/tickets/{number}/known-errors', { params: { path: { number: ticketNumber } } })),
   });
 }
 

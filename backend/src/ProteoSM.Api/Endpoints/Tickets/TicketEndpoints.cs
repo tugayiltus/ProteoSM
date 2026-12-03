@@ -37,6 +37,8 @@ internal static partial class TicketEndpoints
                     ? TypedResults.Ok(problem)
                     : TypedResults.NoContent())
             .ProducesProblem(StatusCodes.Status404NotFound);
+        tickets.MapGet("/{number}/known-errors", async (string number, Application.Features.Problems.GetTicketKnownErrorsHandler handler, CancellationToken ct) =>
+            TypedResults.Ok(await handler.HandleAsync(new Application.Features.Problems.GetTicketKnownErrorsQuery(number), ct))).ProducesProblem(StatusCodes.Status404NotFound);
         tickets.MapPut("/{number}/rating", async (string number, RateTicketRequest r, RateTicketHandler handler, CancellationToken ct) =>
                 TypedResults.Ok(await handler.HandleAsync(new RateTicketCommand(number, r.Score, r.Comment), ct)))
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status403Forbidden)

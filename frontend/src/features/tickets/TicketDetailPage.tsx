@@ -31,6 +31,7 @@ import { TicketActions } from './TicketActions';
 import { TicketArticles } from './TicketArticles';
 import { TicketChangeLinks } from './TicketChangeLinks';
 import { TicketHeader } from './TicketHeader';
+import { TicketKnownErrorsCard } from './TicketKnownErrorsCard';
 import { TicketLinks } from './TicketLinks';
 import { TicketProblemCard } from './TicketProblemCard';
 import { TicketRating } from './TicketRating';
@@ -163,6 +164,7 @@ function TicketDetail({ number }: { number: string }) {
         <CommentBox ticket={item} handle={replyBox} />
       </SectionCard>
       <TicketProblemCard ticket={item} isStaff={isItStaffOrAdmin(me.role)} />
+      <TicketKnownErrorsCard ticket={item} isStaff={isItStaffOrAdmin(me.role)} onInsertReply={(text) => replyBox.current?.insertReply(text)} />
       <TicketLinks ticket={item} isRequester={item.requesterId === me.id} />
       <TicketTasks ticket={item} />
       <TicketChangeLinks ticket={item} isStaff={isItStaffOrAdmin(me.role)} />

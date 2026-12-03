@@ -114,7 +114,8 @@
     "title": "Bilinen hata makalesi",
     "create": "Makale oluştur",
     "none": "Henüz makale yok.",
-    "hint": "Makale, problem bilinen hata veya çözüldü durumundayken oluşturulur."
+    "hint": "Makale, problem bilinen hata veya çözüldü durumundayken oluşturulur.",
+    "publishHint": "Arıza yanıtlarına yalnızca yayımlanmış, çalışanlara açık makale eklenebilir. Bu bilinen hatanın makalesini yayımlayın."
   },
   "timeline": {
     "title": "Geçmiş ve notlar",
