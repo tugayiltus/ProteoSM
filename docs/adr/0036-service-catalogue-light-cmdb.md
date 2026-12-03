@@ -59,3 +59,5 @@ The figure "Hizmete göre" shows counts only; it has no links to record lists, a
 ## Amendment 2026-12-03
 
 ADR-0049 replaces the clause "The service never routes a ticket, picks a team": at creation, a request's service can send the ticket to the service's owner team. A later service change still never moves the team, and the service still changes no SLA.
+
+ADR-0050 replaces the clause "the service still changes no SLA" for ticket creation: the service at creation can pick a service SLA target. Set-service after creation still never changes an SLA.
