@@ -12,16 +12,18 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/feedback/States';
 import { formatDateTime } from '../../../shared/lib/format';
 import { DataList, type DataColumn } from '../../../shared/list/DataList';
 import { PageHeader } from '../../../shared/navigation/PageHeader';
 import { ROUTE_META } from '../../../shared/navigation/routeMeta';
+import { ANNOUNCEMENT_BODY_PARAM, ANNOUNCEMENT_TITLE_PARAM } from '../../../shared/routes';
 import { Icons } from '../../../shared/ui/icons';
 import { recordActionLabel } from '../../../shared/ui/recordActionLabel';
 
-import { AnnouncementFormDialog } from './AnnouncementFormDialog';
+import { AnnouncementFormDialog, type AnnouncementDraft } from './AnnouncementFormDialog';
 import { useAnnouncements, type Announcement } from './api';
 
 const STATE_COLORS = { scheduled: 'blue', active: 'green', ended: 'gray' } as const;
@@ -38,7 +40,18 @@ export function AnnouncementsPage() {
   const { t } = useTranslation('admin');
   const { t: tc } = useTranslation();
   const list = useAnnouncements();
-  const [form, setForm] = useState<{ announcement: Announcement | null } | null>(null);
+  const [params, setParams] = useSearchParams();
+  // A link from an outage opens a new announcement with its text; the parameters go once the form is open.
+  const [form, setForm] = useState<{ announcement: Announcement | null; draft?: AnnouncementDraft } | null>(() => {
+    const title = params.get(ANNOUNCEMENT_TITLE_PARAM);
+    return title === null ? null : { announcement: null, draft: { title, body: params.get(ANNOUNCEMENT_BODY_PARAM) ?? '' } };
+  });
+  const closeForm = () => {
+    setForm(null);
+    if (params.has(ANNOUNCEMENT_TITLE_PARAM)) {
+      setParams({}, { replace: true });
+    }
+  };
   const end = (x: Announcement) => (x.endsAt === null ? t('announcements.noEnd') : formatDateTime(x.endsAt));
   const stateToken = (x: Announcement) => {
     const state = stateOf(x, list.dataUpdatedAt);
@@ -82,7 +95,7 @@ export function AnnouncementsPage() {
           <DataList items={list.data} columns={columns} getKey={(x) => x.id} renderCard={renderCard} caption={t('announcements.title')} />
         )}
       </Card>
-      {form !== null && <AnnouncementFormDialog announcement={form.announcement} onClose={() => setForm(null)} />}
+      {form !== null && <AnnouncementFormDialog announcement={form.announcement} initial={form.draft} onClose={closeForm} />}
     </VStack>
   );
 }

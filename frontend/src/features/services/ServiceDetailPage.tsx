@@ -26,6 +26,7 @@ import type { AssetStatus } from '../assets/api';
 import { AssetStatusBadge } from '../assets/AssetStatusBadge';
 import type { ChangeStatus } from '../changes/api';
 import { ChangeStatusBadge } from '../changes/ChangeBadges';
+import { ServiceOutageCard } from '../outages/OutageCards';
 import type { ProblemStatus } from '../problems/api';
 import { ProblemStatusBadge } from '../problems/ProblemBadges';
 import type { TicketStatus } from '../tickets/api';
@@ -124,7 +125,12 @@ function ServiceFields({ service }: { service: ServiceDetail }) {
 function ServiceView({ service }: { service: ServiceDetail }) {
   const isPhone = useIsPhone();
   const main = <ImpactSections service={service} />;
-  const side = <ServiceFields service={service} />;
+  const side = (
+    <VStack gap={4}>
+      <ServiceOutageCard service={service} />
+      <ServiceFields service={service} />
+    </VStack>
+  );
   // Phones show the details before the long impact sections; wide screens put them in a side column.
   return isPhone ? (
     <VStack gap={4}>

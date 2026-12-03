@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router';
 
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
+import { ActiveOutagesSection } from '../outages/OutageCards';
 import { WorkItemList } from '../tasks/WorkItemList';
 import { WORKSPACE_QUEUES, type WorkQueue } from '../tickets/api';
 import { TicketList } from '../tickets/TicketList';
@@ -25,6 +26,7 @@ export function WorkspacePage() {
     <VStack gap={4}>
       <PageHeader icon={ROUTE_META.workspace.icon} titleOverride={t('workspace.title')} />
       <WorkViewBar view="assigned" />
+      <ActiveOutagesSection />
       <WorkItemList />
     </VStack>
   );

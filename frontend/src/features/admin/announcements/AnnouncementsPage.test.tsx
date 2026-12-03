@@ -42,6 +42,20 @@ describe('AnnouncementsPage', () => {
     expect(Math.abs(Date.parse(startsAt) - Date.now())).toBeLessThan(120_000);
   });
 
+  it('opens a prefilled warning from an outage link and clears the link on close', async () => {
+    const api = mockApi(routes({ [`POST ${PATH}`]: { status: 201, body: ITEM } }));
+    const query = new URLSearchParams({ title: 'E-posta hizmetinde kesinti', body: 'Gönderim yok' }).toString();
+    const { user, router } = renderRoute(`/admin/announcements?${query}`);
+    const dialog = await screen.findByRole('dialog', { name: 'Yeni duyuru' });
+    expect(within(dialog).getByRole('textbox', { name: /^Başlık/ })).toHaveValue('E-posta hizmetinde kesinti');
+    expect(within(dialog).getByRole('textbox', { name: /^Mesaj/ })).toHaveValue('Gönderim yok');
+    await user.click(within(dialog).getByRole('button', { name: 'Oluştur' }));
+    await expect.poll(() => api.calls.some((c) => c.method === 'POST')).toBe(true);
+    const body: unknown = await api.calls.find((c) => c.method === 'POST')?.clone().json();
+    expect(body).toMatchObject({ title: 'E-posta hizmetinde kesinti', body: 'Gönderim yok', level: 'warning' });
+    await expect.poll(() => router.state.location.search).toBe('');
+  });
+
   it('shows a refused period at the end field and sends the version', async () => {
     const api = mockApi(routes({ [`PUT ${PATH}/a-1`]: { status: 409, body: { code: 'announcements.invalid_period' } } }));
     const { user } = renderRoute('/admin/announcements');

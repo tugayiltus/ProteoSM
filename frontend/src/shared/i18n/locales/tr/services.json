@@ -50,5 +50,78 @@
     "all": "Tümü",
     "inactive": "{{name}} (Pasif)",
     "openOnly": "Yalnız açık kayıtlar"
+  },
+  "outages": {
+    "status": {
+      "active": "Sürüyor",
+      "resolved": "Bitti"
+    },
+    "allLocations": "Tüm konumlar",
+    "noText": "Yazılmadı",
+    "announcementTitle": "{{service}} hizmetinde kesinti",
+    "card": {
+      "title": "Kritik kesinti",
+      "serviceNone": "Bu hizmette süren kesinti yok.",
+      "ticketNone": "Bu arıza bir kesintiye bağlı değil.",
+      "ticketNoService": "Kesinti ilan etmek için önce arızaya hizmet seçin.",
+      "declare": "Kesinti ilan et",
+      "coordinator": "Koordinatör",
+      "updatedAt": "Son güncelleme"
+    },
+    "form": {
+      "declareTitle": "Kesinti ilan et",
+      "editTitle": "Kesintiyi düzenle",
+      "submitDeclare": "İlan et",
+      "submitEdit": "Kaydet",
+      "service": "Hizmet",
+      "coordinator": "Koordinatör",
+      "location": "Etkilenen konum",
+      "internalNote": "İç not (yalnızca BT görür)",
+      "publicText": "Çalışanlara duyuru metni",
+      "fromTicket": "{{number}} bu kesintiye bağlanır."
+    },
+    "detail": {
+      "back": "Geri",
+      "details": "Ayrıntılar",
+      "service": "Hizmet",
+      "coordinator": "Koordinatör",
+      "coordinatorInactive": "{{name}} (pasif)",
+      "location": "Konum",
+      "startedAt": "Başlangıç",
+      "endedAt": "Bitiş",
+      "updatedAt": "Son güncelleme",
+      "internalNote": "İç not",
+      "publicText": "Duyuru metni"
+    },
+    "actions": {
+      "title": "İşlemler",
+      "edit": "Düzenle",
+      "addUpdate": "Güncelleme ekle",
+      "end": "Kesintiyi bitir",
+      "announce": "Duyuru hazırla"
+    },
+    "updates": {
+      "title": "Güncellemeler",
+      "none": "Henüz güncelleme yok.",
+      "text": "Güncelleme (yalnızca BT görür)",
+      "submit": "Ekle"
+    },
+    "tickets": {
+      "title": "Bağlı arızalar",
+      "none": "Bağlı arıza yok.",
+      "link": "Arıza bağla",
+      "number": "Arıza numarası",
+      "confirmLink": "Bağla",
+      "unlink": "Ayır",
+      "noAccess": "Erişiminiz yok"
+    },
+    "end": {
+      "confirm": "Bitir",
+      "message": "Bağlı arızalar değişmez; her birini ayrıca tamamlayın.",
+      "announcementReminder": "Bu kesinti için duyuru yayımlandıysa, duyuruyu yönetim panelinden ayrıca bitirin."
+    },
+    "workspace": {
+      "title": "Süren kesintiler"
+    }
   }
 }

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { IT_ME, mockApi } from '../../test/mockApi';
+import { OUTAGE_ROW } from '../../test/outageData';
 import { renderRoute } from '../../test/renderRoute';
 import { findSelect } from '../../test/select';
 import { detailRoutes, INCIDENT, LIST_ITEM } from '../../test/ticketData';
@@ -50,6 +51,16 @@ describe('WorkspacePage', () => {
     // The queue view replaces the page heading once it loads: a found node can be detached right after.
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'İş listem' })).toBeInTheDocument());
     expect((await screen.findAllByRole('heading', { name: 'Atanmamış arıza ve talepler' })).length).toBeGreaterThan(0);
+  });
+
+  it('lists active outages above the work list only while one is active', async () => {
+    mockApi(routes({ 'GET /api/v1/outages': { status: 200, body: [OUTAGE_ROW] } }));
+    renderRoute('/workspace');
+
+    const section = await screen.findByRole('region', { name: 'Süren kesintiler' });
+    const list = await screen.findByRole('region', { name: 'Bana atanan işler' });
+    expect(within(section).getByRole('link', { name: OUTAGE_ROW.serviceName })).toHaveAttribute('href', `/outages/${OUTAGE_ROW.id}`);
+    expect(section.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('shows subject, type, status, team and the due time in each combined-list row', async () => {

@@ -21,6 +21,7 @@ import { useReturnTo } from '../../shared/navigation/returnTo';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { RATE_PARAM, RATE_PARAM_ON, ROUTES } from '../../shared/routes';
 import { isItStaffOrAdmin, useSession } from '../auth/session';
+import { TicketOutageCard } from '../outages/OutageCards';
 import { ServiceField } from '../services/ServiceField';
 
 import { useComments, useSetTicketService, useTicket, useTicketAssets, useTimeline, type TicketDetail } from './api';
@@ -164,6 +165,7 @@ function TicketDetail({ number }: { number: string }) {
         <CommentBox ticket={item} handle={replyBox} />
       </SectionCard>
       <TicketProblemCard ticket={item} isStaff={isItStaffOrAdmin(me.role)} />
+      <TicketOutageCard ticket={item} isStaff={isItStaffOrAdmin(me.role)} />
       <TicketKnownErrorsCard ticket={item} isStaff={isItStaffOrAdmin(me.role)} onInsertReply={(text) => replyBox.current?.insertReply(text)} />
       <TicketLinks ticket={item} isRequester={item.requesterId === me.id} />
       <TicketTasks ticket={item} />

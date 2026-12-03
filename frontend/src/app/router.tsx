@@ -94,6 +94,7 @@ export const userPages: RouteObject[] = [
                   { id: 'taskDetail', path: `${ROUTES.tasks}/:number`, lazy: async () => ({ Component: (await import('../features/tasks/TaskDetailPage')).TaskDetailPage }) },
                   { id: 'problems', path: ROUTES.problems, lazy: async () => ({ Component: (await import('../features/problems/ProblemListPage')).ProblemListPage }) },
                   { id: 'problemDetail', path: `${ROUTES.problems}/:number`, lazy: async () => ({ Component: (await import('../features/problems/ProblemDetailPage')).ProblemDetailPage }) },
+                  { id: 'outageDetail', path: `${ROUTES.outages}/:id`, lazy: async () => ({ Component: (await import('../features/outages/OutageDetailPage')).OutageDetailPage }) },
                   { id: 'changes', path: ROUTES.changes, lazy: async () => ({ Component: (await import('../features/changes/ChangeListPage')).ChangeListPage }) },
                   { id: 'changeCalendar', path: ROUTES.changeCalendar, lazy: async () => ({ Component: (await import('../features/changes/ChangeCalendarPage')).ChangeCalendarPage }) },
                   { id: 'changeDetail', path: `${ROUTES.changes}/:number`, lazy: async () => ({ Component: (await import('../features/changes/ChangeDetailPage')).ChangeDetailPage }) },

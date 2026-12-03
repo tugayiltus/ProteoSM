@@ -14,6 +14,7 @@ export const ROUTES = {
   tickets: '/tickets',
   tasks: '/tasks',
   problems: '/problems',
+  outages: '/outages',
   services: '/services',
   releases: '/releases',
   licences: '/licences',
@@ -68,6 +69,12 @@ export const RATE_PARAM_ON = '1';
 export const ticketRatePath = (number: string) => `${ticketPath(number)}?${new URLSearchParams({ [RATE_PARAM]: RATE_PARAM_ON }).toString()}`;
 export const taskPath = (number: string) => `${ROUTES.tasks}/${number}`;
 export const servicePath = (id: string) => `${ROUTES.services}/${id}`;
+export const outagePath = (id: string) => `${ROUTES.outages}/${id}`;
+/** Query parameters that open the admin announcement form prefilled ("Duyuru hazırla" on an outage, ADR-0054). */
+export const ANNOUNCEMENT_TITLE_PARAM = 'title';
+export const ANNOUNCEMENT_BODY_PARAM = 'body';
+export const announcementDraftPath = (title: string, body: string) =>
+  `${ROUTES.adminAnnouncements}?${new URLSearchParams({ [ANNOUNCEMENT_TITLE_PARAM]: title, [ANNOUNCEMENT_BODY_PARAM]: body }).toString()}`;
 /** Query parameter of the staff ticket, change and problem lists that keeps only one service's records. */
 export const SERVICE_FILTER_PARAM = 'serviceId';
 /** Query parameter of those lists that keeps only the records the service page counts as open. */

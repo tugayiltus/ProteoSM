@@ -37,7 +37,13 @@ type FormValues = z.infer<typeof schema>;
 const FORM_FIELDS = ['title', 'body', 'level', 'startsAt', 'endsAt'] as const;
 const CODE_FIELDS = { [ERROR_CODES.announcementInvalidPeriod]: 'endsAt' } as const;
 
-export function AnnouncementFormDialog({ announcement, onClose }: { announcement: Announcement | null; onClose: () => void }) {
+/** A new announcement may start from a draft, such as the outage's public text (ADR-0054). */
+export interface AnnouncementDraft {
+  title: string;
+  body: string;
+}
+
+export function AnnouncementFormDialog({ announcement, initial, onClose }: { announcement: Announcement | null; initial?: AnnouncementDraft; onClose: () => void }) {
   const { t } = useTranslation('admin');
   const { t: tc } = useTranslation();
   const create = useCreateAnnouncement();
@@ -53,9 +59,9 @@ export function AnnouncementFormDialog({ announcement, onClose }: { announcement
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      title: announcement?.title ?? '',
-      body: announcement?.body ?? '',
-      level: announcement?.level ?? 'info',
+      title: announcement?.title ?? initial?.title.slice(0, TITLE_MAX_LENGTH) ?? '',
+      body: announcement?.body ?? initial?.body.slice(0, BODY_MAX_LENGTH) ?? '',
+      level: announcement?.level ?? (initial === undefined ? 'info' : 'warning'),
       startsAt: toLocalInput(announcement?.startsAt ?? now),
       endsAt: toLocalInput(announcement?.endsAt ?? null),
     },
