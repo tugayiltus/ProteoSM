@@ -23029,6 +23029,12 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "deliveryStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

@@ -45,6 +45,8 @@ public sealed class MonitorSlaHandler(IAppDbContext db, INotificationOutbox outb
                 {
                     breached++;
                     Record(candidate.Id, candidate.TicketId, candidate.Metric, SlaEventKind.Breached, NotificationEventTypes.SlaBreached, now, breachedDueAt);
+                    // Same transaction as the breach claim, so two Workers still write one escalation (ADR-0051).
+                    outbox.Add(NotificationEventTypes.SlaEscalated, candidate.TicketId, userId: null, SlaPayload(candidate.Metric, breachedDueAt));
                 }
 
                 await db.SaveChangesAsync(ct);
@@ -134,10 +136,12 @@ public sealed class MonitorSlaHandler(IAppDbContext db, INotificationOutbox outb
     private void Record(Guid instanceId, Guid ticketId, SlaMetric metric, SlaEventKind kind, string eventType, DateTimeOffset now, DateTimeOffset dueAt)
     {
         db.SlaEvents.Add(SlaEvent.Record(instanceId, kind, now));
-        outbox.Add(eventType, ticketId, userId: null, new Dictionary<string, string>
-        {
-            [OutboxEvent.SlaMetricKey] = SlaMetricLabels.KeyOf(metric),
-            [OutboxEvent.SlaDueAtKey] = dueAt.ToString("O", CultureInfo.InvariantCulture),
-        });
+        outbox.Add(eventType, ticketId, userId: null, SlaPayload(metric, dueAt));
     }
+
+    private static Dictionary<string, string> SlaPayload(SlaMetric metric, DateTimeOffset dueAt) => new()
+    {
+        [OutboxEvent.SlaMetricKey] = SlaMetricLabels.KeyOf(metric),
+        [OutboxEvent.SlaDueAtKey] = dueAt.ToString("O", CultureInfo.InvariantCulture),
+    };
 }

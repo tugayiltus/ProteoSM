@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Security;
+using ProteoSM.Application.Sla;
 using ProteoSM.Domain.Notifications;
 using ProteoSM.Domain.Users;
 
@@ -127,10 +128,22 @@ public sealed class DispatchOutboxHandler(IOutboxClaimer claimer, IServiceScopeF
             return;
         }
 
-        var resolved = await recipients.ResolveAsync(outboxEvent, cancellationToken);
+        IReadOnlyList<Recipient> resolved;
+        string? skipReason = null;
+        if (outboxEvent.EventType == NotificationEventTypes.SlaEscalated)
+        {
+            var escalation = await EscalationRecipient.ResolveAsync(db, outboxEvent, now, cancellationToken);
+            resolved = escalation.Recipient is { } contact ? [contact] : [];
+            skipReason = escalation.SkipReason;
+        }
+        else
+        {
+            resolved = await recipients.ResolveAsync(outboxEvent, cancellationToken);
+        }
+
         if (resolved.Count == 0)
         {
-            outboxEvent.MarkSkipped(now);
+            outboxEvent.MarkSkipped(now, skipReason);
             await db.SaveChangesAsync(cancellationToken);
             return;
         }

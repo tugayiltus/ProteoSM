@@ -23,7 +23,24 @@ public sealed record AttachmentItem(Guid Id, string OriginalName, string Content
 
 public sealed record CommentItem(Guid Id, string Body, Visibility Visibility, Guid AuthorId, string AuthorName, DateTimeOffset CreatedAt, IReadOnlyList<AttachmentItem> Attachments);
 
-public sealed record TimelineItem(Guid Id, TicketEventKind Kind, Visibility Visibility, string? ActorName, JsonElement Data, DateTimeOffset OccurredAt);
+/// <summary><paramref name="DeliveryStatus"/> is set only for <c>sla_escalated</c>: queued, sent, failed or skipped (ADR-0051).</summary>
+public sealed record TimelineItem(
+    Guid Id,
+    TicketEventKind Kind,
+    Visibility Visibility,
+    string? ActorName,
+    JsonElement Data,
+    DateTimeOffset OccurredAt,
+    string? DeliveryStatus = null);
+
+/// <summary>Delivery states of an escalation email, as the timeline shows them.</summary>
+public static class EscalationDeliveryStatuses
+{
+    public const string Queued = "queued";
+    public const string Sent = "sent";
+    public const string Failed = "failed";
+    public const string Skipped = "skipped";
+}
 
 public sealed record AttachmentDownload(Stream Content, string ContentType, string FileName);
 
@@ -211,8 +228,37 @@ public sealed class GetTimelineHandler(IAppDbContext db, TicketScope scope)
                 Actor = db.Users.Where(u => u.Id == e.ActorUserId).Select(u => u.FirstName + NameSeparator + u.LastName).FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
-        return [.. rows.Select(r => new TimelineItem(r.Id, r.Kind, r.Visibility, r.Actor, JsonSerializer.Deserialize<JsonElement>(r.DataJson), r.OccurredAt))];
+        var items = rows.Select(r => new TimelineItem(r.Id, r.Kind, r.Visibility, r.Actor, JsonSerializer.Deserialize<JsonElement>(r.DataJson), r.OccurredAt)).ToList();
+        return await WithEscalationStatusAsync(items, cancellationToken);
     }
+
+    private async Task<IReadOnlyList<TimelineItem>> WithEscalationStatusAsync(List<TimelineItem> items, CancellationToken cancellationToken)
+    {
+        var outboxIds = items.Where(i => i.Kind == TicketEventKind.SlaEscalated).Select(OutboxIdOf).OfType<Guid>().ToList();
+        if (outboxIds.Count == 0)
+        {
+            return items;
+        }
+
+        var outboxStatuses = await db.OutboxEvents.AsNoTracking().Where(o => outboxIds.Contains(o.Id))
+            .ToDictionaryAsync(o => o.Id, o => o.Status, cancellationToken);
+        var deliveryStatuses = await db.EmailDeliveries.AsNoTracking().Where(d => outboxIds.Contains(d.OutboxId))
+            .ToDictionaryAsync(d => d.OutboxId, d => d.Status, cancellationToken);
+        return [.. items.Select(i => i.Kind == TicketEventKind.SlaEscalated && OutboxIdOf(i) is { } id
+            ? i with { DeliveryStatus = StatusOf(outboxStatuses.GetValueOrDefault(id), deliveryStatuses.TryGetValue(id, out var delivery) ? delivery : null) }
+            : i)];
+    }
+
+    private static Guid? OutboxIdOf(TimelineItem item) =>
+        item.Data.ValueKind == JsonValueKind.Object && item.Data.TryGetProperty(EscalationRecipient.OutboxEventIdKey, out var value) && value.TryGetGuid(out var id) ? id : null;
+
+    private static string StatusOf(OutboxStatus outbox, DeliveryStatus? delivery) => (outbox, delivery) switch
+    {
+        (OutboxStatus.Skipped, _) => EscalationDeliveryStatuses.Skipped,
+        (OutboxStatus.Failed, _) or (_, DeliveryStatus.Failed) => EscalationDeliveryStatuses.Failed,
+        (_, DeliveryStatus.Sent) => EscalationDeliveryStatuses.Sent,
+        _ => EscalationDeliveryStatuses.Queued,
+    };
 }
 
 public sealed record DownloadAttachmentQuery(string Number, Guid AttachmentId);

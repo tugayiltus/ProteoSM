@@ -16279,6 +16279,7 @@ export interface components {
             data: components["schemas"]["JsonElement"];
             /** Format: date-time */
             occurredAt: string;
+            deliveryStatus?: null | string;
         };
         TransferAssetRequest: {
             /** Format: uint32 */
