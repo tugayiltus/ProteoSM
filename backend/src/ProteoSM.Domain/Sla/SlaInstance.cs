@@ -35,6 +35,12 @@ public sealed class SlaInstance : Entity
 
     public int WarningPercent { get; private set; }
 
+    /// <summary>Which target the timer uses (ADR-0050); changes only with the target.</summary>
+    public SlaTargetRule TargetRule { get; private set; }
+
+    /// <summary>The timer counts every second (7/24 service target) instead of the company calendar.</summary>
+    public bool AlwaysOpen { get; private set; }
+
     public DateTimeOffset StartedAt { get; private init; }
 
     public long ElapsedSeconds { get; private set; }
@@ -75,7 +81,7 @@ public sealed class SlaInstance : Entity
         var used = ElapsedSeconds;
         if (RunningSince is { } since)
         {
-            used += BusinessTimeCalculator.SecondsBetween(rules ?? throw new ArgumentNullException(nameof(rules)), since, now);
+            used += BusinessTimeCalculator.SecondsBetween(Effective(rules ?? throw new ArgumentNullException(nameof(rules))), since, now);
         }
 
         return (long)TargetMinutes * SecondsPerMinute - used;
@@ -91,6 +97,8 @@ public sealed class SlaInstance : Entity
             PolicyVersionId = policyVersionId,
             TargetMinutes = target.TargetMinutes,
             WarningPercent = target.WarningPercent,
+            TargetRule = target.Rule,
+            AlwaysOpen = target.AlwaysOpen,
             StartedAt = now,
         };
         instance.AddEvent(SlaEventKind.Started, now, new { target.TargetMinutes, paused });
@@ -116,7 +124,7 @@ public sealed class SlaInstance : Entity
             return;
         }
 
-        ElapsedSeconds += BusinessTimeCalculator.SecondsBetween(rules, since, now);
+        ElapsedSeconds += BusinessTimeCalculator.SecondsBetween(Effective(rules), since, now);
         RunningSince = null;
         DueAt = null;
         WarnAt = null;
@@ -138,15 +146,28 @@ public sealed class SlaInstance : Entity
     }
 
     /// <summary>Applies a new target (priority change): start and elapsed time are kept, an earlier breach stays recorded, and the warning mark resets while the new warning threshold is not yet used up.</summary>
-    public void ChangeTarget(int targetMinutes, int warningPercent, DateTimeOffset now, BusinessCalendarRules rules)
+    public void ChangeTarget(int targetMinutes, int warningPercent, DateTimeOffset now, BusinessCalendarRules rules) =>
+        ChangeTarget(targetMinutes, warningPercent, TargetRule, AlwaysOpen, now, rules);
+
+    /// <summary>Applies another target of the instance's version: time so far counts on the old calendar, the rest on the target's (ADR-0050).</summary>
+    public void ChangeTarget(SlaTarget target, DateTimeOffset now, BusinessCalendarRules rules) =>
+        ChangeTarget(target.TargetMinutes, target.WarningPercent, target.Rule, target.AlwaysOpen, now, rules);
+
+    private void ChangeTarget(int targetMinutes, int warningPercent, SlaTargetRule rule, bool alwaysOpen, DateTimeOffset now, BusinessCalendarRules rules)
     {
         EnsureNotStopped();
         var old = TargetMinutes;
         TargetMinutes = targetMinutes;
         WarningPercent = warningPercent;
+        TargetRule = rule;
         if (RunningSince is { } since)
         {
-            ElapsedSeconds += BusinessTimeCalculator.SecondsBetween(rules, since, now);
+            ElapsedSeconds += BusinessTimeCalculator.SecondsBetween(Effective(rules), since, now);
+        }
+
+        AlwaysOpen = alwaysOpen;
+        if (RunningSince is not null)
+        {
             RunFrom(now, rules);
         }
 
@@ -158,11 +179,12 @@ public sealed class SlaInstance : Entity
     /// Re-plans a running timer after a calendar or holiday change (owner decision, final review F3): business time
     /// up to <paramref name="now"/> is accumulated under <paramref name="oldRules"/>, the rest of the target is
     /// projected under <paramref name="newRules"/>. A paused or stopped timer is left alone (a paused one gets its due
-    /// time from the new rules on resume). The warning mark resets as in <see cref="ChangeTarget"/>.
+    /// time from the new rules on resume), and so is a 7/24 timer, which never reads the company calendar. The warning
+    /// mark resets as in <see cref="ChangeTarget(SlaTarget, DateTimeOffset, BusinessCalendarRules)"/>.
     /// </summary>
     public void ApplyCalendarChange(DateTimeOffset now, BusinessCalendarRules oldRules, BusinessCalendarRules newRules)
     {
-        if (IsStopped || RunningSince is not { } since)
+        if (IsStopped || AlwaysOpen || RunningSince is not { } since)
         {
             return;
         }
@@ -180,7 +202,7 @@ public sealed class SlaInstance : Entity
         EnsureNotStopped();
         if (RunningSince is { } since)
         {
-            ElapsedSeconds += BusinessTimeCalculator.SecondsBetween(rules, since, now);
+            ElapsedSeconds += BusinessTimeCalculator.SecondsBetween(Effective(rules), since, now);
         }
 
         _pauses.FirstOrDefault(p => p.EndedAt is null)?.End(now);
@@ -235,8 +257,11 @@ public sealed class SlaInstance : Entity
     private DateTimeOffset Moment(DateTimeOffset since, long shareSeconds, BusinessCalendarRules rules)
     {
         var remaining = shareSeconds - ElapsedSeconds;
-        return remaining <= 0 ? since : BusinessTimeCalculator.AddSeconds(rules, since, remaining);
+        return remaining <= 0 ? since : BusinessTimeCalculator.AddSeconds(Effective(rules), since, remaining);
     }
+
+    // The calendar this timer counts on: the 7/24 one for an always-open target, else the company calendar given.
+    private BusinessCalendarRules Effective(BusinessCalendarRules companyRules) => AlwaysOpen ? BusinessCalendarRules.Always : companyRules;
 
     private void EnsureNotStopped()
     {

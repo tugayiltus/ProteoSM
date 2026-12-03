@@ -22,6 +22,11 @@ public static class BusinessTimeCalculator
             return 0;
         }
 
+        if (rules.AlwaysOpen)
+        {
+            return (long)(toUtc - fromUtc).TotalSeconds;
+        }
+
         var date = LocalDate(rules.Zone, fromUtc);
         var endDate = LocalDate(rules.Zone, toUtc);
         long total = 0;
@@ -51,6 +56,10 @@ public static class BusinessTimeCalculator
     {
         EnsureHasWorkingDay(rules);
         ArgumentOutOfRangeException.ThrowIfNegative(seconds);
+        if (rules.AlwaysOpen)
+        {
+            return fromUtc.AddSeconds(seconds);
+        }
 
         var date = LocalDate(rules.Zone, fromUtc);
         var cursor = fromUtc;
@@ -124,7 +133,7 @@ public static class BusinessTimeCalculator
 
     private static void EnsureHasWorkingDay(BusinessCalendarRules rules)
     {
-        if (rules.Hours.Count == 0)
+        if (!rules.AlwaysOpen && rules.Hours.Count == 0)
         {
             throw new DomainException(ErrorCodes.SlaCalendarEmpty, "The business calendar has no working day.");
         }

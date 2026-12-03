@@ -31,7 +31,7 @@ public sealed class SlaPolicyVersion : Entity
     /// <summary>
     /// Builds the next current version. <paramref name="targets"/> and <paramref name="pauseRules"/> are templates:
     /// each is copied under the new version's id. The kind × priority × metric matrix must be fully covered by base
-    /// targets; request-type overrides are optional.
+    /// targets; request-type overrides and service targets are optional.
     /// </summary>
     public static SlaPolicyVersion Create(
         int number,
@@ -47,14 +47,14 @@ public sealed class SlaPolicyVersion : Entity
         }
 
         var version = new SlaPolicyVersion { Number = number, CreatedBy = createdBy, CreatedAt = now, IsCurrent = true };
-        version._targets.AddRange(targetList.Select(t => SlaTarget.Create(version.Id, t.Kind, t.Priority, t.RequestTypeId, t.Metric, t.TargetMinutes, t.WarningPercent)));
+        version._targets.AddRange(targetList.Select(t => SlaTarget.Create(version.Id, t.Kind, t.Priority, t.RequestTypeId, t.Metric, t.TargetMinutes, t.WarningPercent, t.ServiceId, t.AlwaysOpen)));
         version._pauseRules.AddRange(pauseRules.Select(r => SlaPauseRule.Create(version.Id, r.HoldReason, r.PausesFirstResponse, r.PausesResolution)));
         return version;
     }
 
-    /// <summary>Base (non request-type) matrix cells that have no target.</summary>
+    /// <summary>Base (neither request-type nor service) matrix cells that have no target.</summary>
     public static IReadOnlyList<(TicketKind Kind, Priority Priority, SlaMetric Metric)> FindMissingTargets(IEnumerable<SlaTarget> targets) =>
-        FindMissingCells(targets.Where(t => t.RequestTypeId is null).Select(t => (t.Kind, t.Priority, t.Metric)));
+        FindMissingCells(targets.Where(t => t.Rule == SlaTargetRule.Default).Select(t => (t.Kind, t.Priority, t.Metric)));
 
     /// <summary>Matrix cells absent from <paramref name="coveredCells"/>; the single definition of "complete", also used by request validation.</summary>
     public static IReadOnlyList<(TicketKind Kind, Priority Priority, SlaMetric Metric)> FindMissingCells(
