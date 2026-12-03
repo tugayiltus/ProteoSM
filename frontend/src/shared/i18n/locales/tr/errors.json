@@ -104,6 +104,9 @@
   "request_types": {
     "name_taken": "Bu adla bir talep tipi zaten var."
   },
+  "service_options": {
+    "title_taken": "Bu başlıkla bir hizmet seçeneği zaten var."
+  },
   "comments": {
     "internal_not_allowed": "İç not yalnızca IT ekibi tarafından yazılabilir."
   },

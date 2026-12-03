@@ -31,6 +31,22 @@ internal sealed class RequestTypeConfiguration : IEntityTypeConfiguration<Reques
     }
 }
 
+internal sealed class ServiceOptionConfiguration : IEntityTypeConfiguration<ServiceOption>
+{
+    public void Configure(EntityTypeBuilder<ServiceOption> builder)
+    {
+        builder.ToTable("service_options");
+        builder.ConfigureEntityBase();
+        builder.Property(o => o.Title).HasMaxLength(ServiceOption.TitleMaxLength).IsRequired();
+        builder.Property(o => o.NormalizedTitle).HasMaxLength(ServiceOption.TitleMaxLength).IsRequired();
+        builder.Property(o => o.Summary).HasMaxLength(ServiceOption.SummaryMaxLength);
+        builder.HasIndex(o => o.NormalizedTitle).IsUnique();
+        builder.HasIndex(o => new { o.IsActive, o.SortOrder });
+        builder.HasOne<RequestType>().WithMany().HasForeignKey(o => o.RequestTypeId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Services.Service>().WithMany().HasForeignKey(o => o.ServiceId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class TicketCounterConfiguration : IEntityTypeConfiguration<TicketCounter>
 {
     public void Configure(EntityTypeBuilder<TicketCounter> builder)

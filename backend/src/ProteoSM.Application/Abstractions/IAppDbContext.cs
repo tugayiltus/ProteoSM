@@ -83,6 +83,7 @@ public interface IAppDbContext
     DbSet<ArticleRevision> ArticleRevisions { get; }
     DbSet<Category> Categories { get; }
     DbSet<RequestType> RequestTypes { get; }
+    DbSet<ServiceOption> ServiceOptions { get; }
     DbSet<WorkerHeartbeat> WorkerHeartbeats { get; }
     DbSet<OutboxEvent> OutboxEvents { get; }
     DbSet<EmailTemplate> EmailTemplates { get; }

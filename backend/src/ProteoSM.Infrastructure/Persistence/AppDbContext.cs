@@ -84,6 +84,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ArticleRevision> ArticleRevisions => Set<ArticleRevision>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<RequestType> RequestTypes => Set<RequestType>();
+    public DbSet<ServiceOption> ServiceOptions => Set<ServiceOption>();
     public DbSet<TicketCounter> TicketCounters => Set<TicketCounter>();
     public DbSet<AssetTagCounter> AssetTagCounters => Set<AssetTagCounter>();
     public DbSet<AuthSettings> AuthSettings => Set<AuthSettings>();

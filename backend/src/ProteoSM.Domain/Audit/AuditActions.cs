@@ -75,6 +75,10 @@ public static class AuditActions
     public const string RequestTypeUpdated = "request_types.updated";
     public const string RequestTypeDeactivated = "request_types.deactivated";
     public const string RequestTypeReactivated = "request_types.reactivated";
+    public const string ServiceOptionCreated = "service_options.created";
+    public const string ServiceOptionUpdated = "service_options.updated";
+    public const string ServiceOptionDeactivated = "service_options.deactivated";
+    public const string ServiceOptionReactivated = "service_options.reactivated";
 
     public const string TicketCreated = "tickets.created";
     public const string TicketAssigned = "tickets.assigned";

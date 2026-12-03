@@ -193,6 +193,7 @@
     "asset_import": "Cihaz içe aktarımı",
     "category": "Kategori",
     "request_type": "Talep tipi",
+    "service_option": "Hizmet seçeneği",
     "ticket": "Kayıt",
     "approval": "Onay",
     "attachment": "Dosya",
@@ -292,6 +293,12 @@
       "updated": "Talep tipi güncellendi",
       "deactivated": "Talep tipi pasifleştirildi",
       "reactivated": "Talep tipi aktifleştirildi"
+    },
+    "service_options": {
+      "created": "Hizmet seçeneği oluşturuldu",
+      "updated": "Hizmet seçeneği güncellendi",
+      "deactivated": "Hizmet seçeneği pasifleştirildi",
+      "reactivated": "Hizmet seçeneği aktifleştirildi"
     },
     "tickets": {
       "created": "Kayıt oluşturuldu",

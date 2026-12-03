@@ -11,12 +11,15 @@ public sealed record UpdateCategoryRequest(uint Version, string Name, Guid? Pare
 
 public sealed record UpdateRequestTypeRequest(uint Version, string Name, bool RequiresApproval);
 
+public sealed record UpdateServiceOptionRequest(uint Version, string Title, string? Summary, Guid RequestTypeId, Guid? ServiceId, int SortOrder);
+
 public sealed record RenameCatalogEntryRequest(uint Version, string Name);
 
 internal static class CatalogEndpoints
 {
     private const string CategoriesTag = "Admin: Categories";
     private const string RequestTypesTag = "Admin: Request types";
+    private const string ServiceOptionsTag = "Admin: Service options";
     private const string DeviceCatalogTag = "Admin: Device catalog";
     private const string TypeParameter = "type";
 
@@ -55,6 +58,20 @@ internal static class CatalogEndpoints
             TypedResults.Ok(await h.HandleAsync(new SetRequestTypeActiveCommand(id, r.Version, IsActive: false), ct))).ProducesProblem(StatusCodes.Status409Conflict);
         types.MapPost("/{id:guid}/reactivate", async (Guid id, VersionRequest r, SetRequestTypeActiveHandler h, CancellationToken ct) =>
             TypedResults.Ok(await h.HandleAsync(new SetRequestTypeActiveCommand(id, r.Version, IsActive: true), ct))).ProducesProblem(StatusCodes.Status409Conflict);
+        var options = admin.MapGroup(ApiRoutes.ServiceOptions).WithTags(ServiceOptionsTag);
+        options.MapGet("", async (ListServiceOptionsHandler h, CancellationToken ct) => TypedResults.Ok(await h.HandleAsync(ct)));
+        options.MapPost("", async (CreateServiceOptionCommand command, CreateServiceOptionHandler h, CancellationToken ct) =>
+        {
+            var item = await h.HandleAsync(command, ct);
+            return TypedResults.Created($"{ApiRoutes.Admin}{ApiRoutes.ServiceOptions}/{item.Id}", item);
+        }).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status409Conflict);
+        options.MapPut("/{id:guid}", async (Guid id, UpdateServiceOptionRequest r, UpdateServiceOptionHandler h, CancellationToken ct) =>
+                TypedResults.Ok(await h.HandleAsync(new UpdateServiceOptionCommand(id, r.Version, r.Title, r.Summary, r.RequestTypeId, r.ServiceId, r.SortOrder), ct)))
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status409Conflict);
+        options.MapPost("/{id:guid}/deactivate", async (Guid id, VersionRequest r, SetServiceOptionActiveHandler h, CancellationToken ct) =>
+            TypedResults.Ok(await h.HandleAsync(new SetServiceOptionActiveCommand(id, r.Version, IsActive: false), ct))).ProducesProblem(StatusCodes.Status409Conflict);
+        options.MapPost("/{id:guid}/reactivate", async (Guid id, VersionRequest r, SetServiceOptionActiveHandler h, CancellationToken ct) =>
+            TypedResults.Ok(await h.HandleAsync(new SetServiceOptionActiveCommand(id, r.Version, IsActive: true), ct))).ProducesProblem(StatusCodes.Status409Conflict);
         var brands = admin.MapGroup(ApiRoutes.Brands).WithTags(DeviceCatalogTag);
         brands.MapGet("/{id:guid}/deactivation-impact", async (Guid id, GetBrandDeactivationImpactHandler h, CancellationToken ct) => TypedResults.Ok(await h.HandleAsync(id, ct)))
             .ProducesProblem(StatusCodes.Status404NotFound);

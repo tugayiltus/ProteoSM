@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128032601_EmailDeliveryLastAttemptAt";
+    public override string LastMigrationId => "20261203024859_ServiceOptions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -775,6 +775,70 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_request_types_normalized_name");
 
                 b.ToTable("request_types");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Catalog.ServiceOption", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<string>("NormalizedTitle")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("normalized_title");
+
+                b.Property<Guid>("RequestTypeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("request_type_id");
+
+                b.Property<Guid?>("ServiceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("service_id");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer")
+                    .HasColumnName("sort_order");
+
+                b.Property<string>("Summary")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("summary");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("title");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_service_options");
+
+                b.HasIndex("NormalizedTitle")
+                    .IsUnique()
+                    .HasDatabaseName("ix_service_options_normalized_title");
+
+                b.HasIndex("RequestTypeId")
+                    .HasDatabaseName("ix_service_options_request_type_id");
+
+                b.HasIndex("ServiceId")
+                    .HasDatabaseName("ix_service_options_service_id");
+
+                b.HasIndex("IsActive", "SortOrder")
+                    .HasDatabaseName("ix_service_options_is_active_sort_order");
+
+                b.ToTable("service_options");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeApproval", b =>
@@ -4848,6 +4912,22 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ParentId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("fk_categories_categories_parent_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Catalog.ServiceOption", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Catalog.RequestType", null)
+                    .WithMany()
+                    .HasForeignKey("RequestTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_service_options_request_types_request_type_id");
+
+                b.HasOne("ProteoSM.Domain.Services.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_service_options_services_service_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeApproval", b =>
