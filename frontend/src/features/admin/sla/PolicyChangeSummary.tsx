@@ -1,5 +1,5 @@
 /**
- * @input The changed targets and pause reasons between the current policy version and the form.
+ * @input The changed targets, pause reasons and service-target flag between the current policy version and the form.
  * @output A list of old to new values and a note on which tickets the new version reaches.
  * @position Above the save button of the SLA policy page.
  */
@@ -18,14 +18,22 @@ import type { TargetChange } from './policyChanges';
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
 
-export function PolicyChangeSummary({ changes, pauseChanges }: { changes: readonly TargetChange[]; pauseChanges: readonly HoldReason[] }) {
+export function PolicyChangeSummary({
+  changes,
+  pauseChanges,
+  servicesChanged,
+}: {
+  changes: readonly TargetChange[];
+  pauseChanges: readonly HoldReason[];
+  servicesChanged: boolean;
+}) {
   const { t } = useTranslation('admin');
   const { t: tt } = useTranslation('tickets');
   const formatDuration = useFormatBusinessDuration();
   // Under an hour the duration would only repeat the minutes.
   const minutesText = (minutes: number) =>
     minutes < MINUTES_PER_HOUR ? t('slaPolicy.minutesOnly', { minutes }) : t('slaPolicy.minutesWithDuration', { minutes, duration: formatDuration(minutes * SECONDS_PER_MINUTE) });
-  const isEmpty = changes.length === 0 && pauseChanges.length === 0;
+  const isEmpty = changes.length === 0 && pauseChanges.length === 0 && !servicesChanged;
 
   return (
     <SectionCard title={t('slaPolicy.changesTitle')}>
@@ -49,6 +57,7 @@ export function PolicyChangeSummary({ changes, pauseChanges }: { changes: readon
             {pauseChanges.map((reason) => (
               <ListItem key={reason} label={tt(`holdReasons.${reason}`)} description={t('slaPolicy.pauseChange')} />
             ))}
+            {servicesChanged && <ListItem label={t('slaPolicy.services.title')} description={t('slaPolicy.services.changed')} />}
           </List>
         )}
       </VStack>

@@ -4,7 +4,10 @@ using ProteoSM.Domain.Sla;
 
 namespace ProteoSM.Application.Sla;
 
-/// <summary>One timer of a ticket as ticket DTOs show it (spec §5). <c>RemainingSeconds</c> is null once stopped, negative when overdue.</summary>
+/// <summary>
+/// One timer of a ticket as ticket DTOs show it (spec §5). <c>RemainingSeconds</c> is null once stopped, negative when
+/// overdue. <c>Rule</c> and <c>AlwaysOpen</c> say which target it runs on (ADR-0050).
+/// </summary>
 public sealed record TicketSla(
     SlaMetric Metric,
     DateTimeOffset? DueAt,
@@ -12,7 +15,9 @@ public sealed record TicketSla(
     bool IsPaused,
     bool IsWarned,
     bool IsBreached,
-    SlaResult? Result);
+    SlaResult? Result,
+    SlaTargetRule Rule,
+    bool AlwaysOpen);
 
 /// <summary>Builds the <c>sla</c> block for many tickets at once: instances and calendar rules are loaded once per call (no N+1).</summary>
 public sealed class TicketSlaReader(IAppDbContext db, CalendarProvider calendar, TimeProvider clock)
@@ -32,7 +37,7 @@ public sealed class TicketSlaReader(IAppDbContext db, CalendarProvider calendar,
             .ToDictionary(
                 g => g.Key,
                 g => (IReadOnlyList<TicketSla>)[.. g.OrderBy(i => i.Metric).Select(i => new TicketSla(
-                    i.Metric, i.DueAt, i.RemainingSeconds(now, rules), i.IsPaused, i.WarnedAt is not null, i.BreachedAt is not null, i.Result))]);
+                    i.Metric, i.DueAt, i.RemainingSeconds(now, rules), i.IsPaused, i.WarnedAt is not null, i.BreachedAt is not null, i.Result, i.TargetRule, i.AlwaysOpen))]);
     }
 
     public async Task<IReadOnlyList<TicketSla>> LoadAsync(Guid ticketId, CancellationToken cancellationToken) =>

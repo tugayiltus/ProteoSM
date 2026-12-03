@@ -15512,6 +15512,10 @@ export interface components {
             targetMinutes: number;
             /** Format: int32 */
             warningPercent: number;
+            /** Format: uuid */
+            serviceId?: null | string;
+            /** @default false */
+            alwaysOpen: boolean;
         };
         /** @enum {unknown} */
         Priority: "p1" | "p2" | "p3" | "p4";
@@ -15979,6 +15983,8 @@ export interface components {
         SlaResult: "met" | "breached" | "cancelled" | null;
         /** @enum {unknown} */
         SlaStateFilter: "met" | "breached" | "open_breached" | "at_risk" | null;
+        /** @enum {unknown} */
+        SlaTargetRule: "default" | "request_type" | "service";
         SoftwareItem: {
             /** Format: uuid */
             id: string;
@@ -16246,6 +16252,8 @@ export interface components {
             isWarned: boolean;
             isBreached: boolean;
             result: null | components["schemas"]["SlaResult"];
+            rule: components["schemas"]["SlaTargetRule"];
+            alwaysOpen: boolean;
         };
         /** @enum {unknown} */
         TicketStatus: "open" | "in_progress" | "on_hold" | "completed" | "cancelled";

@@ -26,7 +26,7 @@ export const cellKey = (kind: string, priority: string, metric: string) => `${ki
 /** Base targets only; request-type overrides carry over unchanged. Cells with no valid number are skipped. */
 export function diffTargets(base: readonly PolicyTargetItem[], cells: Record<string, CellDraft>): TargetChange[] {
   return base
-    .filter((target) => target.requestTypeId === null)
+    .filter((target) => target.requestTypeId === null && target.serviceId == null)
     .flatMap((target) => {
       const cell = cells[cellKey(target.kind, target.priority, target.metric)];
       const identity = { kind: target.kind, priority: target.priority, metric: target.metric };

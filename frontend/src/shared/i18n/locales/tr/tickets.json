@@ -313,6 +313,12 @@
       "metBreached": "İhlal edildi",
       "cancelled": "İptal edildi"
     },
+    "rules": {
+      "default": "Varsayılan SLA",
+      "request_type": "Talep türü SLA",
+      "service": "Hizmet SLA"
+    },
+    "alwaysOpen": "7/24",
     "duration": {
       "hoursMinutes": "{{hours}} sa {{minutes}} dk",
       "minutes": "{{minutes}} dk"

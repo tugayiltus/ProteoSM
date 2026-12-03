@@ -10,7 +10,7 @@ using ProteoSM.Domain.Tickets;
 
 namespace ProteoSM.Application.Features.Sla.Admin;
 
-/// <summary>The whole new policy: a base target for every kind × priority × metric, optional request-type overrides, and the pause rules.</summary>
+/// <summary>The whole new policy: a base target for every kind × priority × metric, optional request-type overrides and service targets, and the pause rules.</summary>
 public sealed record CreatePolicyVersionCommand(IReadOnlyList<PolicyTargetItem> Targets, IReadOnlyList<PauseRuleItem> PauseRules);
 
 internal sealed class CreatePolicyVersionValidator : AbstractValidator<CreatePolicyVersionCommand>
@@ -30,18 +30,20 @@ internal sealed class CreatePolicyVersionValidator : AbstractValidator<CreatePol
     {
         if (targets.Any(t => t.TargetMinutes is <= 0 or > SlaTarget.MaxTargetMinutes
                 || t.WarningPercent is < SlaTarget.MinWarningPercent or > SlaTarget.MaxWarningPercent
-                || (t.RequestTypeId is not null && t.Kind != TicketKind.Request)))
+                || (t.RequestTypeId is not null && t.Kind != TicketKind.Request)
+                || (t.RequestTypeId is not null && t.ServiceId is not null)
+                || (t.AlwaysOpen && t.ServiceId is null)))
         {
             Fail(context, ErrorCodes.InvalidValue);
         }
 
-        var keys = targets.Select(t => (t.Kind, t.Priority, t.RequestTypeId, t.Metric)).ToList();
+        var keys = targets.Select(t => (t.Kind, t.Priority, t.RequestTypeId, t.ServiceId, t.Metric)).ToList();
         if (keys.Distinct().Count() != keys.Count)
         {
             Fail(context, ErrorCodes.InvalidValue);
         }
 
-        var baseCells = targets.Where(t => t.RequestTypeId is null && t.TargetMinutes > 0).Select(t => (t.Kind, t.Priority, t.Metric));
+        var baseCells = targets.Where(t => t.RequestTypeId is null && t.ServiceId is null && t.TargetMinutes > 0).Select(t => (t.Kind, t.Priority, t.Metric));
         if (SlaPolicyVersion.FindMissingCells(baseCells).Count > 0)
         {
             Fail(context, ErrorCodes.SlaTargetMissing);
@@ -67,6 +69,7 @@ public sealed class CreatePolicyVersionHandler(
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
         await EnsureRequestTypesExistAsync(command, cancellationToken);
+        await EnsureServicesExistAsync(command, cancellationToken);
         var createdBy = actor.UserId ?? throw new AuthenticationFailedException();
 
         SlaPolicyVersion? created = null;
@@ -86,7 +89,7 @@ public sealed class CreatePolicyVersionHandler(
                 lastNumber + 1,
                 createdBy,
                 clock.GetUtcNow(),
-                command.Targets.Select(t => SlaTarget.Draft(t.Kind, t.Priority, t.RequestTypeId, t.Metric, t.TargetMinutes, t.WarningPercent)),
+                command.Targets.Select(t => SlaTarget.Draft(t.Kind, t.Priority, t.RequestTypeId, t.Metric, t.TargetMinutes, t.WarningPercent, t.ServiceId, t.AlwaysOpen)),
                 command.PauseRules.Select(r => SlaPauseRule.Draft(r.HoldReason, r.PausesFirstResponse, r.PausesResolution)));
             db.SlaPolicyVersions.Add(created);
             audit.Record(
@@ -113,6 +116,22 @@ public sealed class CreatePolicyVersionHandler(
         if (known != typeIds.Count)
         {
             throw new ValidationException([new ValidationFailure(nameof(CreatePolicyVersionCommand.Targets), "Unknown request type.") { ErrorCode = ErrorCodes.InvalidValue }]);
+        }
+    }
+
+    // Existence only, like request types: an inactive service's row may stay in the next version (ADR-0050).
+    private async Task EnsureServicesExistAsync(CreatePolicyVersionCommand command, CancellationToken cancellationToken)
+    {
+        var serviceIds = command.Targets.Where(t => t.ServiceId is not null).Select(t => t.ServiceId!.Value).Distinct().ToList();
+        if (serviceIds.Count == 0)
+        {
+            return;
+        }
+
+        var known = await db.Services.AsNoTracking().CountAsync(s => serviceIds.Contains(s.Id), cancellationToken);
+        if (known != serviceIds.Count)
+        {
+            throw new ValidationException([new ValidationFailure(nameof(CreatePolicyVersionCommand.Targets), "Unknown service.") { ErrorCode = ErrorCodes.InvalidValue }]);
         }
     }
 }

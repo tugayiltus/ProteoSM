@@ -20,7 +20,7 @@ public sealed class SlaTracker(IAppDbContext db, CalendarProvider calendar, Poli
         var policy = await policies.GetCurrentAsync(cancellationToken);
         foreach (var metric in Enum.GetValues<SlaMetric>())
         {
-            var target = policy.TargetFor(ticket.Kind, ticket.Priority, ticket.RequestTypeId, metric);
+            var target = policy.TargetFor(ticket.Kind, ticket.Priority, ticket.RequestTypeId, metric, ticket.ServiceId);
             var paused = ticket.Status == TicketStatus.OnHold && ticket.HoldReason is { } reason && PausesMetric(policy, reason, metric);
             db.SlaInstances.Add(SlaInstance.Start(ticket.Id, metric, target, policy.VersionId, ticket.CreatedAt, rules, paused, paused ? ticket.HoldReason : null));
         }
@@ -56,7 +56,10 @@ public sealed class SlaTracker(IAppDbContext db, CalendarProvider calendar, Poli
         }
     }
 
-    /// <summary>The priority changed: each instance gets the new priority's target of the policy version it started on.</summary>
+    /// <summary>
+    /// The priority changed: each instance gets the new priority's target of the policy version it started on, for the
+    /// ticket's current service (ADR-0050). A service change alone never re-targets.
+    /// </summary>
     public async Task OnPriorityChangedAsync(Ticket ticket, CancellationToken cancellationToken)
     {
         var (instances, rules, now) = await LoadAsync(ticket, cancellationToken);
@@ -64,10 +67,11 @@ public sealed class SlaTracker(IAppDbContext db, CalendarProvider calendar, Poli
         foreach (var instance in instances)
         {
             var policy = await snapshots.GetAsync(instance.PolicyVersionId, cancellationToken);
-            var target = policy.TargetFor(ticket.Kind, ticket.Priority, ticket.RequestTypeId, instance.Metric);
-            if (target.TargetMinutes != instance.TargetMinutes || target.WarningPercent != instance.WarningPercent)
+            var target = policy.TargetFor(ticket.Kind, ticket.Priority, ticket.RequestTypeId, instance.Metric, ticket.ServiceId);
+            if (target.TargetMinutes != instance.TargetMinutes || target.WarningPercent != instance.WarningPercent
+                || target.Rule != instance.TargetRule || target.AlwaysOpen != instance.AlwaysOpen)
             {
-                instance.ChangeTarget(target.TargetMinutes, target.WarningPercent, now, rules);
+                instance.ChangeTarget(target, now, rules);
             }
         }
     }

@@ -1,17 +1,34 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN_ME, mockApi } from '../../../test/mockApi';
 import { renderRoute } from '../../../test/renderRoute';
+import { chooseOption } from '../../../test/select';
 
 const MINUTES: Record<string, [number, number]> = { p1: [30, 240], p2: [60, 480], p3: [240, 1620], p4: [480, 2700] };
-const OVERRIDE = { kind: 'request', priority: 'p3', requestTypeId: 'rt-1', metric: 'resolution', targetMinutes: 100, warningPercent: 50 };
+const OVERRIDE = { kind: 'request', priority: 'p3', requestTypeId: 'rt-1', metric: 'resolution', targetMinutes: 100, warningPercent: 50, alwaysOpen: false };
+const SAP_ID = '0198c1d2-0000-7000-8000-000000000001';
+const MAIL_ID = '0198c1d2-0000-7000-8000-000000000002';
+const SERVICE_ROW = { kind: 'incident', priority: 'p1', requestTypeId: null, serviceId: SAP_ID, alwaysOpen: true, warningPercent: 75 };
+const SERVICE_TARGETS = [
+  { ...SERVICE_ROW, metric: 'first_response', targetMinutes: 15 },
+  { ...SERVICE_ROW, metric: 'resolution', targetMinutes: 120 },
+];
+const SERVICES = {
+  items: [
+    { id: SAP_ID, name: 'SAP Finans', ownerTeamId: 't-1', ownerTeamName: 'Saha Destek', isActive: true, assetCount: 0, openTicketCount: 0 },
+    { id: MAIL_ID, name: 'E-posta', ownerTeamId: 't-1', ownerTeamName: 'Saha Destek', isActive: true, assetCount: 0, openTicketCount: 0 },
+  ],
+  total: 2,
+  page: 1,
+  pageSize: 200,
+};
 
 function targets() {
   return ['incident', 'request'].flatMap((kind) =>
     Object.entries(MINUTES).flatMap(([priority, [first, resolution]]) => [
-      { kind, priority, requestTypeId: null, metric: 'first_response', targetMinutes: first, warningPercent: 75 },
-      { kind, priority, requestTypeId: null, metric: 'resolution', targetMinutes: resolution, warningPercent: 75 },
+      { kind, priority, requestTypeId: null, metric: 'first_response', targetMinutes: first, warningPercent: 75, alwaysOpen: false },
+      { kind, priority, requestTypeId: null, metric: 'resolution', targetMinutes: resolution, warningPercent: 75, alwaysOpen: false },
     ]),
   );
 }
@@ -59,9 +76,57 @@ describe('SlaPolicyPage', () => {
     expect(await screen.findByText('Geçerli sürüm: 2')).toBeInTheDocument();
     expect((await screen.findAllByText('Yeni sürüm oluşturuldu.')).length).toBeGreaterThan(0);
     expect(posted?.targets).toHaveLength(17);
-    expect(posted?.targets).toContainEqual({ kind: 'incident', priority: 'p1', requestTypeId: null, metric: 'first_response', targetMinutes: 45, warningPercent: 75 });
+    expect(posted?.targets).toContainEqual({ kind: 'incident', priority: 'p1', requestTypeId: null, metric: 'first_response', targetMinutes: 45, warningPercent: 75, alwaysOpen: false });
     expect(posted?.targets).toContainEqual(OVERRIDE);
     expect(posted?.pauseRules).toHaveLength(2);
+  });
+
+  it('keeps service targets, adds a new one with the base warning percent and lists the change', async () => {
+    let posted: { targets: unknown[] } | undefined;
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/services': { status: 200, body: SERVICES },
+      'GET /api/v1/admin/sla/policy': { status: 200, body: policy(1, SERVICE_TARGETS) },
+      'POST /api/v1/admin/sla/policy': async (request) => {
+        posted = (await request.json()) as { targets: unknown[] };
+        return { status: 201, body: policy(2, SERVICE_TARGETS) };
+      },
+    });
+    const { user } = renderRoute('/admin/sla/policy');
+
+    expect(await screen.findByText('Hedeflerde ve duraklatma kurallarında değişiklik yok.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hedef ekle' }));
+    expect(await screen.findByText('Hizmete özel hedefler değişiyor.')).toBeInTheDocument();
+
+    const rows = screen.getAllByRole('row').slice(-1);
+    const row = rows[0];
+    if (row === undefined) {
+      throw new Error('new service row missing');
+    }
+    await chooseOption(user, 'Hizmet', 'E-posta', row);
+    const first = within(row).getByLabelText('İlk yanıt Hedef (dk)');
+    const resolution = within(row).getByLabelText('Çözüm Hedef (dk)');
+    await user.type(first, '20');
+    await user.type(resolution, '240');
+    await user.click(screen.getByRole('button', { name: 'Yeni sürüm olarak kaydet' }));
+
+    expect(await screen.findByText('Geçerli sürüm: 2')).toBeInTheDocument();
+    expect(posted?.targets).toHaveLength(20);
+    for (const target of SERVICE_TARGETS) {
+      expect(posted?.targets).toContainEqual(target);
+    }
+    expect(posted?.targets).toContainEqual({ kind: 'incident', priority: 'p2', requestTypeId: null, serviceId: MAIL_ID, metric: 'resolution', targetMinutes: 240, warningPercent: 75, alwaysOpen: true });
+  });
+
+  it('refuses a service row without a service', async () => {
+    const api = mockApi({ 'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME }, 'GET /api/v1/admin/sla/policy': { status: 200, body: policy(1) } });
+    const { user } = renderRoute('/admin/sla/policy');
+
+    await user.click(await screen.findByRole('button', { name: 'Hedef ekle' }));
+    await user.click(screen.getByRole('button', { name: 'Yeni sürüm olarak kaydet' }));
+
+    expect(await screen.findByText(/Hedefler 1 veya daha büyük/)).toBeInTheDocument();
+    expect(api.calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
   it('refuses an empty target without calling the API', async () => {

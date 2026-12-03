@@ -11,7 +11,7 @@ import { currentSla } from './slaState';
 
 const DUE_AT = '2099-12-03T08:00:00Z';
 const LATER_AT = '2099-12-04T08:00:00Z';
-const TIMER = { metric: 'resolution' as const, dueAt: DUE_AT, remainingSeconds: 1800, isPaused: false, isWarned: true, isBreached: false, result: null };
+const TIMER = { metric: 'resolution' as const, dueAt: DUE_AT, remainingSeconds: 1800, isPaused: false, isWarned: true, isBreached: false, result: null, rule: 'default' as const, alwaysOpen: false };
 const WORKABLE = { ...INCIDENT, canWork: true, sla: [TIMER] };
 
 describe('ticket header', () => {

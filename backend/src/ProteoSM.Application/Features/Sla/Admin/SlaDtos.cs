@@ -22,7 +22,9 @@ public sealed record HolidayItem(Guid Id, DateOnly Date, string Name)
     public static HolidayItem From(Holiday holiday) => new(holiday.Id, holiday.Date, holiday.Name);
 }
 
-public sealed record PolicyTargetItem(TicketKind Kind, Priority Priority, Guid? RequestTypeId, SlaMetric Metric, int TargetMinutes, int WarningPercent);
+/// <summary>One target: a default (no request type, no service), a request-type override, or a service target (ADR-0050), the last optionally 7/24.</summary>
+public sealed record PolicyTargetItem(
+    TicketKind Kind, Priority Priority, Guid? RequestTypeId, SlaMetric Metric, int TargetMinutes, int WarningPercent, Guid? ServiceId = null, bool AlwaysOpen = false);
 
 public sealed record PauseRuleItem(HoldReason HoldReason, bool PausesFirstResponse, bool PausesResolution);
 
@@ -41,11 +43,11 @@ public sealed record PolicyDetail(
             version.CreatedAt,
             version.CreatedBy,
             version.Targets
-                .OrderBy(t => t.RequestTypeId.HasValue)
+                .OrderBy(t => t.Rule)
                 .ThenBy(t => t.Kind)
                 .ThenBy(t => t.Priority)
                 .ThenBy(t => t.Metric)
-                .Select(t => new PolicyTargetItem(t.Kind, t.Priority, t.RequestTypeId, t.Metric, t.TargetMinutes, t.WarningPercent))
+                .Select(t => new PolicyTargetItem(t.Kind, t.Priority, t.RequestTypeId, t.Metric, t.TargetMinutes, t.WarningPercent, t.ServiceId, t.AlwaysOpen))
                 .ToList(),
             version.PauseRules.OrderBy(r => r.HoldReason).Select(r => new PauseRuleItem(r.HoldReason, r.PausesFirstResponse, r.PausesResolution)).ToList());
 }

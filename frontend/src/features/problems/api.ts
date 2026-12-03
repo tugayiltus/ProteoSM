@@ -21,9 +21,9 @@ export type ProblemSla = NonNullable<ProblemDetail['sla']>;
 export type Level = Schemas['Level'];
 export type ProblemQueue = 'mine' | 'team' | 'team_open' | 'open' | 'known_errors';
 
-/** The API names the timer by a plain string; its only value is the known-error timer, which the badge knows by name. */
+/** The API names the timer by a plain string; its only value is the known-error timer, which the badge knows by name. Problem targets have no service or request-type rule. */
 export function toSlaEntry(sla: ProblemSla): SlaEntry {
-  return { ...sla, metric: KNOWN_ERROR_METRIC };
+  return { ...sla, metric: KNOWN_ERROR_METRIC, rule: 'default', alwaysOpen: false };
 }
 
 /** Queues offered in the list filter. */

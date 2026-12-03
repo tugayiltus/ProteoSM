@@ -14,6 +14,7 @@ internal sealed class SlaInstanceConfiguration : IEntityTypeConfiguration<SlaIns
         {
             table.HasCheckConstraint("ck_sla_instances_metric", SnakeCaseEnumConversion<SlaMetric>.CheckSql("metric"));
             table.HasCheckConstraint("ck_sla_instances_result", SnakeCaseEnumConversion<SlaResult>.CheckSql("result"));
+            table.HasCheckConstraint("ck_sla_instances_target_rule", SnakeCaseEnumConversion<SlaTargetRule>.CheckSql("target_rule"));
         });
         builder.HasKey(i => i.Id);
         builder.Property(i => i.Id).ValueGeneratedNever();
@@ -25,6 +26,8 @@ internal sealed class SlaInstanceConfiguration : IEntityTypeConfiguration<SlaIns
         builder.Property(i => i.Result).HasEnumName();
         builder.Property(i => i.TargetMinutes).IsRequired();
         builder.Property(i => i.WarningPercent).IsRequired();
+        builder.Property(i => i.TargetRule).HasEnumName().IsRequired();
+        builder.Property(i => i.AlwaysOpen).IsRequired();
         builder.Property(i => i.ElapsedSeconds).IsRequired();
         builder.Property(i => i.StartedAt).IsRequired();
 

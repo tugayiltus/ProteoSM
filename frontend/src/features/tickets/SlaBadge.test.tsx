@@ -7,7 +7,7 @@ import type { TicketSla } from './api';
 import { SlaBadge } from './SlaBadge';
 import { slaState } from './slaState';
 
-const RUNNING: TicketSla = { metric: 'first_response', dueAt: '2026-10-05T11:00:00Z', remainingSeconds: 9000, isPaused: false, isWarned: false, isBreached: false, result: null };
+const RUNNING: TicketSla = { metric: 'first_response', dueAt: '2026-10-05T11:00:00Z', remainingSeconds: 9000, isPaused: false, isWarned: false, isBreached: false, result: null, rule: 'default', alwaysOpen: false };
 
 describe('SlaBadge', () => {
   it('shows the remaining business time of a running timer', () => {
@@ -15,6 +15,15 @@ describe('SlaBadge', () => {
 
     expect(screen.getByText('İlk yanıt:')).toBeInTheDocument();
     expect(screen.getByText('Kalan 2 sa 30 dk')).toBeInTheDocument();
+  });
+
+  it('names a service target on the 7/24 calendar and stays quiet for the default target', () => {
+    const { rerender } = render(<SlaBadge sla={{ ...RUNNING, rule: 'service', alwaysOpen: true }} />);
+
+    expect(screen.getByText('(Hizmet SLA · 7/24)')).toBeInTheDocument();
+
+    rerender(<SlaBadge sla={RUNNING} />);
+    expect(screen.queryByText(/SLA\)/)).not.toBeInTheDocument();
   });
 
   it('marks a paused timer', () => {

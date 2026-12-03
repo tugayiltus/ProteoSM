@@ -19999,6 +19999,17 @@
           "warningPercent": {
             "type": "integer",
             "format": "int32"
+          },
+          "serviceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "alwaysOpen": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -21813,6 +21824,13 @@
           null
         ]
       },
+      "SlaTargetRule": {
+        "enum": [
+          "default",
+          "request_type",
+          "service"
+        ]
+      },
       "SoftwareItem": {
         "required": [
           "id",
@@ -22860,7 +22878,9 @@
           "isPaused",
           "isWarned",
           "isBreached",
-          "result"
+          "result",
+          "rule",
+          "alwaysOpen"
         ],
         "type": "object",
         "properties": {
@@ -22899,6 +22919,12 @@
                 "$ref": "#/components/schemas/SlaResult"
               }
             ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/SlaTargetRule"
+          },
+          "alwaysOpen": {
+            "type": "boolean"
           }
         }
       },

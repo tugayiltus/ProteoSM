@@ -1,6 +1,6 @@
 /**
  * @input Nothing; the current SLA policy version comes from the API.
- * @output Target minutes and warning percents per kind, priority and metric, pause rules, and "save as new version".
+ * @output Target minutes and warning percents per kind, priority and metric, service targets, pause rules, and "save as new version".
  * @position `/admin/sla/policy`, inside the admin shell.
  */
 import { Button } from '@astryxdesign/core/Button';
@@ -43,6 +43,8 @@ import {
 } from './api';
 import { cellKey, diffPauses, diffTargets, type CellDraft, type PauseDraft } from './policyChanges';
 import { PolicyChangeSummary } from './PolicyChangeSummary';
+import { toServiceDrafts, type ServiceTargetDraft } from './serviceDrafts';
+import { ServiceTargetsSection } from './ServiceTargetsSection';
 
 const MIN_WARNING_PERCENT = 1;
 const MAX_WARNING_PERCENT = 99;
@@ -61,7 +63,8 @@ interface TargetRow {
 
 const TARGET_ROWS: readonly TargetRow[] = SLA_KINDS.flatMap((kind) => SLA_PRIORITIES.map((priority) => ({ kind, priority })));
 
-const isBaseTarget = (target: PolicyTargetItem) => target.requestTypeId === null;
+const isBaseTarget = (target: PolicyTargetItem) => target.requestTypeId === null && target.serviceId == null;
+const isRequestTypeTarget = (target: PolicyTargetItem) => target.requestTypeId !== null;
 
 function inRange(value: number | null, min: number, max: number): number | null {
   return value !== null && Number.isInteger(value) && value >= min && value <= max ? value : null;
@@ -75,6 +78,31 @@ function DurationHint({ minutes }: { minutes: number | null }) {
     return null;
   }
   return <Text type="supporting">{t('slaPolicy.readable', { duration: formatDuration(minutes * SECONDS_PER_MINUTE) })}</Text>;
+}
+
+/**
+ * Service rows as API targets, or null when a row is incomplete or repeats a service, kind and priority. Each row takes
+ * the warning percent of the default target it overrides.
+ */
+function toServiceTargets(rows: readonly ServiceTargetDraft[], defaults: readonly PolicyTargetItem[]): PolicyTargetItem[] | null {
+  const seen = new Set<string>();
+  const targets: PolicyTargetItem[] = [];
+  for (const row of rows) {
+    const key = `${row.serviceId}-${row.kind}-${row.priority}`;
+    if (row.serviceId === null || seen.has(key)) {
+      return null;
+    }
+    seen.add(key);
+    for (const metric of SLA_METRICS) {
+      const targetMinutes = inRange(metric === 'first_response' ? row.firstResponse : row.resolution, MIN_TARGET_MINUTES, MAX_TARGET_MINUTES);
+      const warning = defaults.find((x) => x.kind === row.kind && x.priority === row.priority && x.metric === metric)?.warningPercent;
+      if (targetMinutes === null || warning === undefined) {
+        return null;
+      }
+      targets.push({ kind: row.kind, priority: row.priority, requestTypeId: null, serviceId: row.serviceId, metric, targetMinutes, warningPercent: warning, alwaysOpen: row.alwaysOpen });
+    }
+  }
+  return targets;
 }
 
 function PolicyForm({ policy }: { policy: PolicyDetail }) {
@@ -93,6 +121,7 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
     }
     return draft;
   });
+  const [serviceRows, setServiceRows] = useState<ServiceTargetDraft[]>(() => toServiceDrafts(policy.targets));
   const [invalid, setInvalid] = useState(false);
 
   const setCell = (key: string, change: Partial<CellDraft>) => {
@@ -114,8 +143,13 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
           setInvalid(true);
           return;
         }
-        targets.push({ kind, priority, requestTypeId: null, metric, targetMinutes, warningPercent });
+        targets.push({ kind, priority, requestTypeId: null, metric, targetMinutes, warningPercent, alwaysOpen: false });
       }
+    }
+    const serviceTargets = toServiceTargets(serviceRows, targets);
+    if (serviceTargets === null) {
+      setInvalid(true);
+      return;
     }
     setInvalid(false);
     const pauseRules: PauseRuleItem[] = SLA_HOLD_REASONS.filter((r) => pauses[r].firstResponse || pauses[r].resolution).map((holdReason) => ({
@@ -124,8 +158,8 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
       pausesResolution: pauses[holdReason].resolution,
     }));
     // Request-type overrides are not edited here; they carry over unchanged into the new version.
-    const overrides = policy.targets.filter((x) => !isBaseTarget(x));
-    create.mutate({ targets: [...targets, ...overrides], pauseRules }, { onSuccess: () => showToast({ body: t('slaPolicy.saved') }) });
+    const overrides = policy.targets.filter(isRequestTypeTarget);
+    create.mutate({ targets: [...targets, ...serviceTargets, ...overrides], pauseRules }, { onSuccess: () => showToast({ body: t('slaPolicy.saved') }) });
   };
 
   const alert = invalid ? t('slaPolicy.invalid') : create.error ? describeError(create.error) : null;
@@ -187,6 +221,7 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
         <SectionCard title={t('slaPolicy.targetsTitle')} padding={0}>
           <DataList items={TARGET_ROWS} columns={columns} getKey={(row) => `${row.kind}-${row.priority}`} renderCard={renderCard} caption={t('slaPolicy.targetsTitle')} />
         </SectionCard>
+        <ServiceTargetsSection rows={serviceRows} onChange={setServiceRows} />
         <SectionCard title={t('slaPolicy.pauseTitle')}>
           <Text type="supporting">{t('slaPolicy.pauseHint')}</Text>
           <VStack gap={3}>
@@ -207,7 +242,11 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
             ))}
           </VStack>
         </SectionCard>
-        <PolicyChangeSummary changes={diffTargets(policy.targets, cells)} pauseChanges={diffPauses(policy.pauseRules, pauses)} />
+        <PolicyChangeSummary
+          changes={diffTargets(policy.targets, cells)}
+          pauseChanges={diffPauses(policy.pauseRules, pauses)}
+          servicesChanged={JSON.stringify(serviceRows) !== JSON.stringify(toServiceDrafts(policy.targets))}
+        />
         <HStack hAlign="end">
           <Button type="submit" label={t('slaPolicy.save')} variant="primary" isLoading={create.isPending} />
         </HStack>

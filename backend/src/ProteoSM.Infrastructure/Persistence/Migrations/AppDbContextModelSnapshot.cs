@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203071731_TicketEventRouted";
+    public override string LastMigrationId => "20261203092529_ServiceSlaTargets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3325,6 +3325,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<bool>("AlwaysOpen")
+                    .HasColumnType("boolean")
+                    .HasColumnName("always_open");
+
                 b.Property<DateTimeOffset?>("BreachedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("breached_at");
@@ -3368,6 +3372,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasColumnName("target_minutes");
 
+                b.Property<string>("TargetRule")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("target_rule");
+
                 b.Property<Guid>("TicketId")
                     .HasColumnType("uuid")
                     .HasColumnName("ticket_id");
@@ -3407,6 +3417,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("ck_sla_instances_metric", "metric IN ('first_response', 'resolution')");
 
                         t.HasCheckConstraint("ck_sla_instances_result", "result IN ('met', 'breached', 'cancelled')");
+
+                        t.HasCheckConstraint("ck_sla_instances_target_rule", "target_rule IN ('default', 'request_type', 'service')");
                     });
             });
 
@@ -3538,6 +3550,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<bool>("AlwaysOpen")
+                    .HasColumnType("boolean")
+                    .HasColumnName("always_open");
+
                 b.Property<string>("Kind")
                     .IsRequired()
                     .HasMaxLength(40)
@@ -3564,6 +3580,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("request_type_id");
 
+                b.Property<Guid?>("ServiceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("service_id");
+
                 b.Property<int>("TargetMinutes")
                     .HasColumnType("integer")
                     .HasColumnName("target_minutes");
@@ -3584,7 +3604,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("RequestTypeId")
                     .HasDatabaseName("ix_sla_targets_request_type_id");
 
-                var index = b.HasIndex("PolicyVersionId", "Kind", "Priority", "RequestTypeId", "Metric")
+                b.HasIndex("ServiceId")
+                    .HasDatabaseName("ix_sla_targets_service_id");
+
+                var index = b.HasIndex("PolicyVersionId", "Kind", "Priority", "RequestTypeId", "ServiceId", "Metric")
                     .IsUnique()
                     .HasDatabaseName("ix_sla_targets_policy_version_id_ticket_kind_priority_request_");
 
@@ -3592,6 +3615,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("sla_targets", t =>
                     {
+                        t.HasCheckConstraint("ck_sla_targets_always_open", "NOT always_open OR service_id IS NOT NULL");
+
                         t.HasCheckConstraint("ck_sla_targets_kind", "ticket_kind IN ('incident', 'request')");
 
                         t.HasCheckConstraint("ck_sla_targets_metric", "metric IN ('first_response', 'resolution')");
@@ -3599,6 +3624,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("ck_sla_targets_minutes", "target_minutes > 0");
 
                         t.HasCheckConstraint("ck_sla_targets_priority", "priority IN ('p1', 'p2', 'p3', 'p4')");
+
+                        t.HasCheckConstraint("ck_sla_targets_service_or_type", "service_id IS NULL OR request_type_id IS NULL");
 
                         t.HasCheckConstraint("ck_sla_targets_warning", "warning_percent BETWEEN 1 AND 99");
                     });
@@ -5518,6 +5545,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("RequestTypeId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("fk_sla_targets_request_types_request_type_id");
+
+                b.HasOne("ProteoSM.Domain.Services.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_sla_targets_services_service_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Tasks.TaskAssignment", b =>

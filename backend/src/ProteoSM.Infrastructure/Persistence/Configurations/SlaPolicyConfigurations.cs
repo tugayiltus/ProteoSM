@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoSM.Domain.Catalog;
+using ProteoSM.Domain.Services;
 using ProteoSM.Domain.Sla;
 using ProteoSM.Domain.Tickets;
 using ProteoSM.Infrastructure.Persistence.Converters;
@@ -40,6 +41,8 @@ internal sealed class SlaTargetConfiguration : IEntityTypeConfiguration<SlaTarge
             table.HasCheckConstraint("ck_sla_targets_metric", SnakeCaseEnumConversion<SlaMetric>.CheckSql("metric"));
             table.HasCheckConstraint("ck_sla_targets_minutes", "target_minutes > 0");
             table.HasCheckConstraint("ck_sla_targets_warning", $"warning_percent BETWEEN {SlaTarget.MinWarningPercent} AND {SlaTarget.MaxWarningPercent}");
+            table.HasCheckConstraint("ck_sla_targets_service_or_type", "service_id IS NULL OR request_type_id IS NULL");
+            table.HasCheckConstraint("ck_sla_targets_always_open", "NOT always_open OR service_id IS NOT NULL");
         });
         builder.ConfigureEntityBase();
         builder.Property(t => t.Kind).HasColumnName("ticket_kind").HasEnumName().IsRequired();
@@ -47,10 +50,13 @@ internal sealed class SlaTargetConfiguration : IEntityTypeConfiguration<SlaTarge
         builder.Property(t => t.Metric).HasEnumName().IsRequired();
         builder.Property(t => t.TargetMinutes).IsRequired();
         builder.Property(t => t.WarningPercent).IsRequired();
+        builder.Property(t => t.AlwaysOpen).IsRequired();
+        builder.Ignore(t => t.Rule);
         builder.HasOne<RequestType>().WithMany().HasForeignKey(t => t.RequestTypeId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Service>().WithMany().HasForeignKey(t => t.ServiceId).OnDelete(DeleteBehavior.Restrict);
 
-        // One target per version, kind, priority, request type (or none) and metric.
-        builder.HasIndex(t => new { t.PolicyVersionId, t.Kind, t.Priority, t.RequestTypeId, t.Metric })
+        // One target per version, kind, priority, request type or service (or neither) and metric.
+        builder.HasIndex(t => new { t.PolicyVersionId, t.Kind, t.Priority, t.RequestTypeId, t.ServiceId, t.Metric })
             .IsUnique()
             .AreNullsDistinct(false);
     }

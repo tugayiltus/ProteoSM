@@ -1,6 +1,7 @@
 /**
  * @input One SLA timer, or all timers of a ticket.
- * @output The metric name with the remaining or overdue business time, or the final result.
+ * @output The metric name with the remaining or overdue business time, or the final result; a service or request-type
+ *   target and the 7/24 calendar are named after it (ADR-0050).
  * @position Ticket and problem lists, ticket and problem detail.
  */
 import { HStack } from '@astryxdesign/core/HStack';
@@ -35,11 +36,15 @@ export function SlaBadge({ sla, showMetric = true }: { sla: SlaEntry; showMetric
   const formatDuration = useFormatBusinessDuration();
   const state = slaState(sla);
   const stateText = t(`sla.states.${state}`, { duration: formatDuration(sla.remainingSeconds ?? 0) });
+  const ruleText = [sla.rule === 'default' ? null : t(`sla.rules.${sla.rule}`), sla.alwaysOpen ? t('sla.alwaysOpen') : null]
+    .filter((part) => part !== null)
+    .join(' · ');
   return (
     <HStack gap={1} vAlign="center" wrap="wrap" data-sla-state={state}>
       <StatusDot variant={STATE_DOT[state]} label={stateText} />
       {showMetric && <Text type="supporting" color="primary">{`${t(`sla.metrics.${sla.metric}`)}:`}</Text>}
       <Text type="supporting">{stateText}</Text>
+      {ruleText !== '' && <Text type="supporting">{`(${ruleText})`}</Text>}
     </HStack>
   );
 }
