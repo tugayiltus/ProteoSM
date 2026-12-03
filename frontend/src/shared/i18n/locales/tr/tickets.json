@@ -77,6 +77,16 @@
     "completed": "Kayıt tamamlandı",
     "cancelled": "Kayıt iptal edildi"
   },
+  "routing": {
+    "service": "Hizmetin ekibine yönlendirildi",
+    "default": "Varsayılan ekibe gönderildi ({{reason}})",
+    "reasons": {
+      "service_missing": "hizmet bulunamadı",
+      "service_inactive": "hizmet pasif",
+      "team_inactive": "hizmetin ekibi pasif",
+      "team_empty": "hizmetin ekibinde aktif üye yok"
+    }
+  },
   "new": {
     "incidentTitle": "Bir şey çalışmıyor",
     "incidentIntro": "Yaşadığınız sorunu kısaca anlatın. IT ekibi en kısa sürede dönüş yapar.",

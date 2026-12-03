@@ -44,14 +44,17 @@ public sealed class TicketFactory(
 
     /// <param name="requesterId">Requester when IT creates on someone's behalf (related request); default: the actor.</param>
     /// <param name="afterCreated">Records that follow the "created" timeline event in the same save (actor id, ticket, time).</param>
+    /// <param name="serviceId">Requested service: its owner team takes the ticket when it can (ADR-0049); kept on the ticket while active.</param>
     public async Task<TicketDetail> CreateAsync(
         TicketKind kind, Guid? categoryId, Guid? locationId, Func<string, Guid, Guid, DateTimeOffset, Task<Ticket>> build, CancellationToken cancellationToken,
-        Guid? requesterId = null, Action<Guid, Ticket, DateTimeOffset>? afterCreated = null)
+        Guid? requesterId = null, Action<Guid, Ticket, DateTimeOffset>? afterCreated = null, Guid? serviceId = null)
     {
         var actorId = actor.UserId ?? throw new AuthenticationFailedException();
         var requester = requesterId ?? actorId;
         await EnsureReferencesAsync(kind, categoryId, locationId, cancellationToken);
-        var teamId = await db.Teams.Where(t => t.IsDefaultIntake && t.IsActive).Select(t => (Guid?)t.Id).SingleOrDefaultAsync(cancellationToken)
+        var (facts, routing) = serviceId is { } requested ? await RouteAsync(requested, cancellationToken) : (null, null);
+        var teamId = routing?.TeamId
+            ?? await db.Teams.Where(t => t.IsDefaultIntake && t.IsActive).Select(t => (Guid?)t.Id).SingleOrDefaultAsync(cancellationToken)
             ?? throw new DomainException(ErrorCodes.TicketNoIntakeTeam, "No default intake team is set.");
 
         Ticket? ticket = null;
@@ -60,9 +63,20 @@ public sealed class TicketFactory(
             var now = clock.GetUtcNow();
             var number = TicketNumber.Format(kind, companyClock.YearOf(now), await numbers.NextAsync(kind, companyClock.YearOf(now), ct));
             ticket = await build(number, requester, teamId, now);
+            if (facts is { ServiceActive: true })
+            {
+                ticket.SetService(serviceId, now);
+            }
+
             db.Tickets.Add(ticket);
             await sla.OnCreatedAsync(ticket, ct);
             TicketTimeline.Record(db, ticket, TicketEventKind.Created, Visibility.Public, actorId, now);
+            if (routing is not null)
+            {
+                // Internal: employees never see the owner team or why it was skipped (ADR-0036).
+                TicketTimeline.Record(db, ticket, TicketEventKind.Routed, Visibility.Internal, actorId, now,
+                    new { RoutedBy = routing.Source, Reason = routing.FallbackReason, TeamId = teamId });
+            }
             audit.Record(AuditActions.TicketCreated, AuditEntityTypes.Ticket, ticket.Id, newValues: new { ticket.Number, ticket.Kind, ticket.Status });
             afterCreated?.Invoke(actorId, ticket, now);
             outbox.Add(NotificationEventTypes.TicketCreated, ticket.Id, userId: null);
@@ -70,6 +84,18 @@ public sealed class TicketFactory(
         }, cancellationToken);
 
         return await TicketQueries.LoadDetailAsync(db, slaReader, clock, ticket!.Id, await scope.ViewerAsync(cancellationToken), cancellationToken);
+    }
+
+    private async Task<(ServiceRoutingFacts? Facts, RoutingDecision Routing)> RouteAsync(Guid serviceId, CancellationToken cancellationToken)
+    {
+        var facts = await db.Services.Where(s => s.Id == serviceId)
+            .Select(s => new ServiceRoutingFacts(
+                s.IsActive,
+                s.OwnerTeamId,
+                db.Teams.Any(t => t.Id == s.OwnerTeamId && t.IsActive),
+                db.TeamMemberships.Any(m => m.TeamId == s.OwnerTeamId && db.Users.Any(u => u.Id == m.UserId && u.IsActive))))
+            .SingleOrDefaultAsync(cancellationToken);
+        return (facts, TicketRouting.Decide(facts));
     }
 
     private async Task EnsureReferencesAsync(TicketKind kind, Guid? categoryId, Guid? locationId, CancellationToken cancellationToken)
@@ -138,7 +164,6 @@ public sealed class CreateRequestHandler(IAppDbContext db, IValidator<CreateRequ
         return await factory.CreateAsync(TicketKind.Request, command.CategoryId, command.LocationId, async (number, requester, team, now) =>
         {
             var ticket = Ticket.CreateRequest(number, command.Subject, command.Description, command.CategoryId, command.LocationId, requester, team, type.Id, type.RequiresApproval, now);
-            ticket.SetService(serviceId, now);
             if (type.RequiresApproval)
             {
                 var approver = await ApprovalRules.ApproverForAsync(db, requester, cancellationToken);
@@ -148,10 +173,10 @@ public sealed class CreateRequestHandler(IAppDbContext db, IValidator<CreateRequ
             }
 
             return ticket;
-        }, cancellationToken);
+        }, cancellationToken, serviceId: serviceId);
     }
 
-    /// <summary>The option's service when it is still active; an option of another request type is refused.</summary>
+    /// <summary>The option's service, active or not (routing decides); an option of another request type is refused.</summary>
     private async Task<Guid?> ServiceFromOptionAsync(CreateRequestCommand command, CancellationToken cancellationToken)
     {
         if (command.ServiceOptionId is not { } optionId)
@@ -166,6 +191,6 @@ public sealed class CreateRequestHandler(IAppDbContext db, IValidator<CreateRequ
             throw new DomainException(ErrorCodes.ServiceOptionTypeMismatch, "The service option belongs to another request type.");
         }
 
-        return option.ServiceId is { } serviceId && await db.Services.AnyAsync(s => s.Id == serviceId && s.IsActive, cancellationToken) ? serviceId : null;
+        return option.ServiceId;
     }
 }

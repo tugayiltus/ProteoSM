@@ -22688,7 +22688,8 @@
           "problem_unlinked",
           "service_set",
           "service_cleared",
-          "rating_given"
+          "rating_given",
+          "routed"
         ]
       },
       "TicketKind": {

@@ -12,8 +12,18 @@ public enum RoutingFallbackReason
     TeamEmpty,
 }
 
+/// <summary>Which rule chose the team of a ticket with a requested service.</summary>
+public enum RoutingSource
+{
+    Service,
+    Default,
+}
+
 /// <summary>The owner team, or no team and the reason to use the default intake team.</summary>
-public sealed record RoutingDecision(Guid? TeamId, RoutingFallbackReason? FallbackReason);
+public sealed record RoutingDecision(Guid? TeamId, RoutingFallbackReason? FallbackReason)
+{
+    public RoutingSource Source => TeamId is null ? RoutingSource.Default : RoutingSource.Service;
+}
 
 /// <summary>Service-based routing at creation: the owner team takes the ticket only when it can work on it.</summary>
 public static class TicketRouting
