@@ -26,6 +26,7 @@ internal static class ApiRoutes
     public const string Tasks = "/tasks";
     public const string Changes = "/changes";
     public const string Problems = "/problems";
+    public const string Outages = "/outages";
     public const string Services = "/services";
     public const string Monitoring = "/monitoring";
     public const string Announcements = "/announcements";

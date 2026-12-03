@@ -88,6 +88,8 @@
     "service_cleared": "Hizmet kaldırıldı",
     "rating_given": "Puan verildi",
     "sla_escalated": "SLA eskalasyon bildirimi",
+    "outage_linked": "Kesintiye bağlandı",
+    "outage_unlinked": "Kesintiden ayrıldı",
     "completed": "Kayıt tamamlandı",
     "cancelled": "Kayıt iptal edildi"
   },

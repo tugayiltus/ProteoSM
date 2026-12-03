@@ -45,4 +45,7 @@ public static class SerializationLocks
 
     /// <summary>Licence seats: assignments, releases and quantity changes, so a licence never exceeds its quantity.</summary>
     public const long LicenceSeats = 7_013;
+
+    /// <summary>Declaring an outage and linking an incident to one: one active outage per service, one outage per incident (ADR-0054).</summary>
+    public const long OutageLink = 7_014;
 }

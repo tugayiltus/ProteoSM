@@ -110,4 +110,6 @@ public enum TicketEventKind
     RatingGiven,
     Routed,
     SlaEscalated,
+    OutageLinked,
+    OutageUnlinked,
 }

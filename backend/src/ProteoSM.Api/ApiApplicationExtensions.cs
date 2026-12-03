@@ -4,6 +4,7 @@ using ProteoSM.Api.Endpoints;
 using ProteoSM.Api.Endpoints.Admin;
 using ProteoSM.Api.Endpoints.Assets;
 using ProteoSM.Api.Endpoints.Changes;
+using ProteoSM.Api.Endpoints.Outages;
 using ProteoSM.Api.Endpoints.Problems;
 using ProteoSM.Api.Endpoints.Releases;
 using ProteoSM.Api.Endpoints.Services;
@@ -71,6 +72,7 @@ internal static class ApiApplicationExtensions
         api.MapTicketEndpoints();
         api.MapTaskEndpoints();
         api.MapProblemEndpoints();
+        api.MapOutageEndpoints();
         api.MapServiceEndpoints();
         api.MapLicenceEndpoints();
         api.MapReleaseEndpoints();

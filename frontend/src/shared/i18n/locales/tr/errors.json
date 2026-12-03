@@ -192,6 +192,13 @@
     "cancel_reason_required": "Problemi iptal etmek için neden yazın.",
     "transfer_same_team": "Problem zaten bu ekipte."
   },
+  "outages": {
+    "ended": "Kesinti bitti; artık değiştirilemez.",
+    "already_active": "Bu hizmette zaten süren bir kesinti var.",
+    "ticket_not_incident": "Kesintiye yalnızca arıza bağlanır.",
+    "ticket_already_linked": "Bu arıza zaten bir kesintiye bağlı.",
+    "coordinator_not_staff": "Koordinatör aktif bir BT personeli ya da yönetici olmalı."
+  },
   "services": {
     "name_taken": "Bu adla başka bir hizmet var.",
     "owner_team_inactive": "Sahip ekip aktif olmalı.",

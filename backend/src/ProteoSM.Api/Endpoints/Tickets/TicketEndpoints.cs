@@ -37,6 +37,12 @@ internal static partial class TicketEndpoints
                     ? TypedResults.Ok(problem)
                     : TypedResults.NoContent())
             .ProducesProblem(StatusCodes.Status404NotFound);
+        tickets.MapGet("/{number}/outage", async Task<Results<Ok<Application.Features.Outages.TicketOutageItem>, NoContent>> (
+                string number, Application.Features.Outages.GetTicketOutageHandler handler, CancellationToken ct) =>
+                await handler.HandleAsync(new Application.Features.Outages.GetTicketOutageQuery(number), ct) is { } outage
+                    ? TypedResults.Ok(outage)
+                    : TypedResults.NoContent())
+            .ProducesProblem(StatusCodes.Status404NotFound);
         tickets.MapGet("/{number}/known-errors", async (string number, Application.Features.Problems.GetTicketKnownErrorsHandler handler, CancellationToken ct) =>
             TypedResults.Ok(await handler.HandleAsync(new Application.Features.Problems.GetTicketKnownErrorsQuery(number), ct))).ProducesProblem(StatusCodes.Status404NotFound);
         tickets.MapPut("/{number}/rating", async (string number, RateTicketRequest r, RateTicketHandler handler, CancellationToken ct) =>

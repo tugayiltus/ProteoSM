@@ -100,6 +100,12 @@ public static class AuditActions
     public const string ProblemOwnerChanged = "problems.owner_changed";
     public const string ProblemArticleCreated = "problems.article_created";
     public const string ProblemBulkCompleted = "problems.bulk_completed";
+    public const string OutageDeclared = "outages.declared";
+    public const string OutageUpdated = "outages.updated";
+    public const string OutageNoteAdded = "outages.note_added";
+    public const string OutageEnded = "outages.ended";
+    public const string OutageTicketLinked = "outages.ticket_linked";
+    public const string OutageTicketUnlinked = "outages.ticket_unlinked";
     public const string ProblemTicketLinked = "problems.ticket_linked";
     public const string ProblemTicketUnlinked = "problems.ticket_unlinked";
     public const string ProblemChangeLinked = "problems.change_linked";

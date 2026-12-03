@@ -161,6 +161,12 @@ public static class ErrorCodes
     public const string ProblemCancelReasonRequired = "problems.cancel_reason_required";
     public const string ProblemTransferSameTeam = "problems.transfer_same_team";
 
+    public const string OutageEnded = "outages.ended";
+    public const string OutageAlreadyActive = "outages.already_active";
+    public const string OutageTicketNotIncident = "outages.ticket_not_incident";
+    public const string OutageTicketAlreadyLinked = "outages.ticket_already_linked";
+    public const string OutageCoordinatorNotStaff = "outages.coordinator_not_staff";
+
     public const string SearchQueryInvalid = "search.query_invalid";
 
     public const string ApprovalNotApprover = "approvals.not_approver";

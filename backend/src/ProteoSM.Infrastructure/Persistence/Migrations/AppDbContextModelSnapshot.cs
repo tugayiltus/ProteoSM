@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203101020_SlaEscalation";
+    public override string LastMigrationId => "20261203232747_Outages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2390,6 +2390,165 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("team_memberships");
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Outages.Outage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("CoordinatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("coordinator_id");
+
+                b.Property<Guid>("DeclaredById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("declared_by_id");
+
+                b.Property<DateTimeOffset?>("EndedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("ended_at");
+
+                b.Property<string>("InternalNote")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("internal_note");
+
+                b.Property<Guid?>("LocationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("location_id");
+
+                b.Property<string>("PublicText")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)")
+                    .HasColumnName("public_text");
+
+                b.Property<Guid>("ServiceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("service_id");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("started_at");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_outages");
+
+                b.HasIndex("CoordinatorId")
+                    .HasDatabaseName("ix_outages_coordinator_id");
+
+                b.HasIndex("DeclaredById")
+                    .HasDatabaseName("ix_outages_declared_by_id");
+
+                b.HasIndex("LocationId")
+                    .HasDatabaseName("ix_outages_location_id");
+
+                b.HasIndex("Status", "StartedAt")
+                    .HasDatabaseName("ix_outages_status_started_at");
+
+                b.HasIndex(new[] { "ServiceId" }, "ix_outages_service_id")
+                    .HasDatabaseName("ix_outages_service_id");
+
+                b.HasIndex(new[] { "ServiceId" }, "ux_outages_service_id_active")
+                    .IsUnique()
+                    .HasDatabaseName("ix_outages_service_id1")
+                    .HasFilter("status = 'active'");
+
+                b.ToTable("outages", t =>
+                    {
+                        t.HasCheckConstraint("ck_outages_status", "status IN ('active', 'resolved')");
+                    });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Outages.OutageTicketLink", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("CreatedById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by_id");
+
+                b.Property<Guid>("OutageId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("outage_id");
+
+                b.Property<Guid>("TicketId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("ticket_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_outage_tickets");
+
+                b.HasIndex("CreatedById")
+                    .HasDatabaseName("ix_outage_tickets_created_by_id");
+
+                b.HasIndex("OutageId")
+                    .HasDatabaseName("ix_outage_tickets_outage_id");
+
+                b.HasIndex("TicketId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_outage_tickets_ticket_id");
+
+                b.ToTable("outage_tickets");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Outages.OutageUpdate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AuthorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("author_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OutageId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("outage_id");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("text");
+
+                b.HasKey("Id")
+                    .HasName("pk_outage_updates");
+
+                b.HasIndex("AuthorId")
+                    .HasDatabaseName("ix_outage_updates_author_id");
+
+                b.HasIndex("OutageId", "CreatedAt")
+                    .HasDatabaseName("ix_outage_updates_outage_id_created_at");
+
+                b.ToTable("outage_updates");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Problems.Problem", b =>
             {
                 b.Property<Guid>("Id")
@@ -4525,7 +4684,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("ticket_events", t =>
                     {
-                        t.HasCheckConstraint("ck_ticket_events_kind", "kind IN ('created', 'assigned', 'transferred', 'status_changed', 'public_comment', 'internal_note', 'priority_changed', 'approval_requested', 'approval_decided', 'approval_voided', 'approval_reassigned', 'related_request_created', 'asset_linked', 'asset_unlinked', 'completed', 'cancelled', 'change_linked', 'change_unlinked', 'problem_linked', 'problem_unlinked', 'service_set', 'service_cleared', 'rating_given', 'routed', 'sla_escalated')");
+                        t.HasCheckConstraint("ck_ticket_events_kind", "kind IN ('created', 'assigned', 'transferred', 'status_changed', 'public_comment', 'internal_note', 'priority_changed', 'approval_requested', 'approval_decided', 'approval_voided', 'approval_reassigned', 'related_request_created', 'asset_linked', 'asset_unlinked', 'completed', 'cancelled', 'change_linked', 'change_unlinked', 'problem_linked', 'problem_unlinked', 'service_set', 'service_cleared', 'rating_given', 'routed', 'sla_escalated', 'outage_linked', 'outage_unlinked')");
 
                         t.HasCheckConstraint("ck_ticket_events_visibility", "visibility IN ('public', 'internal')");
                     });
@@ -5318,6 +5477,77 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_team_memberships_users_user_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Outages.Outage", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("CoordinatorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outages_users_coordinator_id");
+
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("DeclaredById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outages_users_declared_by_id");
+
+                b.HasOne("ProteoSM.Domain.Organization.Location", null)
+                    .WithMany()
+                    .HasForeignKey("LocationId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_outages_locations_location_id");
+
+                b.HasOne("ProteoSM.Domain.Services.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outages_services_service_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Outages.OutageTicketLink", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outage_tickets_users_created_by_id");
+
+                b.HasOne("ProteoSM.Domain.Outages.Outage", null)
+                    .WithMany()
+                    .HasForeignKey("OutageId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outage_tickets_outages_outage_id");
+
+                b.HasOne("ProteoSM.Domain.Tickets.Ticket", null)
+                    .WithMany()
+                    .HasForeignKey("TicketId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outage_tickets_tickets_ticket_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Outages.OutageUpdate", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outage_updates_users_author_id");
+
+                b.HasOne("ProteoSM.Domain.Outages.Outage", null)
+                    .WithMany()
+                    .HasForeignKey("OutageId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_outage_updates_outages_outage_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Problems.Problem", b =>

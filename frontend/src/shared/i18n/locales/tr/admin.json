@@ -222,7 +222,8 @@
     "release": "Sürüm",
     "monitoring_source": "İzleme kaynağı",
     "system_settings": "Genel ayarlar",
-    "announcement": "Duyuru"
+    "announcement": "Duyuru",
+    "outage": "Kesinti"
   },
   "auditActions": {
     "setup": {
@@ -408,6 +409,14 @@
       "change_linked": "Probleme değişiklik bağlandı",
       "change_unlinked": "Problemden değişiklik ayrıldı",
       "service_set": "Problemin hizmeti değişti"
+    },
+    "outages": {
+      "declared": "Kesinti ilan edildi",
+      "updated": "Kesinti güncellendi",
+      "note_added": "Kesintiye güncelleme eklendi",
+      "ended": "Kesinti bitirildi",
+      "ticket_linked": "Kesintiye arıza bağlandı",
+      "ticket_unlinked": "Kesintiden arıza ayrıldı"
     },
     "services": {
       "created": "Hizmet oluşturuldu",

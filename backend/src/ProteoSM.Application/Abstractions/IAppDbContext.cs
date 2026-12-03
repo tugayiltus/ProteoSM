@@ -7,6 +7,7 @@ using ProteoSM.Domain.Email;
 using ProteoSM.Domain.Knowledge;
 using ProteoSM.Domain.Licences;
 using ProteoSM.Domain.Changes;
+using ProteoSM.Domain.Outages;
 using ProteoSM.Domain.Problems;
 using ProteoSM.Domain.Releases;
 using ProteoSM.Domain.Services;
@@ -60,6 +61,9 @@ public interface IAppDbContext
     DbSet<Problem> Problems { get; }
     DbSet<ProblemEvent> ProblemEvents { get; }
     DbSet<ProblemTicketLink> ProblemTicketLinks { get; }
+    DbSet<Outage> Outages { get; }
+    DbSet<OutageUpdate> OutageUpdates { get; }
+    DbSet<OutageTicketLink> OutageTicketLinks { get; }
     DbSet<ProblemChangeLink> ProblemChangeLinks { get; }
     DbSet<ProblemSlaTarget> ProblemSlaTargets { get; }
     DbSet<ProblemSlaTimer> ProblemSlaTimers { get; }

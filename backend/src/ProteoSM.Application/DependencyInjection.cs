@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<Features.Tasks.TaskScope>();
         services.AddScoped<Features.Tasks.TaskWork>();
         services.AddScoped<Features.Problems.ProblemScope>();
+        services.AddScoped<Features.Outages.OutageScope>();
         services.AddScoped<Features.Problems.ProblemWork>();
         services.AddScoped<Features.Problems.ProblemSlaTracker>();
         services.AddScoped<Features.Problems.ProblemSlaReader>();

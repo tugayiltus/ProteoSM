@@ -10,6 +10,7 @@ using ProteoSM.Domain.Email;
 using ProteoSM.Domain.Knowledge;
 using ProteoSM.Domain.Licences;
 using ProteoSM.Domain.Changes;
+using ProteoSM.Domain.Outages;
 using ProteoSM.Domain.Problems;
 using ProteoSM.Domain.Releases;
 using ProteoSM.Domain.Services;
@@ -61,6 +62,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Problem> Problems => Set<Problem>();
     public DbSet<ProblemEvent> ProblemEvents => Set<ProblemEvent>();
     public DbSet<ProblemTicketLink> ProblemTicketLinks => Set<ProblemTicketLink>();
+    public DbSet<Outage> Outages => Set<Outage>();
+    public DbSet<OutageUpdate> OutageUpdates => Set<OutageUpdate>();
+    public DbSet<OutageTicketLink> OutageTicketLinks => Set<OutageTicketLink>();
     public DbSet<ProblemChangeLink> ProblemChangeLinks => Set<ProblemChangeLink>();
     public DbSet<ProblemSlaTarget> ProblemSlaTargets => Set<ProblemSlaTarget>();
     public DbSet<ProblemSlaTimer> ProblemSlaTimers => Set<ProblemSlaTimer>();
