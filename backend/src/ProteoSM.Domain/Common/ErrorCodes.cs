@@ -112,6 +112,7 @@ public static class ErrorCodes
 
     public const string TicketInvalidTransition = "tickets.invalid_transition";
     public const string TicketNoIntakeTeam = "tickets.no_intake_team";
+    public const string ServiceOptionTypeMismatch = "tickets.service_option_type_mismatch";
     public const string TicketHoldNoteRequired = "tickets.hold_note_required";
     public const string TicketApprovalPending = "tickets.approval_pending";
     public const string TicketResolutionRequired = "tickets.resolution_required";

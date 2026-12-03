@@ -42,6 +42,9 @@ public sealed record ReferenceCategory(Guid Id, string Path, Guid? ParentId);
 
 public sealed record ReferenceRequestType(Guid Id, string Name, bool RequiresApproval);
 
+/// <summary>Employee-facing service option: no team, owner, service or SLA data (ADR-0048).</summary>
+public sealed record ReferenceServiceOption(Guid Id, string Title, string? Summary, Guid RequestTypeId, string RequestTypeName, bool RequiresApproval);
+
 public sealed record ListReferenceCategoriesQuery(TicketKind? Kind);
 
 /// <summary>Active categories (children of inactive parents excluded) that apply to the ticket kind, parents first.</summary>
@@ -65,6 +68,18 @@ public sealed class ListReferenceRequestTypesHandler(IAppDbContext db)
     public async Task<IReadOnlyList<ReferenceRequestType>> HandleAsync(CancellationToken cancellationToken) =>
         await db.RequestTypes.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.NormalizedName)
             .Select(r => new ReferenceRequestType(r.Id, r.Name, r.RequiresApproval)).ToListAsync(cancellationToken);
+}
+
+/// <summary>Active service options whose request type is active, in admin order.</summary>
+public sealed class ListReferenceServiceOptionsHandler(IAppDbContext db)
+{
+    public async Task<IReadOnlyList<ReferenceServiceOption>> HandleAsync(CancellationToken cancellationToken) =>
+        await (from o in db.ServiceOptions.AsNoTracking()
+               join t in db.RequestTypes on o.RequestTypeId equals t.Id
+               where o.IsActive && t.IsActive
+               orderby o.SortOrder, o.NormalizedTitle
+               select new ReferenceServiceOption(o.Id, o.Title, o.Summary, t.Id, t.Name, t.RequiresApproval))
+            .ToListAsync(cancellationToken);
 }
 
 /// <summary>Active locations with full paths, for pickers of every signed-in user.</summary>

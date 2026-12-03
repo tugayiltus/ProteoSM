@@ -79,6 +79,7 @@
   "tickets": {
     "invalid_transition": "Bu işlem kaydın mevcut durumunda yapılamaz.",
     "no_intake_team": "Kayıt alacak varsayılan ekip tanımlı değil. Lütfen yöneticinize bildirin.",
+    "service_option_type_mismatch": "Seçilen hizmet seçeneği bu talep tipine ait değil.",
     "hold_note_required": "\"Diğer\" bekleme nedeni için açıklama yazın.",
     "approval_pending": "Kayıt yönetici onayı bekliyor; onay sonucunda devam eder.",
     "resolution_required": "Kullanıcının göreceği çözüm açıklamasını yazın.",

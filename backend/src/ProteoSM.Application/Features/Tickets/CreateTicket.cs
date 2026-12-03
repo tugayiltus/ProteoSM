@@ -14,7 +14,8 @@ namespace ProteoSM.Application.Features.Tickets;
 /// <param name="AssetId">Optional device the incident is about: any device that is not lost or retired, so a scanned QR label can name it (ADR-0028).</param>
 public sealed record CreateIncidentCommand(string Subject, string Description, Guid? CategoryId, Guid? LocationId, Guid? AssetId = null);
 
-public sealed record CreateRequestCommand(string Subject, string Description, Guid RequestTypeId, Guid? CategoryId, Guid? LocationId);
+/// <summary>New request; <see cref="ServiceOptionId"/> is the employee's shortcut and must belong to the request type (ADR-0048).</summary>
+public sealed record CreateRequestCommand(string Subject, string Description, Guid RequestTypeId, Guid? CategoryId, Guid? LocationId, Guid? ServiceOptionId = null);
 
 internal sealed class CreateIncidentValidator : AbstractValidator<CreateIncidentCommand>
 {
@@ -132,10 +133,12 @@ public sealed class CreateRequestHandler(IAppDbContext db, IValidator<CreateRequ
         await validator.ValidateAndThrowAsync(command, cancellationToken);
         var type = await db.RequestTypes.AsNoTracking().SingleOrDefaultAsync(r => r.Id == command.RequestTypeId && r.IsActive, cancellationToken)
             ?? throw new DomainException(ErrorCodes.ReferenceInactive, "The request type is inactive or missing.");
+        var serviceId = await ServiceFromOptionAsync(command, cancellationToken);
 
         return await factory.CreateAsync(TicketKind.Request, command.CategoryId, command.LocationId, async (number, requester, team, now) =>
         {
             var ticket = Ticket.CreateRequest(number, command.Subject, command.Description, command.CategoryId, command.LocationId, requester, team, type.Id, type.RequiresApproval, now);
+            ticket.SetService(serviceId, now);
             if (type.RequiresApproval)
             {
                 var approver = await ApprovalRules.ApproverForAsync(db, requester, cancellationToken);
@@ -146,5 +149,23 @@ public sealed class CreateRequestHandler(IAppDbContext db, IValidator<CreateRequ
 
             return ticket;
         }, cancellationToken);
+    }
+
+    /// <summary>The option's service when it is still active; an option of another request type is refused.</summary>
+    private async Task<Guid?> ServiceFromOptionAsync(CreateRequestCommand command, CancellationToken cancellationToken)
+    {
+        if (command.ServiceOptionId is not { } optionId)
+        {
+            return null;
+        }
+
+        var option = await db.ServiceOptions.AsNoTracking().SingleOrDefaultAsync(o => o.Id == optionId && o.IsActive, cancellationToken)
+            ?? throw new DomainException(ErrorCodes.ReferenceInactive, "The service option is inactive or missing.");
+        if (option.RequestTypeId != command.RequestTypeId)
+        {
+            throw new DomainException(ErrorCodes.ServiceOptionTypeMismatch, "The service option belongs to another request type.");
+        }
+
+        return option.ServiceId is { } serviceId && await db.Services.AnyAsync(s => s.Id == serviceId && s.IsActive, cancellationToken) ? serviceId : null;
     }
 }

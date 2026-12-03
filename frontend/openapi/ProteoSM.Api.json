@@ -5914,6 +5914,28 @@
         }
       }
     },
+    "/api/v1/reference/service-options": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReferenceServiceOption"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/reference/teams": {
       "get": {
         "tags": [
@@ -16983,6 +17005,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "serviceOptionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -20571,6 +20600,42 @@
             "format": "uuid"
           },
           "name": {
+            "type": "string"
+          },
+          "requiresApproval": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ReferenceServiceOption": {
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "requestTypeId",
+          "requestTypeName",
+          "requiresApproval"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestTypeName": {
             "type": "string"
           },
           "requiresApproval": {

@@ -6279,6 +6279,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reference/service-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReferenceServiceOption"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference/teams": {
         parameters: {
             query?: never;
@@ -14663,6 +14698,8 @@ export interface components {
             categoryId: null | string;
             /** Format: uuid */
             locationId: null | string;
+            /** Format: uuid */
+            serviceOptionId?: null | string;
         };
         CreateRequestTypeCommand: {
             name: string;
@@ -15626,6 +15663,16 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            requiresApproval: boolean;
+        };
+        ReferenceServiceOption: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            summary: null | string;
+            /** Format: uuid */
+            requestTypeId: string;
+            requestTypeName: string;
             requiresApproval: boolean;
         };
         ReferenceTeam: {
