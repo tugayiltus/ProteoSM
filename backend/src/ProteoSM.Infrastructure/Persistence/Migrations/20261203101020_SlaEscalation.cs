@@ -77,7 +77,7 @@ public partial class _20261203101020_SlaEscalation : Migration
                 TemplateId,
                 "sla_escalated",
                 "[{{ticketNumber}}] SLA ihlali eskalasyonu",
-                "Sayın {{recipientName}},\n\n{{subject}} konulu kaydın {{slaMetric}} hedefi aşıldı ve size eskale edildi.\nHedef zaman: {{dueAt}}\nDurum: {{status}}\n\nKaydı görüntülemek için: {{ticketUrl}}",
+                "Sayın {{recipientName}},\n\n{{subject}} konulu kaydın {{slaMetric}} hedefi aşıldı ve size eskale edildi.\nHedef zaman: {{dueAt}}\nDurum: {{status}}\n\nKaydı görüntülemek için: {{ticketUrl}}\n\nProteoSM by ProteONE",
                 SystemSeedActor,
                 SeedTimestamp,
             });

@@ -39,8 +39,12 @@ public sealed class ProteoSMEmailDefaultsMigrationTests(PostgresDatabase databas
         Assert.Equal(before[PasswordReset].Subject, after[PasswordReset].Subject);
         foreach (var (eventType, template) in after.Where(pair => pair.Key != PasswordReset))
         {
+            // Later migrations add templates of their own; they carry the footer but have no former subject.
             Assert.EndsWith("\n\n" + Footer, template.Body, StringComparison.Ordinal);
-            Assert.Equal(before[eventType].Subject, template.Subject);
+            if (before.TryGetValue(eventType, out var former))
+            {
+                Assert.Equal(former.Subject, template.Subject);
+            }
         }
     }
 
