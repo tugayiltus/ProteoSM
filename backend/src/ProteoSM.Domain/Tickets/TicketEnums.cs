@@ -108,4 +108,5 @@ public enum TicketEventKind
     ServiceSet,
     ServiceCleared,
     RatingGiven,
+    Routed,
 }
