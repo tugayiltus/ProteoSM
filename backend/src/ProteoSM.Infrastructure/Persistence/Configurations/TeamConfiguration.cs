@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoSM.Domain.Organization;
+using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Infrastructure.Persistence.Configurations;
 
@@ -17,5 +18,7 @@ internal sealed class TeamConfiguration : IEntityTypeConfiguration<Team>
 
         // At most one default intake team (spec §2.2).
         builder.HasIndex(t => t.IsDefaultIntake).IsUnique().HasFilter("is_default_intake").HasDatabaseName("ux_teams_default_intake");
+
+        builder.HasOne<User>().WithMany().HasForeignKey(t => t.EscalationUserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

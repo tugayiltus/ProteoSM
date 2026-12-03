@@ -21,6 +21,7 @@ public sealed record UpdateDepartmentRequest(uint Version, string Name, Guid? Ap
 
 public sealed record UpdateLocationRequest(uint Version, string Name, Guid? ParentId);
 
-public sealed record UpdateTeamRequest(uint Version, string Name, bool? IsDefaultIntake = null);
+/// <summary><paramref name="EscalationUserId"/> replaces the team's escalation contact; null uses the global one.</summary>
+public sealed record UpdateTeamRequest(uint Version, string Name, bool? IsDefaultIntake = null, Guid? EscalationUserId = null);
 
 public sealed record AddTeamMemberRequest(Guid UserId);

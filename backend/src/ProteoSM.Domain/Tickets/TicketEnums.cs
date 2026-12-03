@@ -109,4 +109,5 @@ public enum TicketEventKind
     ServiceCleared,
     RatingGiven,
     Routed,
+    SlaEscalated,
 }

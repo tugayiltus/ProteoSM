@@ -47,7 +47,7 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
   });
   const onSubmit = handleSubmit((values) =>
     update.mutate(
-      { ...values, version: settings.version },
+      { ...values, escalationUserId: settings.escalationUserId, version: settings.version },
       {
         onSuccess: (saved) => {
           reset(valuesOf(saved));

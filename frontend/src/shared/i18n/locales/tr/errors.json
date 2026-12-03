@@ -55,7 +55,8 @@
     "name_taken": "Bu adla bir ekip zaten var.",
     "membership_exists": "Kullanıcı zaten bu ekipte.",
     "member_inactive": "Pasif kullanıcı ekibe eklenemez.",
-    "member_role_invalid": "Ekibe yalnızca IT personeli ve yöneticiler eklenebilir."
+    "member_role_invalid": "Ekibe yalnızca IT personeli ve yöneticiler eklenebilir.",
+    "escalation_contact_invalid": "Eskalasyon alıcısı aktif bir yönetici veya IT personeli olmalıdır."
   },
   "assets": {
     "invalid_transition": "Bu işlem cihazın mevcut durumunda yapılamaz.",

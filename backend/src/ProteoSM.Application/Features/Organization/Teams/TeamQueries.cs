@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
+using ProteoSM.Application.Sla;
 using ProteoSM.Domain.Audit;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Organization;
@@ -28,7 +29,8 @@ internal static class TeamQueries
             select new TeamMemberItem(user.Id, user.FirstName, user.LastName, user.Email, user.Role, user.IsActive))
             .ToListAsync(cancellationToken);
 
-        return new TeamDetail(team.Id, team.Name, team.IsActive, team.IsDefaultIntake, team.Version, members);
+        var escalationName = await EscalationContacts.NameAsync(db, team.EscalationUserId, cancellationToken);
+        return new TeamDetail(team.Id, team.Name, team.IsActive, team.IsDefaultIntake, team.Version, members, team.EscalationUserId, escalationName);
     }
 
     public static async Task EnsureNameFreeAsync(IAppDbContext db, string name, Guid? exceptId, CancellationToken cancellationToken)

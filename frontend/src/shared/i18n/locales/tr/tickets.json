@@ -74,6 +74,7 @@
     "service_set": "Hizmet atandı",
     "service_cleared": "Hizmet kaldırıldı",
     "rating_given": "Puan verildi",
+    "sla_escalated": "SLA eskalasyon bildirimi",
     "completed": "Kayıt tamamlandı",
     "cancelled": "Kayıt iptal edildi"
   },

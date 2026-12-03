@@ -15,6 +15,7 @@ internal sealed class SystemSettingsConfiguration : IEntityTypeConfiguration<Sys
             "ck_system_settings_days",
             $"licence_notice_days BETWEEN {SystemSettings.MinDays} AND {SystemSettings.MaxDays} AND warranty_window_days BETWEEN {SystemSettings.MinDays} AND {SystemSettings.MaxDays}"));
         builder.ConfigureEntityBase();
+        builder.HasOne<User>().WithMany().HasForeignKey(s => s.EscalationUserId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

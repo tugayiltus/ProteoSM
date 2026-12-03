@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203092529_ServiceSlaTargets";
+    public override string LastMigrationId => "20261203101020_SlaEscalation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2121,6 +2121,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text")
                     .HasColumnName("protected_secret");
 
+                b.Property<string>("SkipReason")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("skip_reason");
+
                 b.Property<string>("Status")
                     .IsRequired()
                     .HasMaxLength(40)
@@ -2300,6 +2305,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<Guid?>("EscalationUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("escalation_user_id");
+
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean")
                     .HasColumnName("is_active");
@@ -2328,6 +2337,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_teams");
+
+                b.HasIndex("EscalationUserId")
+                    .HasDatabaseName("ix_teams_escalation_user_id");
 
                 b.HasIndex("IsDefaultIntake")
                     .IsUnique()
@@ -3152,6 +3164,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<Guid?>("EscalationUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("escalation_user_id");
+
                 b.Property<int>("LicenceNoticeDays")
                     .HasColumnType("integer")
                     .HasColumnName("licence_notice_days");
@@ -3172,6 +3188,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_system_settings");
+
+                b.HasIndex("EscalationUserId")
+                    .HasDatabaseName("ix_system_settings_escalation_user_id");
 
                 b.ToTable("system_settings", t =>
                     {
@@ -4506,7 +4525,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("ticket_events", t =>
                     {
-                        t.HasCheckConstraint("ck_ticket_events_kind", "kind IN ('created', 'assigned', 'transferred', 'status_changed', 'public_comment', 'internal_note', 'priority_changed', 'approval_requested', 'approval_decided', 'approval_voided', 'approval_reassigned', 'related_request_created', 'asset_linked', 'asset_unlinked', 'completed', 'cancelled', 'change_linked', 'change_unlinked', 'problem_linked', 'problem_unlinked', 'service_set', 'service_cleared', 'rating_given', 'routed')");
+                        t.HasCheckConstraint("ck_ticket_events_kind", "kind IN ('created', 'assigned', 'transferred', 'status_changed', 'public_comment', 'internal_note', 'priority_changed', 'approval_requested', 'approval_decided', 'approval_voided', 'approval_reassigned', 'related_request_created', 'asset_linked', 'asset_unlinked', 'completed', 'cancelled', 'change_linked', 'change_unlinked', 'problem_linked', 'problem_unlinked', 'service_set', 'service_cleared', 'rating_given', 'routed', 'sla_escalated')");
 
                         t.HasCheckConstraint("ck_ticket_events_visibility", "visibility IN ('public', 'internal')");
                     });
@@ -5275,6 +5294,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_locations_locations_parent_id");
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Organization.Team", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("EscalationUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_teams_users_escalation_user_id");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Organization.TeamMembership", b =>
             {
                 b.HasOne("ProteoSM.Domain.Organization.Team", null)
@@ -5482,6 +5510,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_service_assets_services_service_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Settings.SystemSettings", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("EscalationUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_system_settings_users_escalation_user_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Sla.SlaEvent", b =>

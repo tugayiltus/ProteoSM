@@ -2,13 +2,17 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
+using ProteoSM.Application.Sla;
 using ProteoSM.Domain.Audit;
 using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Application.Features.Organization.Teams;
 
-/// <summary><paramref name="IsDefaultIntake"/> null keeps the flag; true moves it here from any other team.</summary>
-public sealed record UpdateTeamCommand(Guid Id, uint Version, string Name, bool? IsDefaultIntake = null);
+/// <summary>
+/// <paramref name="IsDefaultIntake"/> null keeps the flag; true moves it here from any other team.
+/// <paramref name="EscalationUserId"/> replaces the team's escalation contact; null uses the global one (ADR-0051).
+/// </summary>
+public sealed record UpdateTeamCommand(Guid Id, uint Version, string Name, bool? IsDefaultIntake = null, Guid? EscalationUserId = null);
 
 internal sealed class UpdateTeamValidator : AbstractValidator<UpdateTeamCommand>
 {
@@ -29,8 +33,10 @@ public sealed class UpdateTeamHandler(IAppDbContext db, IValidator<UpdateTeamCom
             await TeamQueries.EnsureNameFreeAsync(db, command.Name, team.Id, cancellationToken);
         }
 
-        var before = new { team.Name, team.IsDefaultIntake };
+        await EscalationContacts.EnsureValidAsync(db, command.EscalationUserId, team.EscalationUserId, cancellationToken);
+        var before = new { team.Name, team.IsDefaultIntake, team.EscalationUserId };
         team.Rename(command.Name);
+        team.SetEscalationContact(command.EscalationUserId);
         await db.RunSerializedAsync(SerializationLocks.DefaultIntake, async ct =>
         {
             if (command.IsDefaultIntake is { } intake && intake != team.IsDefaultIntake)
@@ -38,7 +44,7 @@ public sealed class UpdateTeamHandler(IAppDbContext db, IValidator<UpdateTeamCom
                 await MoveIntakeAsync(team, intake, ct);
             }
 
-            audit.Record(AuditActions.TeamUpdated, AuditEntityTypes.Team, team.Id, before, new { team.Name, team.IsDefaultIntake });
+            audit.Record(AuditActions.TeamUpdated, AuditEntityTypes.Team, team.Id, before, new { team.Name, team.IsDefaultIntake, team.EscalationUserId });
             await db.SaveTranslatingDuplicateAsync(ErrorCodes.TeamNameTaken, TeamQueries.NameTakenMessage, ct);
         }, cancellationToken);
         return await TeamQueries.LoadDetailAsync(db, team.Id, cancellationToken);

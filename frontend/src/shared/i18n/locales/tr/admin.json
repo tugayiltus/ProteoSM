@@ -465,6 +465,7 @@
     "ticket_completed": "Kayıt tamamlandı",
     "sla_warning": "SLA uyarısı",
     "sla_breached": "SLA ihlali",
+    "sla_escalated": "SLA eskalasyonu",
     "account_activation": "Hesap etkinleştirme",
     "password_reset": "Şifre sıfırlama",
     "problem_sla_warning": "Problem SLA uyarısı",

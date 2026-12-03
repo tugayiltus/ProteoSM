@@ -94,6 +94,7 @@ public static class TemplateVariables
         [NotificationEventTypes.TicketCompleted] = TicketCompletedSet,
         [NotificationEventTypes.SlaWarning] = SlaSet,
         [NotificationEventTypes.SlaBreached] = SlaSet,
+        [NotificationEventTypes.SlaEscalated] = SlaSet,
         [NotificationEventTypes.ProblemSlaWarning] = ProblemSlaSet,
         [NotificationEventTypes.ProblemSlaBreached] = ProblemSlaSet,
         [NotificationEventTypes.ProblemCreated] = ProblemSet,

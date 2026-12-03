@@ -16011,6 +16011,9 @@ export interface components {
             licenceNoticeDays: number;
             /** Format: int32 */
             warrantyWindowDays: number;
+            /** Format: uuid */
+            escalationUserId: null | string;
+            escalationUserName: null | string;
             /** Format: uint32 */
             version: number;
         };
@@ -16095,6 +16098,9 @@ export interface components {
             /** Format: uint32 */
             version: number;
             members: components["schemas"]["TeamMemberItem"][];
+            /** Format: uuid */
+            escalationUserId?: null | string;
+            escalationUserName?: null | string;
         };
         TeamItem: {
             /** Format: uuid */
@@ -16200,7 +16206,7 @@ export interface components {
             monitoringSource?: null | string;
         };
         /** @enum {unknown} */
-        TicketEventKind: "created" | "assigned" | "transferred" | "status_changed" | "public_comment" | "internal_note" | "priority_changed" | "approval_requested" | "approval_decided" | "approval_voided" | "approval_reassigned" | "related_request_created" | "asset_linked" | "asset_unlinked" | "completed" | "cancelled" | "change_linked" | "change_unlinked" | "problem_linked" | "problem_unlinked" | "service_set" | "service_cleared" | "rating_given" | "routed";
+        TicketEventKind: "created" | "assigned" | "transferred" | "status_changed" | "public_comment" | "internal_note" | "priority_changed" | "approval_requested" | "approval_decided" | "approval_voided" | "approval_reassigned" | "related_request_created" | "asset_linked" | "asset_unlinked" | "completed" | "cancelled" | "change_linked" | "change_unlinked" | "problem_linked" | "problem_unlinked" | "service_set" | "service_cleared" | "rating_given" | "routed" | "sla_escalated";
         /** @enum {unknown} */
         TicketKind: "incident" | "request";
         TicketListItem: {
@@ -16511,12 +16517,16 @@ export interface components {
             warrantyWindowDays: number;
             /** Format: uint32 */
             version: number;
+            /** Format: uuid */
+            escalationUserId?: null | string;
         };
         UpdateTeamRequest: {
             /** Format: uint32 */
             version: number;
             name: string;
             isDefaultIntake?: null | boolean;
+            /** Format: uuid */
+            escalationUserId?: null | string;
         };
         UpdateUserRequest: {
             /** Format: uint32 */

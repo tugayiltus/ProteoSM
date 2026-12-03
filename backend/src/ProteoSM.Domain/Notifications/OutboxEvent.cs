@@ -8,6 +8,7 @@ namespace ProteoSM.Domain.Notifications;
 public sealed class OutboxEvent
 {
     public const int EventTypeMaxLength = 50;
+    public const int SkipReasonMaxLength = 50;
 
     /// <summary>
     /// <see cref="Payload"/> key holding the acting user's id (the person who caused the event), so a later
@@ -105,6 +106,9 @@ public sealed class OutboxEvent
     /// <summary>The most recent dispatch failure's message, truncated (never a secret: dispatch never touches <see cref="ProtectedSecret"/>).</summary>
     public string? LastError { get; private set; }
 
+    /// <summary>Why a skipped event sent nothing, when the dispatcher records one (ADR-0051).</summary>
+    public string? SkipReason { get; private set; }
+
     public static OutboxEvent Create(string eventType, Guid? ticketId, Guid? userId, string payload, string? protectedSecret, DateTimeOffset now) =>
         new()
         {
@@ -138,9 +142,10 @@ public sealed class OutboxEvent
     }
 
     /// <summary>The dispatcher found no recipient (none resolved, or every candidate was inactive); nothing to send.</summary>
-    public void MarkSkipped(DateTimeOffset now)
+    public void MarkSkipped(DateTimeOffset now, string? reason = null)
     {
         Status = OutboxStatus.Skipped;
+        SkipReason = reason;
         DispatchedAt = now;
     }
 

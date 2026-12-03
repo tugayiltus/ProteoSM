@@ -17,6 +17,9 @@ public sealed class Team : Entity
     /// <summary>New tickets go to this team; at most one team has it (unique partial index).</summary>
     public bool IsDefaultIntake { get; private set; }
 
+    /// <summary>This team's SLA escalation contact; null uses the global contact (ADR-0051).</summary>
+    public Guid? EscalationUserId { get; private set; }
+
     public static Team Create(string name)
     {
         var team = new Team { IsActive = true };
@@ -37,4 +40,6 @@ public sealed class Team : Entity
     public void MarkDefaultIntake() => IsDefaultIntake = true;
 
     public void ClearDefaultIntake() => IsDefaultIntake = false;
+
+    public void SetEscalationContact(Guid? userId) => EscalationUserId = userId;
 }

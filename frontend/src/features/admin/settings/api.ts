@@ -9,6 +9,7 @@ import { api, unwrap } from '../../../shared/api/client';
 import type { components } from '../../../shared/api/schema';
 
 export type SystemSettings = components['schemas']['SystemSettingsDto'];
+type SystemSettingsUpdate = components['schemas']['UpdateSystemSettingsRequest'];
 
 const settingsKey = ['admin', 'settings'] as const;
 
@@ -25,7 +26,7 @@ export function useSystemSettings() {
 export function useUpdateSystemSettings() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: SystemSettings) => unwrap(api.PUT('/api/v1/admin/system-settings', { body })),
+    mutationFn: (body: SystemSettingsUpdate) => unwrap(api.PUT('/api/v1/admin/system-settings', { body })),
     onSuccess: (saved) => queryClient.setQueryData(settingsKey, saved),
   });
 }

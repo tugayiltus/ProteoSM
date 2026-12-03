@@ -27,7 +27,10 @@ public sealed class PostgresDatabase : IAsyncLifetime
         + "TRUNCATE email_settings; "
         + "INSERT INTO email_settings (id, provider, sender_address, host, port, security, is_active, updated_at) "
         + "VALUES ('00000000-0000-7000-8000-00000000e3a1', 'google', '', 'smtp.gmail.com', 587, 'start_tls', false, now()); "
-        + "UPDATE system_settings SET licence_notice_days = 30, warranty_window_days = 90; "
+        // The single system settings row goes back to its migration default; TRUNCATE users CASCADE also reaches it (escalation contact FK).
+        + "TRUNCATE system_settings; "
+        + "INSERT INTO system_settings (id, licence_notice_days, warranty_window_days, updated_at) "
+        + "VALUES ('00000000-0000-7000-8000-0000000005e7', 30, 90, now()); "
         + "SET session_replication_role = origin;";
 
     // Email templates are migration-seeded rows that tests edit; a copy taken right after migrating restores them.

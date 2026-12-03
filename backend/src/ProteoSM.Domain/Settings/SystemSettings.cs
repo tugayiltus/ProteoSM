@@ -20,14 +20,18 @@ public sealed class SystemSettings : Entity
     /// <summary>Days ahead the warranty report looks when no end date is chosen.</summary>
     public int WarrantyWindowDays { get; private set; } = DefaultWarrantyWindowDays;
 
+    /// <summary>The global SLA escalation contact; a team's own contact overrides it (ADR-0051).</summary>
+    public Guid? EscalationUserId { get; private set; }
+
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    public void Update(int licenceNoticeDays, int warrantyWindowDays, DateTimeOffset now)
+    public void Update(int licenceNoticeDays, int warrantyWindowDays, Guid? escalationUserId, DateTimeOffset now)
     {
         RequireInRange(licenceNoticeDays);
         RequireInRange(warrantyWindowDays);
         LicenceNoticeDays = licenceNoticeDays;
         WarrantyWindowDays = warrantyWindowDays;
+        EscalationUserId = escalationUserId;
         UpdatedAt = now;
     }
 

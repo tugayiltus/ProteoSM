@@ -41,7 +41,7 @@ public sealed class TemplateVariablesTests
         Assert.Contains(TemplateVariables.SlaMetric, TemplateVariables.AllowedFor(NotificationEventTypes.SlaWarning));
         Assert.Contains(TemplateVariables.DueAt, TemplateVariables.AllowedFor(NotificationEventTypes.SlaBreached));
 
-        var slaEvents = new HashSet<string>(StringComparer.Ordinal) { NotificationEventTypes.SlaWarning, NotificationEventTypes.SlaBreached };
+        var slaEvents = new HashSet<string>(StringComparer.Ordinal) { NotificationEventTypes.SlaWarning, NotificationEventTypes.SlaBreached, NotificationEventTypes.SlaEscalated };
         foreach (var eventType in AllEventTypes().Where(e => !slaEvents.Contains(e)))
         {
             var allowed = TemplateVariables.AllowedFor(eventType);

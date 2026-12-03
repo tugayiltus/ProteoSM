@@ -31,5 +31,6 @@ internal sealed class OutboxEventConfiguration : IEntityTypeConfiguration<Outbox
         builder.Property(e => e.DispatchedAt);
         builder.Property(e => e.Attempts).IsRequired();
         builder.Property(e => e.LastError).HasMaxLength(EmailDelivery.LastErrorMaxLength);
+        builder.Property(e => e.SkipReason).HasMaxLength(OutboxEvent.SkipReasonMaxLength);
     }
 }

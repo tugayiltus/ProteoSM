@@ -6,4 +6,13 @@ public sealed record TeamItem(Guid Id, string Name, bool IsActive, bool IsDefaul
 
 public sealed record TeamMemberItem(Guid UserId, string FirstName, string LastName, string Email, UserRole Role, bool IsActive);
 
-public sealed record TeamDetail(Guid Id, string Name, bool IsActive, bool IsDefaultIntake, uint Version, IReadOnlyList<TeamMemberItem> Members);
+/// <summary>A null <paramref name="EscalationUserId"/> uses the global escalation contact (ADR-0051).</summary>
+public sealed record TeamDetail(
+    Guid Id,
+    string Name,
+    bool IsActive,
+    bool IsDefaultIntake,
+    uint Version,
+    IReadOnlyList<TeamMemberItem> Members,
+    Guid? EscalationUserId = null,
+    string? EscalationUserName = null);
