@@ -48,3 +48,7 @@ Owner decision 2026-10-01: a calendar or holiday change re-plans running (not pa
 ## Amendment 2026-12-03
 
 ADR-0050 adds service targets and a 7/24 calendar. Target precedence is request type, then service, then the default. A 7/24 timer counts wall-clock time and is not re-planned by a calendar change. `sla_instances` stores `target_rule` and `always_open`.
+
+## Amendment 2026-12-03 (escalation)
+
+ADR-0051 adds one `sla_escalated` outbox event per ticket breach, written in the same transaction as the `breached_at` claim. The breach mail and its recipients do not change.
