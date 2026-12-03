@@ -25,7 +25,7 @@ Kayıt oluşunca kaydın sayfası açılır. Kayıt önce IT'nin kayıt alan eki
 ## Talep oluşturma
 
 1. **Ana sayfa** üzerindeki **Bir şey istiyorum** kartına basın. Ya da **Kayıtlarım** sayfasında **Talep oluştur** düğmesini kullanın.
-2. **Talep tipi** listesinden ne istediğinizi seçin, örneğin "Yeni bilgisayar".
+2. Formda **Ne lazım?** listesi varsa ihtiyacınıza uyan seçeneği seçin, örneğin "Yeni bilgisayar istiyorum". Seçenek **Talep tipi** alanını kendisi doldurur. Uyan seçenek yoksa **Diğer (talep tipini kendim seçeyim)** deyin. Liste yoksa **Talep tipi** listesinden ne istediğinizi seçin. Talep tipini elle değiştirirseniz seçtiğiniz seçenek kaldırılır.
 3. **Konu**, **Açıklama**, **Kategori** ve **Lokasyon** alanlarını doldurun.
 4. Gerekirse dosya ekleyin ve **Talep oluştur** düğmesine basın. Aslında bir şey bozuksa **Bunun yerine arıza bildir** bağlantısı aynı metni arıza formuna taşır.
 

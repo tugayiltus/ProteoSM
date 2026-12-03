@@ -86,8 +86,9 @@ Kesinti veya bakım gibi herkesi ilgilendiren bir mesajı **Duyurular** sayfası
 
 - **Lisans bitiş uyarısı**: sahip ekip, lisans bitmeden kaç gün önce uyarılır.
 - **Garanti raporu penceresi**: bitiş tarihi seçilmediğinde garanti raporu kaç gün ileriye bakar.
+- **SLA eskalasyon alıcısı**: SLA hedefi aşılan kayıt için ek bir e-posta alır. Ekibin kendi alıcısı varsa o kullanılır. Yalnızca aktif yönetici veya IT personeli seçilebilir. Kayıtlı alıcı sonradan pasif olduysa adının yanında "(pasif)" yazar.
 
-Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu.
+Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu, eskalasyon alıcısı için SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi.
 
 ## İzleme kaynakları
 

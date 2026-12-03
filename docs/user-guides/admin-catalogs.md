@@ -58,6 +58,19 @@ Kullanılmayan kategoriyi **Pasifleştir** ile kaldırın; eski kayıtlar katego
 
 Pasifleştirirken pencere o tipteki açık kayıt sayısını gösterir. Onay gerektiren talepler, talep sahibinin departmanının onaylayıcısına gider (bkz. [Onaylar](approvals.md)).
 
+## Hizmet seçenekleri
+
+Hizmet seçenekleri, çalışanların yeni talep formunda **Ne lazım?** başlığı altında gördüğü, sade dille yazılmış seçeneklerdir. Her seçenek bir talep tipine bağlıdır; isterseniz bir hizmete de bağlanır.
+
+1. **Hizmet seçenekleri** sayfasında **Yeni hizmet seçeneği** düğmesine basın.
+2. **Başlık** girin, örneğin "VPN erişimi istiyorum". Aynı başlık iki kez kullanılamaz.
+3. İsterseniz **Kısa açıklama** yazın. Çalışan seçeneği seçince bu metni görür.
+4. **Talep tipi** seçin. Çalışan bu seçeneği seçince form bu talep tipiyle dolar.
+5. İsterseniz **Hizmet** seçin. Talep bu hizmetle açılır ve hizmetin sahip ekibine gider. Sahip ekip pasifse ya da aktif üyesi yoksa talep yeni kayıtları alan ekibe düşer.
+6. **Sıra** ile listedeki yerini belirleyin ve kaydedin.
+
+Çalışan hizmet adını, ekibi ve SLA bilgisini görmez; yalnızca başlığı ve kısa açıklamayı görür. Talep tipi pasif olan seçenek çalışanlara gösterilmez; listede **Talep tipi pasif** yazar. Kullanılmayan seçeneği pasifleştirin; açılmış talepler değişmez.
+
 ## İpuçları
 
 - Kategori ve talep tipi adlarını çalışanların anlayacağı dille yazın; teknik kısaltmalardan kaçının.

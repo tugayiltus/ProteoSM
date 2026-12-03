@@ -156,7 +156,7 @@ Kayıt oluşunca kaydın sayfası açılır. Kayıt önce IT'nin kayıt alan eki
 ## Talep oluşturma
 
 1. **Ana sayfa** üzerindeki **Bir şey istiyorum** kartına basın. Ya da **Kayıtlarım** sayfasında **Talep oluştur** düğmesini kullanın.
-2. **Talep tipi** listesinden ne istediğinizi seçin, örneğin "Yeni bilgisayar".
+2. Formda **Ne lazım?** listesi varsa ihtiyacınıza uyan seçeneği seçin, örneğin "Yeni bilgisayar istiyorum". Seçenek **Talep tipi** alanını kendisi doldurur. Uyan seçenek yoksa **Diğer (talep tipini kendim seçeyim)** deyin. Liste yoksa **Talep tipi** listesinden ne istediğinizi seçin. Talep tipini elle değiştirirseniz seçtiğiniz seçenek kaldırılır.
 3. **Konu**, **Açıklama**, **Kategori** ve **Lokasyon** alanlarını doldurun.
 4. Gerekirse dosya ekleyin ve **Talep oluştur** düğmesine basın. Aslında bir şey bozuksa **Bunun yerine arıza bildir** bağlantısı aynı metni arıza formuna taşır.
 
@@ -1328,6 +1328,8 @@ Lokasyonlar ağaç şeklindedir: örneğin "Merkez Ofis" altında "Zemin Kat", "
 4. **Oluştur** düğmesine basın.
 5. **Üyeleri yönet** ile ekibin üyelerini açın. **Eklenecek kişi** seçip **Üye ekle** ile ekleyin, **Çıkar** ile çıkarın.
 
+Var olan bir ekibi düzenlerken **SLA eskalasyon alıcısı** seçebilirsiniz. Boşsa genel alıcı kullanılır (bkz. [SLA eskalasyonu](#yönetim-sla)).
+
 **Üye ekle** ve **Çıkar** işlemleri anında kaydedilir ve denetim kaydına yazılır; sayfa "… ekibe eklendi." veya "… ekipten çıkarıldı." der. Ekibe yalnızca **IT personeli** ve **Yönetici** rolündeki aktif kullanıcılar eklenebilir. Bir kişi birden fazla ekipte olabilir.
 
 ## Giriş yöntemi
@@ -1410,6 +1412,19 @@ Kullanılmayan kategoriyi **Pasifleştir** ile kaldırın; eski kayıtlar katego
 
 Pasifleştirirken pencere o tipteki açık kayıt sayısını gösterir. Onay gerektiren talepler, talep sahibinin departmanının onaylayıcısına gider (bkz. [Onaylar](#onaylar)).
 
+## Hizmet seçenekleri
+
+Hizmet seçenekleri, çalışanların yeni talep formunda **Ne lazım?** başlığı altında gördüğü, sade dille yazılmış seçeneklerdir. Her seçenek bir talep tipine bağlıdır; isterseniz bir hizmete de bağlanır.
+
+1. **Hizmet seçenekleri** sayfasında **Yeni hizmet seçeneği** düğmesine basın.
+2. **Başlık** girin, örneğin "VPN erişimi istiyorum". Aynı başlık iki kez kullanılamaz.
+3. İsterseniz **Kısa açıklama** yazın. Çalışan seçeneği seçince bu metni görür.
+4. **Talep tipi** seçin. Çalışan bu seçeneği seçince form bu talep tipiyle dolar.
+5. İsterseniz **Hizmet** seçin. Talep bu hizmetle açılır ve hizmetin sahip ekibine gider. Sahip ekip pasifse ya da aktif üyesi yoksa talep yeni kayıtları alan ekibe düşer.
+6. **Sıra** ile listedeki yerini belirleyin ve kaydedin.
+
+Çalışan hizmet adını, ekibi ve SLA bilgisini görmez; yalnızca başlığı ve kısa açıklamayı görür. Talep tipi pasif olan seçenek çalışanlara gösterilmez; listede **Talep tipi pasif** yazar. Kullanılmayan seçeneği pasifleştirin; açılmış talepler değişmez.
+
 ## İpuçları
 
 - Kategori ve talep tipi adlarını çalışanların anlayacağı dille yazın; teknik kısaltmalardan kaçının.
@@ -1460,6 +1475,26 @@ Tatil ekleme ve kaldırma çalışma saatlerinden ayrı kaydedilir; çalışan s
 Değişiklikleri **Yeni sürüm olarak kaydet** ile kaydedin. Sayfanın üstünde geçerli sürüm numarası yazar. Kaydetmeden önce **Yeni sürümde değişecekler** bölümü hangi hedefin ("Hedef: eski → yeni"), uyarı eşiğinin ("Uyarı: %eski → %yeni") ve duraklatma kuralının değiştiğini listeler; hiçbir şey değişmediyse "Hedeflerde ve duraklatma kurallarında değişiklik yok." yazar. Aynı yerde yeni sürümün yalnızca bundan sonra açılan kayıtlara uygulandığı, açık kayıtların başladıkları sürümün hedefleriyle sürdüğü ve geçmiş sürümlerin değişmediği belirtilir.
 
 Hedefler 1 veya daha büyük, uyarı yüzdesi 1 ile 99 arasında olmalıdır.
+
+### Hizmete özel hedefler
+
+Bir hizmetin talepleri için farklı süre gerekiyorsa **Hizmete özel hedefler** bölümünde **Hedef ekle** düğmesine basın. **Hizmet**, **Tür**, **Öncelik** ve hedef süreyi seçin. Uyarı yüzdesi aynı satırın varsayılan hedefinden alınır.
+
+- **Takvim** sütununda **7/24** seçilirse süre gece, hafta sonu ve tatil günlerinde de işler. Seçilmezse şirketin çalışma saatleri geçerlidir.
+- Sıra şöyledir: talep tipine özel hedef varsa o geçerlidir; yoksa hizmet hedefi, o da yoksa varsayılan hedef.
+- Hedef, kaydın açıldığı andaki hizmete göre seçilir. Kayda sonradan hizmet verilmesi süreyi değiştirmez.
+- Kayıttaki SLA satırında hangi kuralın kullanıldığı (**Talep türü SLA** veya **Hizmet SLA**) ve gerekiyorsa **7/24** yazar.
+
+Hizmete özel hedefler de **Yeni sürüm olarak kaydet** ile kaydedilir; çalışan sayaçlar eski sürümde kalır.
+
+### SLA eskalasyonu
+
+Bir kaydın SLA süresi dolunca, olağan "SLA ihlali" e-postasına ek olarak bir kişiye daha e-posta gönderilebilir. Bu kişi **SLA eskalasyon alıcısı**dır.
+
+- Genel alıcıyı [Genel ayarlar](#yönetim-e-posta-ve-sistem) sayfasında seçin.
+- Bir ekip kendi alıcısını isterse [Ekipler](#yönetim-kullanıcılar-ve-organizasyon) sayfasında ekibi düzenleyip seçin. Ekibin alıcısı varsa o kullanılır; boşsa genel alıcı.
+- Her ihlal edilen süre (ilk yanıt, çözüm) için bir kez e-posta gider. Kaydın ekibi, atananı ve önceliği değişmez.
+- Kaydın zaman çizelgesinde IT personeli "Eskalasyon bildirimi: <ad>" satırını ve durumunu görür: **Kuyrukta**, **Gönderildi**, **Hata** veya **Atlandı**. Alıcı pasifse ya da kayda erişimi yoksa e-posta gönderilmez ve neden yazar ("alıcı pasif", "alıcının bu kayda erişimi yok"). Çalışanlar bu satırı görmez.
 
 ### Problem hedefleri
 
@@ -1567,8 +1602,9 @@ Kesinti veya bakım gibi herkesi ilgilendiren bir mesajı **Duyurular** sayfası
 
 - **Lisans bitiş uyarısı**: sahip ekip, lisans bitmeden kaç gün önce uyarılır.
 - **Garanti raporu penceresi**: bitiş tarihi seçilmediğinde garanti raporu kaç gün ileriye bakar.
+- **SLA eskalasyon alıcısı**: SLA hedefi aşılan kayıt için ek bir e-posta alır. Ekibin kendi alıcısı varsa o kullanılır. Yalnızca aktif yönetici veya IT personeli seçilebilir. Kayıtlı alıcı sonradan pasif olduysa adının yanında "(pasif)" yazar.
 
-Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu.
+Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu, eskalasyon alıcısı için SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi.
 
 ## İzleme kaynakları
 

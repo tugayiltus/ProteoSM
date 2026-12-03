@@ -44,6 +44,26 @@ Değişiklikleri **Yeni sürüm olarak kaydet** ile kaydedin. Sayfanın üstünd
 
 Hedefler 1 veya daha büyük, uyarı yüzdesi 1 ile 99 arasında olmalıdır.
 
+### Hizmete özel hedefler
+
+Bir hizmetin talepleri için farklı süre gerekiyorsa **Hizmete özel hedefler** bölümünde **Hedef ekle** düğmesine basın. **Hizmet**, **Tür**, **Öncelik** ve hedef süreyi seçin. Uyarı yüzdesi aynı satırın varsayılan hedefinden alınır.
+
+- **Takvim** sütununda **7/24** seçilirse süre gece, hafta sonu ve tatil günlerinde de işler. Seçilmezse şirketin çalışma saatleri geçerlidir.
+- Sıra şöyledir: talep tipine özel hedef varsa o geçerlidir; yoksa hizmet hedefi, o da yoksa varsayılan hedef.
+- Hedef, kaydın açıldığı andaki hizmete göre seçilir. Kayda sonradan hizmet verilmesi süreyi değiştirmez.
+- Kayıttaki SLA satırında hangi kuralın kullanıldığı (**Talep türü SLA** veya **Hizmet SLA**) ve gerekiyorsa **7/24** yazar.
+
+Hizmete özel hedefler de **Yeni sürüm olarak kaydet** ile kaydedilir; çalışan sayaçlar eski sürümde kalır.
+
+### SLA eskalasyonu
+
+Bir kaydın SLA süresi dolunca, olağan "SLA ihlali" e-postasına ek olarak bir kişiye daha e-posta gönderilebilir. Bu kişi **SLA eskalasyon alıcısı**dır.
+
+- Genel alıcıyı [Genel ayarlar](admin-email-and-system.md) sayfasında seçin.
+- Bir ekip kendi alıcısını isterse [Ekipler](admin-users-and-organization.md) sayfasında ekibi düzenleyip seçin. Ekibin alıcısı varsa o kullanılır; boşsa genel alıcı.
+- Her ihlal edilen süre (ilk yanıt, çözüm) için bir kez e-posta gider. Kaydın ekibi, atananı ve önceliği değişmez.
+- Kaydın zaman çizelgesinde IT personeli "Eskalasyon bildirimi: <ad>" satırını ve durumunu görür: **Kuyrukta**, **Gönderildi**, **Hata** veya **Atlandı**. Alıcı pasifse ya da kayda erişimi yoksa e-posta gönderilmez ve neden yazar ("alıcı pasif", "alıcının bu kayda erişimi yok"). Çalışanlar bu satırı görmez.
+
 ### Problem hedefleri
 
 Aynı sayfanın altındaki **Problem hedefleri (iş dakikası)** bölümü, bir problemin **Bilinen hata** durumuna ulaşması için tanınan süreyi etkiye göre (Yüksek, Orta, Düşük) belirler. Her etki için hedef süreyi ve uyarı yüzdesini girip **Kaydet** düğmesine basın.
