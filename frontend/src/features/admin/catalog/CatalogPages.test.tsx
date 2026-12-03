@@ -146,6 +146,6 @@ describe('Catalog admin', () => {
     await user.click(within(dialog).getByRole('switch', { name: /Yeni kayıtları bu ekip alsın/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Kaydet' }));
 
-    await waitFor(() => expect(posted).toEqual({ version: 3, name: 'Servis Masası', isDefaultIntake: true }));
+    await waitFor(() => expect(posted).toEqual({ version: 3, name: 'Servis Masası', isDefaultIntake: true, escalationUserId: null }));
   });
 });
