@@ -55,10 +55,11 @@ internal static class ServiceOptionRules
         }
     }
 
-    public static async Task EnsureReferencesActiveAsync(IAppDbContext db, Guid requestTypeId, Guid? serviceId, CancellationToken cancellationToken)
+    /// <summary>A new reference must be active; a kept reference may be inactive, so the admin can still edit the option.</summary>
+    public static async Task EnsureReferencesActiveAsync(IAppDbContext db, Guid requestTypeId, Guid? serviceId, ServiceOption? current, CancellationToken cancellationToken)
     {
-        var typeActive = await db.RequestTypes.AnyAsync(r => r.Id == requestTypeId && r.IsActive, cancellationToken);
-        var serviceActive = serviceId is null || await db.Services.AnyAsync(s => s.Id == serviceId && s.IsActive, cancellationToken);
+        var typeActive = requestTypeId == current?.RequestTypeId || await db.RequestTypes.AnyAsync(r => r.Id == requestTypeId && r.IsActive, cancellationToken);
+        var serviceActive = serviceId is null || serviceId == current?.ServiceId || await db.Services.AnyAsync(s => s.Id == serviceId && s.IsActive, cancellationToken);
         if (!typeActive || !serviceActive)
         {
             throw new DomainException(ErrorCodes.ReferenceInactive, InactiveReferenceMessage);
@@ -93,7 +94,7 @@ public sealed class CreateServiceOptionHandler(IAppDbContext db, IValidator<Crea
     public async Task<ServiceOptionItem> HandleAsync(CreateServiceOptionCommand command, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
-        await ServiceOptionRules.EnsureReferencesActiveAsync(db, command.RequestTypeId, command.ServiceId, cancellationToken);
+        await ServiceOptionRules.EnsureReferencesActiveAsync(db, command.RequestTypeId, command.ServiceId, null, cancellationToken);
         await ServiceOptionRules.EnsureTitleFreeAsync(db, command.Title, null, cancellationToken);
         var option = ServiceOption.Create(command.Title, command.Summary, command.RequestTypeId, command.ServiceId, command.SortOrder);
         db.ServiceOptions.Add(option);
@@ -111,7 +112,7 @@ public sealed class UpdateServiceOptionHandler(IAppDbContext db, IValidator<Upda
         var option = await db.ServiceOptions.SingleOrDefaultAsync(o => o.Id == command.Id, cancellationToken)
             ?? throw new NotFoundException(AuditEntityTypes.ServiceOption);
         db.SetExpectedVersion(option, command.Version);
-        await ServiceOptionRules.EnsureReferencesActiveAsync(db, command.RequestTypeId, command.ServiceId, cancellationToken);
+        await ServiceOptionRules.EnsureReferencesActiveAsync(db, command.RequestTypeId, command.ServiceId, option, cancellationToken);
         await ServiceOptionRules.EnsureTitleFreeAsync(db, command.Title, option.Id, cancellationToken);
         var before = ServiceOptionRules.Snapshot(option);
         option.Update(command.Title, command.Summary, command.RequestTypeId, command.ServiceId, command.SortOrder);

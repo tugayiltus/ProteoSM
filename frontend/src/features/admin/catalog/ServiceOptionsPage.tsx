@@ -62,7 +62,17 @@ function ServiceOptionFormDialog({ option, onClose }: { option: ServiceOptionIte
   const { t: tc } = useTranslation();
   const save = useSaveServiceOption();
   const types = useRequestTypes();
-  const services = useActiveServiceOptions(true);
+  const activeServices = useActiveServiceOptions(true);
+  // An option keeps its deactivated service until the admin picks another one.
+  const currentServiceId = option?.serviceId;
+  const currentServiceName = option?.serviceName;
+  const services = useMemo(
+    () =>
+      currentServiceId == null || currentServiceName == null || activeServices.some((s) => s.value === currentServiceId)
+        ? activeServices
+        : [{ value: currentServiceId, label: currentServiceName }, ...activeServices],
+    [activeServices, currentServiceId, currentServiceName],
+  );
   const typeOptions = useMemo(
     () => (types.data ?? []).filter((r) => r.isActive || r.id === option?.requestTypeId).map((r) => ({ value: r.id, label: r.name })),
     [types.data, option?.requestTypeId],

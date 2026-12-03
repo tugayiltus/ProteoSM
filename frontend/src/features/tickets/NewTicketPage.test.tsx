@@ -161,6 +161,29 @@ describe('service options on a new request', () => {
     expect(posted).toEqual({ subject: 'Program', description: 'Kurulum lazım', categoryId: null, locationId: null, requestTypeId: 'rt-2', serviceOptionId: null });
   });
 
+  it('says when the chosen option was deactivated meanwhile and reloads the options', async () => {
+    let optionLoads = 0;
+    mockApi({
+      ...optionRoutes(() => undefined),
+      'GET /api/v1/reference/service-options': () => {
+        optionLoads += 1;
+        return { status: 200, body: [LAPTOP_OPTION] };
+      },
+      'POST /api/v1/tickets/requests': { status: 409, body: { code: 'tickets.service_option_inactive' } },
+    });
+    const { user } = renderRoute('/tickets/new/request');
+
+    await chooseOption(user, OPTION_LABEL, 'Yeni bilgisayar');
+    await user.type(screen.getByLabelText(/^Konu/), 'Yeni cihaz');
+    await user.type(screen.getByLabelText(/^Açıklama/), 'Göreve başlıyorum');
+    await user.click(screen.getByRole('button', { name: 'Talep oluştur' }));
+
+    expect(await screen.findByText('Seçilen hizmet seçeneği artık kullanılmıyor. Listeden başka bir seçenek seçin.')).toBeInTheDocument();
+    expect(screen.queryByText('Seçilen kayıt pasif ya da bulunamadı.')).not.toBeInTheDocument();
+    await waitFor(() => expect(optionLoads).toBe(2));
+    expect(await findSelect(OPTION_LABEL)).toHaveTextContent('Diğer (talep tipini kendim seçeyim)');
+  });
+
   it('hides the picker when there are no options', async () => {
     mockApi(optionRoutes(() => undefined, []));
     renderRoute('/tickets/new/request');

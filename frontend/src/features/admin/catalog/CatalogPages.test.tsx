@@ -103,6 +103,21 @@ describe('Catalog admin', () => {
     );
   });
 
+  it('keeps the current inactive service in the edit dialog', async () => {
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/admin/service-options': { status: 200, body: [{ ...VPN_OPTION, serviceId: 's-9', serviceName: 'Eski VPN' }] },
+      'GET /api/v1/admin/request-types': { status: 200, body: [VPN_TYPE] },
+      'GET /api/v1/services': { status: 200, body: { items: [VPN_SERVICE], total: 1 } },
+    });
+    const { user } = renderRoute('/admin/service-options');
+
+    await user.click((await screen.findAllByRole('button', { name: 'Düzenle VPN erişimi' }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(await findSelect(/^Hizmet/, dialog)).toHaveTextContent('Eski VPN');
+  });
+
   it('flags an option whose request type is inactive', async () => {
     mockApi({
       'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },

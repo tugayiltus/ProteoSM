@@ -135,7 +135,7 @@ public sealed class ServiceOptionRequestTests(ApiFactory factory) : IAsyncLifeti
         using var response = await RequestAsync(world, world.Software.Id, option.Id);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal(ErrorCodes.ReferenceInactive, await ApiClient.ReadCodeAsync(response));
+        Assert.Equal(ErrorCodes.ServiceOptionInactive, await ApiClient.ReadCodeAsync(response));
     }
 
     [Fact]

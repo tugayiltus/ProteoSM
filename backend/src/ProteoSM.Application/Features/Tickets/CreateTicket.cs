@@ -160,7 +160,7 @@ public sealed class CreateRequestHandler(IAppDbContext db, IValidator<CreateRequ
         }
 
         var option = await db.ServiceOptions.AsNoTracking().SingleOrDefaultAsync(o => o.Id == optionId && o.IsActive, cancellationToken)
-            ?? throw new DomainException(ErrorCodes.ReferenceInactive, "The service option is inactive or missing.");
+            ?? throw new DomainException(ErrorCodes.ServiceOptionInactive, "The service option is inactive or missing.");
         if (option.RequestTypeId != command.RequestTypeId)
         {
             throw new DomainException(ErrorCodes.ServiceOptionTypeMismatch, "The service option belongs to another request type.");

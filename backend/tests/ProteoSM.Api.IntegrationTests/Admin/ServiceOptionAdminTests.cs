@@ -106,6 +106,41 @@ public sealed class ServiceOptionAdminTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Option_with_deactivated_type_and_service_stays_editable()
+    {
+        var admin = await AdminAsync();
+        var type = await TestData.RequestTypeAsync(factory, "VPN erişim talebi", requiresApproval: false);
+        var vpn = await ServiceAsync("VPN");
+        var created = await CreatedAsync(admin, new { title = "VPN erişimi", requestTypeId = type.Id, serviceId = vpn.Id, sortOrder = 0 });
+        await using (var db = factory.Database.CreateDbContext())
+        {
+            (await db.RequestTypes.SingleAsync(r => r.Id == type.Id, Ct)).Deactivate();
+            (await db.Services.SingleAsync(s => s.Id == vpn.Id, Ct)).SetActive(false, DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        using var retitled = await admin.PutAsync($"{OptionsPath}/{IdOf(created)}",
+            new { version = VersionOf(created), title = "VPN hesabı", requestTypeId = type.Id, serviceId = vpn.Id, sortOrder = 0 });
+
+        Assert.Equal(HttpStatusCode.OK, retitled.StatusCode);
+    }
+
+    [Fact]
+    public async Task Moving_an_option_to_an_inactive_service_is_refused()
+    {
+        var admin = await AdminAsync();
+        var type = await TestData.RequestTypeAsync(factory, "Yazılım", requiresApproval: false);
+        var oldService = await ServiceAsync("Eski hizmet", active: false);
+        var created = await CreatedAsync(admin, new { title = "Program kurulumu", requestTypeId = type.Id, sortOrder = 0 });
+
+        using var moved = await admin.PutAsync($"{OptionsPath}/{IdOf(created)}",
+            new { version = VersionOf(created), title = "Program kurulumu", requestTypeId = type.Id, serviceId = oldService.Id, sortOrder = 0 });
+
+        Assert.Equal(HttpStatusCode.Conflict, moved.StatusCode);
+        Assert.Equal(ErrorCodes.ReferenceInactive, await ApiClient.ReadCodeAsync(moved));
+    }
+
+    [Fact]
     public async Task Deactivated_request_type_is_flagged_in_the_list()
     {
         var admin = await AdminAsync();

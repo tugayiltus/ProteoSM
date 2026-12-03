@@ -175,7 +175,14 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
         serviceOptionId: isRequest ? nullIfEmpty(values.serviceOptionId) : null,
       },
       {
-        onError: (error) => applyServerErrors(error, setError, FORM_FIELDS, CODE_FIELDS),
+        onError: (error) => {
+          if (error instanceof ApiError && error.code === ERROR_CODES.serviceOptionInactive) {
+            setValue('serviceOptionId', NO_SELECTION);
+            void serviceOptions.refetch();
+            return;
+          }
+          applyServerErrors(error, setError, FORM_FIELDS, CODE_FIELDS);
+        },
         onSuccess: (ticket) => {
           const open = (state?: TicketDetailState) => void navigate(ticketPath(ticket.number), { state: { ...state, created: true } });
           if (files.length === 0) {
