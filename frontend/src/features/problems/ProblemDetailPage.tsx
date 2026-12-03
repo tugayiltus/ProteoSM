@@ -32,6 +32,7 @@ import { isClosed, toSlaEntry, useProblem, useSetProblemService, type ProblemDet
 import { ProblemActions } from './ProblemActions';
 import { ProblemArticleBox } from './ProblemArticleBox';
 import { ImpactBadge, ProblemStatusBadge } from './ProblemBadges';
+import { ProblemBulkComplete } from './ProblemBulkComplete';
 import { ProblemLinks } from './ProblemLinks';
 import { ProblemTimeline } from './ProblemTimeline';
 
@@ -77,7 +78,12 @@ function ProblemView({ problem }: { problem: ProblemDetail }) {
           {problem.cancelReason && <Field label={t('detail.cancelReason')} value={problem.cancelReason} />}
         </MetadataList>
       </SectionCard>
-      <ProblemLinks number={problem.number} canEdit={problem.canWork} isClosed={isClosed(problem.status)} />
+      <ProblemLinks
+        number={problem.number}
+        canEdit={problem.canWork}
+        isClosed={isClosed(problem.status)}
+        incidentAction={<ProblemBulkComplete problem={problem} />}
+      />
       <SectionCard title={t('timeline.title')}>
         <ProblemTimeline problem={problem} />
       </SectionCard>

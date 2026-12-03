@@ -26,6 +26,8 @@ public sealed record AddProblemTicketRequest(string TicketNumber);
 
 public sealed record AddProblemChangeRequest(string ChangeNumber);
 
+public sealed record BulkCompleteRequest(string Resolution, IReadOnlyList<BulkCompleteTicket> Tickets);
+
 internal static class ProblemEndpoints
 {
     private const string Tag = "Problems";
@@ -36,6 +38,7 @@ internal static class ProblemEndpoints
     private const string TicketsSegment = "tickets";
     private const string ChangesSegment = "changes";
     private const string ArticleSegment = "article";
+    private const string BulkCompleteSegment = "bulk-complete";
     private const string TicketNumberRoute = "{ticketNumber}";
     private const string ChangeNumberRoute = "{changeNumber}";
 
@@ -116,6 +119,11 @@ internal static class ProblemEndpoints
         problems.MapDelete($"{NumberRoute}/{ChangesSegment}/{ChangeNumberRoute}", async (string number, string changeNumber, RemoveProblemChangeHandler h, CancellationToken ct) =>
                 TypedResults.Ok(await h.HandleAsync(new RemoveProblemChangeCommand(number, changeNumber), ct)))
             .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
+        problems.MapGet($"{NumberRoute}/{BulkCompleteSegment}", async (string number, PreviewBulkCompleteHandler h, CancellationToken ct) =>
+                TypedResults.Ok(await h.HandleAsync(new PreviewBulkCompleteQuery(number), ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        Action(problems.MapPost($"{NumberRoute}/{BulkCompleteSegment}", async (string number, BulkCompleteRequest r, BulkCompleteIncidentsHandler h, CancellationToken ct) =>
+            TypedResults.Ok(await h.HandleAsync(new BulkCompleteIncidentsCommand(number, r.Resolution, r.Tickets), ct))));
     }
 
     private static void Action(RouteHandlerBuilder route) =>

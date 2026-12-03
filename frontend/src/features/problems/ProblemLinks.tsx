@@ -68,6 +68,8 @@ interface LinkPanelProps {
   canAdd: boolean;
   link: LinkMutation;
   unlink: LinkMutation;
+  /** Another panel action, shown before the bind button. */
+  extraAction?: ReactNode;
 }
 
 function AddDialog({ text, link, onClose }: { text: PanelText; link: LinkMutation; onClose: () => void }) {
@@ -114,14 +116,19 @@ function Row({ row, canEdit, onRemove }: { row: LinkRow; canEdit: boolean; onRem
   );
 }
 
-function LinkPanel({ text, rows, error, onRetry, canEdit, canAdd, link, unlink }: LinkPanelProps) {
+function LinkPanel({ text, rows, error, onRetry, canEdit, canAdd, link, unlink, extraAction }: LinkPanelProps) {
   const { t } = useTranslation('problems');
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   return (
     <SectionCard
       title={text.title}
-      actions={canAdd && <Button label={text.add} variant="secondary" size="sm" icon={<Icon icon={Icons.plus} />} onClick={() => setAdding(true)} />}
+      actions={
+        <HStack gap={2}>
+          {extraAction}
+          {canAdd && <Button label={text.add} variant="secondary" size="sm" icon={<Icon icon={Icons.plus} />} onClick={() => setAdding(true)} />}
+        </HStack>
+      }
     >
       {error !== null && <ErrorState error={error} onRetry={onRetry} />}
       {rows?.length === 0 && <Text type="supporting">{text.empty}</Text>}
@@ -180,7 +187,17 @@ const changeRow = (item: ProblemChangeItem): LinkRow => ({
 });
 
 /** Only owner-team members and admins edit links here; a closed problem keeps its links but takes no new ones. */
-export function ProblemLinks({ number, canEdit, isClosed }: { number: string; canEdit: boolean; isClosed: boolean }) {
+export function ProblemLinks({
+  number,
+  canEdit,
+  isClosed,
+  incidentAction,
+}: {
+  number: string;
+  canEdit: boolean;
+  isClosed: boolean;
+  incidentAction?: ReactNode;
+}) {
   const { t } = useTranslation('problems');
   const tickets = useProblemTickets(number);
   const changes = useProblemChanges(number);
@@ -206,6 +223,7 @@ export function ProblemLinks({ number, canEdit, isClosed }: { number: string; ca
         canAdd={canAdd}
         link={linkTicket}
         unlink={unlinkTicket}
+        extraAction={incidentAction}
       />
       <LinkPanel
         text={{

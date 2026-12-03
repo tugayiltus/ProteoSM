@@ -155,6 +155,7 @@ public static class ErrorCodes
     public const string ProblemTicketAlreadyLinked = "problems.ticket_already_linked";
     public const string ProblemChangeLinkExists = "problems.change_link_exists";
     public const string ProblemArticleNotAllowed = "problems.article_not_allowed";
+    public const string ProblemBulkNotResolved = "problems.bulk_not_resolved";
     public const string ProblemKnownErrorIncomplete = "problems.known_error_incomplete";
     public const string ProblemResolutionRequired = "problems.resolution_required";
     public const string ProblemCancelReasonRequired = "problems.cancel_reason_required";

@@ -10285,6 +10285,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/problems/{number}/bulk-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BulkCompletePreview"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BulkCompleteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BulkCompleteResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services": {
         parameters: {
             query?: never;
@@ -14300,6 +14416,45 @@ export interface components {
             id: string;
             name: string;
             isActive: boolean;
+            /** Format: uint32 */
+            version: number;
+        };
+        BulkCompleteCandidate: {
+            number: string;
+            subject: string;
+            requesterName: string;
+            status: components["schemas"]["TicketStatus"];
+            /** Format: uint32 */
+            version: number;
+            isEligible: boolean;
+            reason: null | string;
+            /** Format: int32 */
+            openTaskCount: number;
+        };
+        BulkCompletePreview: {
+            resolution: null | string;
+            /** Format: int32 */
+            maxTickets: number;
+            tickets: components["schemas"]["BulkCompleteCandidate"][];
+        };
+        BulkCompleteRequest: {
+            resolution: string;
+            tickets: components["schemas"]["BulkCompleteTicket"][];
+        };
+        BulkCompleteResult: {
+            /** Format: int32 */
+            completedCount: number;
+            /** Format: int32 */
+            skippedCount: number;
+            tickets: components["schemas"]["BulkCompleteResultRow"][];
+        };
+        BulkCompleteResultRow: {
+            number: string;
+            isCompleted: boolean;
+            reason: null | string;
+        };
+        BulkCompleteTicket: {
+            number: string;
             /** Format: uint32 */
             version: number;
         };

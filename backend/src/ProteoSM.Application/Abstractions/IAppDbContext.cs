@@ -116,6 +116,9 @@ public interface IAppDbContext
     /// <summary>The same check for the outgoing mail settings row (fixed singleton id).</summary>
     void SetExpectedVersion(EmailSettings settings, uint expectedVersion);
 
+    /// <summary>Stops tracking every loaded entity, so a failed save leaves nothing behind for the next save of the same run.</summary>
+    void ClearTracked();
+
     /// <summary>Runs <paramref name="work"/> in one transaction (several saves commit together).</summary>
     Task RunInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken);
 

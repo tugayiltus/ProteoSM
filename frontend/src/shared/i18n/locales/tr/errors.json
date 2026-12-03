@@ -186,6 +186,7 @@
     "ticket_already_linked": "Bu arıza zaten bir probleme bağlı.",
     "change_link_exists": "Bu değişiklik zaten probleme bağlı.",
     "article_not_allowed": "Makale yalnızca bilinen hata veya çözülmüş ve makalesi olmayan problem için oluşturulur.",
+    "bulk_not_resolved": "Bağlı arızalar yalnızca çözülmüş problemden toplu tamamlanır.",
     "known_error_incomplete": "Bilinen hata için kök neden ve geçici çözüm yazın.",
     "resolution_required": "Problemi çözmek için kalıcı çözümü yazın.",
     "cancel_reason_required": "Problemi iptal etmek için neden yazın.",

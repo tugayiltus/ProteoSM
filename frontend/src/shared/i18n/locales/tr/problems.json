@@ -110,6 +110,27 @@
     "noChanges": "Bağlı değişiklik yok.",
     "notOpenable": "Açma yetkiniz yok"
   },
+  "bulk": {
+    "open": "Bağlı arızaları tamamla",
+    "title": "Bağlı arızaları tamamla",
+    "resolution": "Çözüm (arıza sahipleri görür)",
+    "publicWarning": "Bu çözüm metni seçilen her arızada görünür ve arıza sahiplerine tamamlandı e-postası gider.",
+    "confirm_one": "{{count}} arızayı tamamla",
+    "confirm_other": "{{count}} arızayı tamamla",
+    "none": "Tamamlanabilecek bağlı arıza yok.",
+    "limit": "Bir seferde en fazla {{max}} arıza tamamlanır.",
+    "openTasks_one": "{{count}} açık görev; görev açık kalır",
+    "openTasks_other": "{{count}} açık görev; görevler açık kalır",
+    "resultTitle": "Toplu tamamlama sonucu",
+    "result": "Tamamlanan: {{completed}}, atlanan: {{skipped}}.",
+    "reason": {
+      "already_closed": "Zaten kapalı",
+      "on_hold": "Beklemede",
+      "no_access": "Bu arızada çalışma yetkiniz yok",
+      "changed": "Arıza bu arada değişti; açıp tekrar deneyin",
+      "not_linked": "Probleme bağlı değil"
+    }
+  },
   "article": {
     "title": "Bilinen hata makalesi",
     "create": "Makale oluştur",

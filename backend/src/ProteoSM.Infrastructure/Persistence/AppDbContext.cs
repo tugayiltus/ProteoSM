@@ -122,6 +122,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         }
     }
 
+    public void ClearTracked() => ChangeTracker.Clear();
+
     public async Task RunInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken)
     {
         await using var transaction = await Database.BeginTransactionAsync(cancellationToken);

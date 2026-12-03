@@ -18,6 +18,9 @@ export type ProblemChangeItem = Schemas['ProblemChangeItem'];
 export type TicketProblemItem = Schemas['TicketProblemItem'];
 export type KnownErrorSuggestion = Schemas['KnownErrorSuggestion'];
 export type ProblemChangeSideItem = Schemas['ProblemChangeSideItem'];
+export type BulkCompletePreview = Schemas['BulkCompletePreview'];
+export type BulkCompleteCandidate = Schemas['BulkCompleteCandidate'];
+export type BulkCompleteResult = Schemas['BulkCompleteResult'];
 export type ProblemSla = NonNullable<ProblemDetail['sla']>;
 export type Level = Schemas['Level'];
 export type ProblemQueue = 'mine' | 'team' | 'team_open' | 'open' | 'known_errors';
@@ -55,6 +58,7 @@ export const problemKeys = {
   ofChange: (changeNumber: string) => ['problems', 'of-change', changeNumber],
   /** Keyed by service too: a new service on the incident asks for its own known errors. */
   knownErrorsOf: (ticketNumber: string, serviceId: string) => ['problems', 'known-errors', ticketNumber, serviceId],
+  bulkComplete: (number: string) => ['problems', 'bulk-complete', number],
 } as const;
 
 export interface ProblemListParams {
@@ -297,6 +301,25 @@ export function useUnlinkProblemChange(number: string) {
   const invalidate = useInvalidateProblems();
   return useMutation({
     mutationFn: (changeNumber: string) => unwrap(api.DELETE('/api/v1/problems/{number}/changes/{changeNumber}', { params: { path: { number, changeNumber } } })),
+    onSuccess: invalidate,
+  });
+}
+
+/** Linked incidents of a resolved problem with their eligibility, read fresh each time the dialog opens. */
+export function useBulkCompletePreview(number: string) {
+  return useQuery({
+    queryKey: problemKeys.bulkComplete(number),
+    queryFn: () => unwrap(api.GET('/api/v1/problems/{number}/bulk-complete', { params: { path: { number } } })),
+    gcTime: 0,
+  });
+}
+
+/** Completes the chosen incidents with one resolution; the answer lists each row, completed or skipped (ADR-0053). */
+export function useBulkComplete(number: string) {
+  const invalidate = useInvalidateProblems();
+  return useMutation({
+    mutationFn: (body: { resolution: string; tickets: { number: string; version: number }[] }) =>
+      unwrap(api.POST('/api/v1/problems/{number}/bulk-complete', { params: { path: { number } }, body })),
     onSuccess: invalidate,
   });
 }
