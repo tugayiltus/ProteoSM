@@ -45,4 +45,29 @@ public sealed class CatalogTests
         team.ClearDefaultIntake();
         Assert.False(team.IsDefaultIntake);
     }
+
+    [Fact]
+    public void Service_option_trims_title_and_sets_search_key()
+    {
+        var typeId = Guid.NewGuid();
+        var option = ServiceOption.Create("  VPN erişimi ", "  ", typeId, null, 10);
+
+        Assert.Equal("VPN erişimi", option.Title);
+        Assert.Equal(TurkishText.ToSearchKey("VPN erişimi"), option.NormalizedTitle);
+        Assert.Null(option.Summary);
+        Assert.Equal((typeId, (Guid?)null, 10), (option.RequestTypeId, option.ServiceId, option.SortOrder));
+        Assert.True(option.IsActive);
+    }
+
+    [Fact]
+    public void Service_option_deactivates_and_reactivates()
+    {
+        var option = ServiceOption.Create("Yazılım kurulumu", " Lisanslı yazılım ", Guid.NewGuid(), Guid.NewGuid(), 0);
+
+        Assert.Equal("Lisanslı yazılım", option.Summary);
+        option.Deactivate();
+        Assert.False(option.IsActive);
+        option.Reactivate();
+        Assert.True(option.IsActive);
+    }
 }
