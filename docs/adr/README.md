@@ -55,3 +55,4 @@ Template: `~/.claude/templates/adr-template.md`. File names: `NNNN-kebab-case-ti
 | [0049](0049-service-based-routing.md) | Service-Based Routing | accepted | 2026-12-03 |
 | [0050](0050-service-specific-sla-targets.md) | Service-Specific SLA Targets | accepted | 2026-12-03 |
 | [0051](0051-sla-escalation.md) | SLA Escalation on Breach | accepted | 2026-12-03 |
+| [0052](0052-known-error-suggestion.md) | Known Error Suggestion on the Incident | accepted | 2026-12-04 |
