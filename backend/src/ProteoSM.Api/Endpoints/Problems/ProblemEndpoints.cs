@@ -121,7 +121,7 @@ internal static class ProblemEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
         problems.MapGet($"{NumberRoute}/{BulkCompleteSegment}", async (string number, PreviewBulkCompleteHandler h, CancellationToken ct) =>
                 TypedResults.Ok(await h.HandleAsync(new PreviewBulkCompleteQuery(number), ct)))
-            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         Action(problems.MapPost($"{NumberRoute}/{BulkCompleteSegment}", async (string number, BulkCompleteRequest r, BulkCompleteIncidentsHandler h, CancellationToken ct) =>
             TypedResults.Ok(await h.HandleAsync(new BulkCompleteIncidentsCommand(number, r.Resolution, r.Tickets), ct))));
     }

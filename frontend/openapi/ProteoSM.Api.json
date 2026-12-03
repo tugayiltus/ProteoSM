@@ -10108,6 +10108,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -15420,13 +15430,19 @@
             "type": "string"
           },
           "requesterName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/TicketStatus"
           },
           "version": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "uint32"
           },
           "isEligible": {
@@ -15439,7 +15455,10 @@
             ]
           },
           "openTaskCount": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           }
         }

@@ -10312,6 +10312,15 @@ export interface paths {
                         "application/json": components["schemas"]["BulkCompletePreview"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -14422,14 +14431,14 @@ export interface components {
         BulkCompleteCandidate: {
             number: string;
             subject: string;
-            requesterName: string;
+            requesterName: null | string;
             status: components["schemas"]["TicketStatus"];
             /** Format: uint32 */
-            version: number;
+            version: null | number;
             isEligible: boolean;
             reason: null | string;
             /** Format: int32 */
-            openTaskCount: number;
+            openTaskCount: null | number;
         };
         BulkCompletePreview: {
             resolution: null | string;

@@ -45,10 +45,13 @@ function CandidateRow({ item, isChecked, onToggle }: { item: BulkCompleteCandida
   const { t } = useTranslation('problems');
   const reasonText = useReasonText();
   const label = `${item.number}${META_SEPARATOR}${item.subject}`;
-  const notes = [item.requesterName];
+  const notes: string[] = [];
+  if (item.requesterName != null) {
+    notes.push(item.requesterName);
+  }
   if (item.reason != null) {
     notes.push(reasonText(item.reason));
-  } else if (item.openTaskCount > 0) {
+  } else if (item.openTaskCount != null && item.openTaskCount > 0) {
     notes.push(t('bulk.openTasks', { count: item.openTaskCount }));
   }
 
@@ -74,7 +77,7 @@ function PreviewDialog({ problem, onDone, onClose }: { problem: ProblemDetail; o
   const [resolution, setResolution] = useState<string | null>(null);
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   const data = preview.data;
-  const eligible = data?.tickets.filter((c) => c.isEligible) ?? [];
+  const eligible = data?.tickets.flatMap((c) => (c.isEligible && c.version != null ? [{ number: c.number, version: c.version }] : [])) ?? [];
   const chosen = eligible.filter((c) => !unchecked.has(c.number));
   const text = resolution ?? data?.resolution ?? '';
   const max = data?.maxTickets ?? 0;
@@ -97,7 +100,7 @@ function PreviewDialog({ problem, onDone, onClose }: { problem: ProblemDetail; o
       isConfirmDisabled={chosen.length === 0 || chosen.length > max || text.trim() === ''}
       error={complete.error}
       onConfirm={() =>
-        complete.mutate({ resolution: text.trim(), tickets: chosen.map((c) => ({ number: c.number, version: c.version })) }, { onSuccess: onDone })
+        complete.mutate({ resolution: text.trim(), tickets: chosen }, { onSuccess: onDone })
       }
       onClose={onClose}
     >

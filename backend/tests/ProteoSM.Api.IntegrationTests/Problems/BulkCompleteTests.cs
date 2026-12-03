@@ -106,7 +106,11 @@ public sealed class BulkCompleteTests(ApiFactory factory) : IAsyncLifetime
         var byNumber = Candidates(preview).ToDictionary(c => c.GetProperty("number").GetString()!);
         Assert.True(byNumber[TicketWorld.NumberOf(open)].GetProperty("isEligible").GetBoolean());
         Assert.Equal(BulkCompleteReasons.OnHold, byNumber[TicketWorld.NumberOf(held)].GetProperty("reason").GetString());
-        Assert.Equal(BulkCompleteReasons.NoAccess, byNumber[TicketWorld.NumberOf(field)].GetProperty("reason").GetString());
+        var hidden = byNumber[TicketWorld.NumberOf(field)];
+        Assert.Equal(BulkCompleteReasons.NoAccess, hidden.GetProperty("reason").GetString());
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("requesterName").ValueKind);
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("version").ValueKind);
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("openTaskCount").ValueKind);
     }
 
     [Fact]
@@ -228,6 +232,24 @@ public sealed class BulkCompleteTests(ApiFactory factory) : IAsyncLifetime
         using var response = await world.Desk.PostAsync(ProblemWorld.PathOf(problem, BulkSegment), new { resolution = Resolution, tickets });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Staff_outside_the_owner_team_gets_403_on_both_routes()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var ticket = await TicketWorld.CreateIncidentAsync(world.Employee);
+        var problem = await ProblemWithAsync(world, [ticket]);
+
+        using var preview = await world.Field.GetAsync(ProblemWorld.PathOf(problem, BulkSegment));
+        using var commit = await world.Field.PostAsync(ProblemWorld.PathOf(problem, BulkSegment), new
+        {
+            resolution = Resolution,
+            tickets = new[] { new { number = TicketWorld.NumberOf(ticket), version = TicketWorld.VersionOf(ticket) } },
+        });
+
+        Assert.Equal(HttpStatusCode.Forbidden, preview.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, commit.StatusCode);
     }
 
     [Fact]

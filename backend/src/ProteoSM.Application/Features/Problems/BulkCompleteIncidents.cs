@@ -13,16 +13,19 @@ namespace ProteoSM.Application.Features.Problems;
 
 public sealed record PreviewBulkCompleteQuery(string Number);
 
-/// <summary>One linked incident in the preview. <see cref="Reason"/> is a <see cref="BulkCompleteReasons"/> code when not eligible.</summary>
+/// <summary>
+/// One linked incident in the preview. <see cref="Reason"/> is a <see cref="BulkCompleteReasons"/> code when not eligible.
+/// An incident the viewer cannot open shows number, subject and status only, as in the linked list (ADR-0034).
+/// </summary>
 public sealed record BulkCompleteCandidate(
     string Number,
     string Subject,
-    string RequesterName,
+    string? RequesterName,
     TicketStatus Status,
-    uint Version,
+    uint? Version,
     bool IsEligible,
     string? Reason,
-    int OpenTaskCount);
+    int? OpenTaskCount);
 
 /// <summary>The proposed shared resolution (the problem's permanent fix) and every linked incident.</summary>
 public sealed record BulkCompletePreview(string? Resolution, int MaxTickets, IReadOnlyList<BulkCompleteCandidate> Tickets);
@@ -87,8 +90,9 @@ internal static class BulkCompleteRules
     };
 
     public static async Task<IReadOnlyList<BulkCompleteCandidate>> CandidatesAsync(
-        IAppDbContext db, Guid problemId, TicketViewer viewer, CancellationToken cancellationToken)
+        IAppDbContext db, TicketScope tickets, Guid problemId, TicketViewer viewer, CancellationToken cancellationToken)
     {
+        var openable = tickets.Visible(viewer);
         var rows = await (
             from l in db.ProblemTicketLinks.AsNoTracking()
             join t in db.Tickets on l.TicketId equals t.Id
@@ -98,11 +102,17 @@ internal static class BulkCompleteRules
             select new
             {
                 Ticket = t,
+                CanOpen = openable.Any(o => o.Id == t.Id),
                 RequesterName = u.FirstName + NameSeparator + u.LastName,
                 OpenTasks = db.WorkTasks.Count(w => w.TicketId == t.Id && w.Status != WorkTaskStatus.Completed && w.Status != WorkTaskStatus.Cancelled),
             }).ToListAsync(cancellationToken);
         return [.. rows.Select(r =>
         {
+            if (!r.CanOpen)
+            {
+                return new BulkCompleteCandidate(r.Ticket.Number, r.Ticket.Subject, null, r.Ticket.Status, null, false, BulkCompleteReasons.NoAccess, null);
+            }
+
             var reason = ReasonFor(r.Ticket, viewer);
             return new BulkCompleteCandidate(
                 r.Ticket.Number, r.Ticket.Subject, r.RequesterName, r.Ticket.Status, r.Ticket.Version, reason is null, reason, r.OpenTasks);
@@ -112,16 +122,17 @@ internal static class BulkCompleteRules
 
 /// <summary>
 /// Read-only preview of a bulk completion: every incident linked to the resolved problem, eligible or not with the
-/// reason, and its version for the commit. IT staff only; employees get not found (ADR-0034).
+/// reason, and its version for the commit. Owner team and admins only (forbidden for other staff); employees get not
+/// found (ADR-0034).
 /// </summary>
 public sealed class PreviewBulkCompleteHandler(IAppDbContext db, ProblemScope scope, TicketScope tickets)
 {
     public async Task<BulkCompletePreview> HandleAsync(PreviewBulkCompleteQuery query, CancellationToken cancellationToken)
     {
-        var (problem, _) = await scope.LoadAsync(query.Number, cancellationToken);
+        var (problem, _) = await scope.LoadForWorkAsync(query.Number, cancellationToken);
         BulkCompleteRules.RequireResolved(problem);
         var viewer = await tickets.ViewerAsync(cancellationToken);
-        var candidates = await BulkCompleteRules.CandidatesAsync(db, problem.Id, viewer, cancellationToken);
+        var candidates = await BulkCompleteRules.CandidatesAsync(db, tickets, problem.Id, viewer, cancellationToken);
         return new BulkCompletePreview(problem.Resolution, BulkCompleteLimits.MaxTickets, candidates);
     }
 }
@@ -138,7 +149,7 @@ public sealed class BulkCompleteIncidentsHandler(
     public async Task<BulkCompleteResult> HandleAsync(BulkCompleteIncidentsCommand command, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
-        var (problem, _) = await scope.LoadAsync(command.Number, cancellationToken);
+        var (problem, _) = await scope.LoadForWorkAsync(command.Number, cancellationToken);
         BulkCompleteRules.RequireResolved(problem);
         var problemId = problem.Id;
         var linked = await (
