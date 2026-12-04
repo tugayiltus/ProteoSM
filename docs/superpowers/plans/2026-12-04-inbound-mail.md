@@ -30,6 +30,6 @@ Spec: `docs/superpowers/specs/2026-11-28-backlog-inbound-mail.md` (owner decisio
 | 4 | Application: settings handlers, `ProcessInboundMailHandler`, `ReadInboundMailHandler`, review queue handlers | integration tests cover acceptance 1–5, 7; red-proof on requester and duplicate checks | done |
 | 5 | Infrastructure IMAP mailbox + tester; Worker `InboundMailReaderJob` | build; reader test with a fake mailbox: off does nothing, on files messages, unreadable password throws so the heartbeat shows it (acceptance 6) | done |
 | 6 | Endpoints, error codes, audit actions, Turkish texts, `tools/gen-api-types.sh` | `TranslationCoverageTests` green; exit 0 | done |
-| 7 | Frontend: admin settings page, review queue page, nav | vitest; red-proof | pending |
-| 8 | Gates | `tools/lint.sh` exit 0; focused tests | pending |
+| 7 | Frontend: admin settings page, review queue page, nav | vitest; red-proof | done (`44cc39c5`; 4 guards broken, 4 tests red) |
+| 8 | Gates | `tools/lint.sh` exit 0; focused tests | done |
 | 9 | Phase end | full `tools/test.sh`, `tools/e2e.sh`, `tools/ui-qa.sh` | pending (phase end) |
