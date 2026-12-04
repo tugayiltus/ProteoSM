@@ -28,6 +28,7 @@ public static class NotificationEventTypes
     public const string TicketCauseFound = "ticket_cause_found";
     public const string TicketCauseResolved = "ticket_cause_resolved";
     public const string LicenceExpiring = "licence_expiring";
+    public const string BackupFailed = "backup_failed";
     public const string AccountActivation = "account_activation";
     public const string PasswordReset = "password_reset";
 }

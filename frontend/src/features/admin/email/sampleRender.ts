@@ -38,6 +38,10 @@ export const SAMPLE_VALUES: Readonly<Record<string, string>> = {
   problemNumber: 'PRB-2026-000003',
   problemUrl: 'https://destek.example.com/problems/3',
   impact: 'Yüksek',
+  backupJob: 'Sunucu dışı kopya',
+  lastRunAt: '04.12.2026 02:30',
+  errorText: 'Yükleme başarısız: erişim reddedildi',
+  systemUrl: 'https://destek.example.com/admin/system',
 };
 
 export interface RenderedText {

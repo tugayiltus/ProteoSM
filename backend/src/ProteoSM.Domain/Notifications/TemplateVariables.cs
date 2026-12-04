@@ -36,6 +36,10 @@ public static class TemplateVariables
     public const string ProblemNumber = "problemNumber";
     public const string ProblemUrl = "problemUrl";
     public const string Impact = "impact";
+    public const string BackupJob = "backupJob";
+    public const string LastRunAt = "lastRunAt";
+    public const string ErrorText = "errorText";
+    public const string SystemUrl = "systemUrl";
 
     /// <summary>
     /// Variables whose line is left out of the rendered text when every variable on it is line-optional and empty
@@ -60,6 +64,11 @@ public static class TemplateVariables
     private static readonly IReadOnlySet<string> ChangeSet = new HashSet<string>(StringComparer.Ordinal)
     {
         ChangeNumber, Subject, Status, WindowStart, WindowEnd, Risk, Reason, ChangeUrl, RecipientName,
+    };
+
+    private static readonly IReadOnlySet<string> BackupSet = new HashSet<string>(StringComparer.Ordinal)
+    {
+        BackupJob, LastRunAt, ErrorText, SystemUrl, RecipientName,
     };
 
     private static readonly IReadOnlySet<string> LicenceSet = new HashSet<string>(StringComparer.Ordinal)
@@ -105,6 +114,7 @@ public static class TemplateVariables
         [NotificationEventTypes.TicketCauseFound] = TicketCommon,
         [NotificationEventTypes.TicketCauseResolved] = TicketCommon,
         [NotificationEventTypes.LicenceExpiring] = LicenceSet,
+        [NotificationEventTypes.BackupFailed] = BackupSet,
         [NotificationEventTypes.AccountActivation] = AccountSet,
         [NotificationEventTypes.PasswordReset] = AccountSet,
     };
@@ -117,6 +127,7 @@ public static class TemplateVariables
         ChangeNumber, ChangeUrl, WindowStart, WindowEnd, Risk, Reason,
         LicenceName, LicenceUrl, SoftwareName, ExpiresOn,
         ProblemNumber, ProblemUrl, Impact,
+        BackupJob, LastRunAt, ErrorText, SystemUrl,
     };
 
     /// <summary>The variable names an admin may use for <paramref name="eventType"/> (one of <see cref="NotificationEventTypes"/>).</summary>

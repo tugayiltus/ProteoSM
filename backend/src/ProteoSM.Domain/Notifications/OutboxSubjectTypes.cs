@@ -9,4 +9,5 @@ public static class OutboxSubjectTypes
     public const string Change = "change";
     public const string Licence = "licence";
     public const string Problem = "problem";
+    public const string Backup = "backup";
 }

@@ -116,6 +116,10 @@ public sealed class RecipientResolver(IAppDbContext db)
             case NotificationEventTypes.LicenceExpiring:
                 return await LicenceTeamIdsAsync(outboxEvent, cancellationToken);
 
+            case NotificationEventTypes.BackupFailed:
+                // Only admins can act on a backup (deploy/offsite.env, /admin/system); inactive ones are filtered above.
+                return await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Admin).Select(u => u.Id).ToListAsync(cancellationToken);
+
             case NotificationEventTypes.AccountActivation:
             case NotificationEventTypes.PasswordReset:
                 return outboxEvent.UserId is { } user ? [user] : [];

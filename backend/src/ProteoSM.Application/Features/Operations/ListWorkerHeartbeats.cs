@@ -42,23 +42,11 @@ public sealed class ListWorkerHeartbeatsHandler(IAppDbContext db, IOptionsMonito
 
         // A restarted worker leaves its old (job, instance) row behind; only the newest run of a job decides.
         var newestRunByJob = heartbeats.GroupBy(h => h.Job).ToDictionary(g => g.Key, g => g.Max(h => h.LastRunAt));
-        var jobs = heartbeats.Select(h =>
-        {
-            var interval = IntervalSecondsOf(h.Job);
-            var limit = StaleLimitOf(h.Job, interval);
-            return new WorkerHeartbeatItem(h.Job, h.Instance, h.LastRunAt, h.LastError, interval, now - newestRunByJob[h.Job] > limit);
-        }).ToList();
+        var configured = options.CurrentValue;
+        var jobs = heartbeats.Select(h => new WorkerHeartbeatItem(
+            h.Job, h.Instance, h.LastRunAt, h.LastError, configured.IntervalSecondsOf(h.Job), now - newestRunByJob[h.Job] > configured.StaleLimitOf(h.Job)))
+            .ToList();
 
         return new WorkerHeartbeatsResult(jobs.Any(j => j.Stale) ? WorkerHealth.Degraded : WorkerHealth.Ok, jobs);
     }
-
-    private TimeSpan StaleLimitOf(string job, int interval) =>
-        options.CurrentValue.Jobs.TryGetValue(job, out var configured) && configured.StaleAfterSeconds > 0
-            ? TimeSpan.FromSeconds(configured.StaleAfterSeconds)
-            : TimeSpan.FromSeconds((long)interval * WorkerHealth.StaleIntervalMultiplier);
-
-    private int IntervalSecondsOf(string job) =>
-        options.CurrentValue.Jobs.TryGetValue(job, out var configured) && configured.IntervalSeconds > 0
-            ? configured.IntervalSeconds
-            : WorkerHealth.DefaultIntervalSeconds;
 }

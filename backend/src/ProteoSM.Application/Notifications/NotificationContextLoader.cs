@@ -25,6 +25,7 @@ public sealed class NotificationContextLoader(IAppDbContext db, ICompanyClock cl
     private const string ChangeUrlPathFormat = "/changes/{0}";
     private const string LicenceUrlPathFormat = "/licences/{0}";
     private const string ProblemUrlPathFormat = "/problems/{0}";
+    private const string SystemPath = "/admin/system";
     private const string DateFormat = "dd.MM.yyyy";
 
     public async Task<IReadOnlyDictionary<string, string>> LoadAsync(OutboxEvent outboxEvent, Recipient recipient, CancellationToken cancellationToken)
@@ -120,6 +121,15 @@ public sealed class NotificationContextLoader(IAppDbContext db, ICompanyClock cl
             Set(TemplateVariables.Impact, ProblemLabels.Of(problem.Impact));
             Set(TemplateVariables.TeamName, problem.Team);
             Set(TemplateVariables.ProblemUrl, PublicUrl(ProblemUrlPathFormat, problem.Number));
+        }
+
+        if (outboxEvent.SubjectType == OutboxSubjectTypes.Backup && outboxEvent.SubjectId is { } heartbeatId)
+        {
+            var heartbeat = await db.WorkerHeartbeats.AsNoTracking().SingleAsync(h => h.Id == heartbeatId, cancellationToken);
+            Set(TemplateVariables.BackupJob, BackupLabels.Of(heartbeat.Job));
+            Set(TemplateVariables.LastRunAt, clock.Format(heartbeat.LastRunAt));
+            Set(TemplateVariables.ErrorText, heartbeat.LastError ?? BackupLabels.NoRecentRun);
+            Set(TemplateVariables.SystemUrl, options.CurrentValue.PublicBaseUrl.TrimEnd('/') + SystemPath);
         }
 
         // sla_warning/sla_breached and the problem variants: metric and due time come from the event's own payload (ids and reason codes

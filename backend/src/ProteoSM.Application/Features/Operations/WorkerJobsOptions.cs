@@ -10,6 +10,18 @@ public sealed class WorkerJobsOptions
     public const string SectionName = "Worker";
 
     public Dictionary<string, WorkerJobInterval> Jobs { get; init; } = new();
+
+    /// <summary>The job's configured interval, or <see cref="WorkerHealth.DefaultIntervalSeconds"/> when none is set.</summary>
+    public int IntervalSecondsOf(string job) =>
+        Jobs.TryGetValue(job, out var configured) && configured.IntervalSeconds > 0
+            ? configured.IntervalSeconds
+            : WorkerHealth.DefaultIntervalSeconds;
+
+    /// <summary>How old the job's newest heartbeat may get before the job counts as stale.</summary>
+    public TimeSpan StaleLimitOf(string job) =>
+        Jobs.TryGetValue(job, out var configured) && configured.StaleAfterSeconds > 0
+            ? TimeSpan.FromSeconds(configured.StaleAfterSeconds)
+            : TimeSpan.FromSeconds((long)IntervalSecondsOf(job) * WorkerHealth.StaleIntervalMultiplier);
 }
 
 public sealed class WorkerJobInterval

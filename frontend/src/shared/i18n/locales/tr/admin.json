@@ -505,7 +505,8 @@
     "problem_resolved": "Problem çözüldü",
     "ticket_cause_found": "Kaydın nedeni bulundu",
     "ticket_cause_resolved": "Kaydın sorunu giderildi",
-    "licence_expiring": "Lisans süresi bitiyor"
+    "licence_expiring": "Lisans süresi bitiyor",
+    "backup_failed": "Yedekleme sorunu"
   },
   "categories": {
     "title": "Kategoriler",

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using ProteoSM.Application;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
+using ProteoSM.Application.Features.Operations;
 using ProteoSM.Infrastructure;
 using ProteoSM.Infrastructure.Email;
 using ProteoSM.Infrastructure.Files;
@@ -37,6 +38,8 @@ internal static class Program
             .Validate(o => o.Mode is EmailModes.Smtp or EmailModes.Pickup, $"Email:Mode must be '{EmailModes.Smtp}' or '{EmailModes.Pickup}'.")
             .ValidateOnStart();
         builder.Services.AddScoped<HeartbeatRecorder>();
+        // NotifyBackupProblemsHandler reads the backup jobs' stale limits from the same section the API reads (ADR-0057).
+        builder.Services.AddOptions<WorkerJobsOptions>().BindConfiguration(WorkerJobsOptions.SectionName);
         // Logs the file-store root the API must share (export files); fails startup when it is missing outside Development.
         builder.Services.AddHostedService<FileStoreRootLog>();
 
@@ -45,6 +48,7 @@ internal static class Program
         builder.Services.AddHostedService<SlaMonitorJob>();
         builder.Services.AddHostedService<CleanupJob>();
         builder.Services.AddHostedService<LicenceMonitorJob>();
+        builder.Services.AddHostedService<BackupMonitorJob>();
         builder.Services.AddHostedService<ExportRunnerJob>();
         builder.Services.AddHostedService<InboundMailReaderJob>();
 

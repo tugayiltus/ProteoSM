@@ -14,6 +14,7 @@ internal sealed class WorkerHeartbeatConfiguration : IEntityTypeConfiguration<Wo
         builder.Property(h => h.Job).HasMaxLength(WorkerHeartbeat.JobMaxLength).IsRequired();
         builder.Property(h => h.Instance).HasMaxLength(WorkerHeartbeat.InstanceMaxLength).IsRequired();
         builder.Property(h => h.LastError).HasMaxLength(WorkerHeartbeat.ErrorMaxLength);
+        builder.Property(h => h.AlertedRunAt);
 
         // HeartbeatRecorder upserts on this pair.
         builder.HasIndex(h => new { h.Job, h.Instance }).IsUnique();

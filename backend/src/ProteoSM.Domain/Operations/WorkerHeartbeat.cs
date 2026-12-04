@@ -21,6 +21,9 @@ public sealed class WorkerHeartbeat : Entity
     public DateTimeOffset LastRunAt { get; private set; }
     public string? LastError { get; private set; }
 
+    /// <summary>The <see cref="LastRunAt"/> a backup alert was already written for (<see cref="BackupJobs"/>, ADR-0057); null for Worker jobs.</summary>
+    public DateTimeOffset? AlertedRunAt { get; private set; }
+
     public static WorkerHeartbeat Create(string job, string instance, DateTimeOffset lastRunAt, string? lastError) =>
         new()
         {
@@ -35,6 +38,18 @@ public sealed class WorkerHeartbeat : Entity
     {
         LastRunAt = lastRunAt;
         LastError = Truncate(lastError);
+    }
+
+    /// <summary>Marks the current run as announced; false when it already was, so one run is announced once.</summary>
+    public bool MarkAlerted()
+    {
+        if (AlertedRunAt == LastRunAt)
+        {
+            return false;
+        }
+
+        AlertedRunAt = LastRunAt;
+        return true;
     }
 
     /// <summary>An exception message has no length limit; <see cref="ErrorMaxLength"/> is the column's.</summary>
