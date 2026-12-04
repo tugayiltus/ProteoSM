@@ -45,12 +45,17 @@ public sealed class ListWorkerHeartbeatsHandler(IAppDbContext db, IOptionsMonito
         var jobs = heartbeats.Select(h =>
         {
             var interval = IntervalSecondsOf(h.Job);
-            var limit = TimeSpan.FromSeconds((long)interval * WorkerHealth.StaleIntervalMultiplier);
+            var limit = StaleLimitOf(h.Job, interval);
             return new WorkerHeartbeatItem(h.Job, h.Instance, h.LastRunAt, h.LastError, interval, now - newestRunByJob[h.Job] > limit);
         }).ToList();
 
         return new WorkerHeartbeatsResult(jobs.Any(j => j.Stale) ? WorkerHealth.Degraded : WorkerHealth.Ok, jobs);
     }
+
+    private TimeSpan StaleLimitOf(string job, int interval) =>
+        options.CurrentValue.Jobs.TryGetValue(job, out var configured) && configured.StaleAfterSeconds > 0
+            ? TimeSpan.FromSeconds(configured.StaleAfterSeconds)
+            : TimeSpan.FromSeconds((long)interval * WorkerHealth.StaleIntervalMultiplier);
 
     private int IntervalSecondsOf(string job) =>
         options.CurrentValue.Jobs.TryGetValue(job, out var configured) && configured.IntervalSeconds > 0

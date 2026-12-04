@@ -14,6 +14,8 @@ public sealed class WorkerHealthTests(ApiFactory factory) : IAsyncLifetime
     private const string ConfiguredJob = "OutboxDispatcher";
     private const string UnconfiguredJob = "UnknownJob";
     private const string Instance = "host:1";
+    private const string BackupJob = "Backup";
+    private const string BackupOffsiteJob = "BackupOffsite";
 
     /// <summary>Test host config sets the job interval to 30 s; 3 x 30 s = 90 s is the staleness limit.</summary>
     private static readonly TimeSpan WithinLimit = TimeSpan.FromSeconds(60);
@@ -86,6 +88,23 @@ public sealed class WorkerHealthTests(ApiFactory factory) : IAsyncLifetime
         Assert.Equal("ok", health.GetProperty("status").GetString());
         Assert.All(workers.GetProperty("jobs").EnumerateArray(), j => Assert.False(j.GetProperty("stale").GetBoolean()));
         Assert.Equal(2, workers.GetProperty("jobs").GetArrayLength());
+    }
+
+    /// <summary>The nightly backup sets StaleAfterSeconds to 30 h, far below 3 x its 24 h interval (ADR-0057).</summary>
+    [Fact]
+    public async Task Job_with_stale_after_seconds_uses_it_instead_of_three_intervals()
+    {
+        await SeedAsync(BackupJob, TimeSpan.FromHours(29), instance: "backup");
+        await SeedAsync(BackupOffsiteJob, TimeSpan.FromHours(31), instance: "backup");
+        var admin = await AdminAsync();
+
+        var result = await GetAsync(admin, WorkersPath);
+
+        Assert.Equal("degraded", result.GetProperty("status").GetString());
+        var jobs = result.GetProperty("jobs").EnumerateArray().ToDictionary(j => j.GetProperty("job").GetString()!);
+        Assert.False(jobs[BackupJob].GetProperty("stale").GetBoolean());
+        Assert.True(jobs[BackupOffsiteJob].GetProperty("stale").GetBoolean());
+        Assert.Equal(86400, jobs[BackupJob].GetProperty("intervalSeconds").GetInt32());
     }
 
     [Fact]

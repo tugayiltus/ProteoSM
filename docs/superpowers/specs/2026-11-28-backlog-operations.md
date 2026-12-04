@@ -111,3 +111,10 @@ Open decisions: pilot headcount and daily ticket volume; acceptable p95; which t
 - Load runner: a small Node script behind `tools/load-pilot.sh`, no new dependency (not k6).
 - Measure now on the local Mac with an assumed pilot of 100 users at 1x/2x/5x; pass criteria are asked from Tugay together with the first results.
 - Re-run on the real target server later, with the real headcount (C and A still wait for Tugay's real info).
+
+## Owner decisions for C (2026-12-04)
+
+- Target: both an S3-compatible object store and an SFTP server, chosen by configuration.
+- Encryption: `age`. Only the public key (recipient) is on the server; the private key stays with Tugay, off the server, so a taken server cannot read older off-server copies.
+- RPO: 24 hours. The nightly backup stays; no extra runs.
+- Drill: before each release only, run by Tugay; Claude ships the script and runs it once locally.

@@ -15,4 +15,10 @@ public sealed class WorkerJobsOptions
 public sealed class WorkerJobInterval
 {
     public int IntervalSeconds { get; init; }
+
+    /// <summary>
+    /// Age after which the job counts as stale; 0 means <see cref="WorkerHealth.StaleIntervalMultiplier"/> intervals.
+    /// The nightly backup (not a Worker job; it reports from the backup container) needs a limit much tighter than three days (ADR-0057).
+    /// </summary>
+    public int StaleAfterSeconds { get; init; }
 }
