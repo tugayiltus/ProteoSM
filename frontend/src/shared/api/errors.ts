@@ -26,6 +26,7 @@ export const ERROR_CODES = {
   serviceOptionTitleTaken: 'service_options.title_taken',
   serviceOptionInactive: 'tickets.service_option_inactive',
   announcementInvalidPeriod: 'announcements.invalid_period',
+  changeTemplateNameTaken: 'change_templates.name_taken',
   valueInvalid: 'validation.invalid',
   monitoringNameTaken: 'monitoring.name_taken',
   monitoringRequesterInvalid: 'monitoring.requester_invalid',

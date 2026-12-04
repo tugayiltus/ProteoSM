@@ -22,12 +22,16 @@ export type ChangeAssetItem = Schemas['ChangeAssetItem'];
 export type LinkedTicketItem = Schemas['LinkedTicketItem'];
 export type ChangeTicketLinkKind = Schemas['ChangeTicketLinkKind'];
 export type Level = Schemas['Level'];
+export type ChangeResult = Schemas['ChangeResult'];
+export type ChangeFollowUpInput = Schemas['ChangeFollowUpInput'];
+export type ChangeTemplateItem = Schemas['ChangeTemplateItem'];
 export type ChangeQueue = 'mine' | 'team' | 'pending_approval' | 'open' | 'this_week';
 
 export const CHANGE_QUEUES: readonly ChangeQueue[] = ['mine', 'team', 'pending_approval', 'open', 'this_week'];
 export const CHANGE_STATUSES: readonly ChangeStatus[] = ['draft', 'pending_approval', 'scheduled', 'implementing', 'verifying', 'closed', 'cancelled'];
 export const CHANGE_PHASES: readonly ChangePhase[] = ['preparation', 'implementation', 'verification', 'backout'];
 export const CHANGE_OUTCOMES: readonly ChangeOutcome[] = ['successful', 'rolled_back', 'failed'];
+export const CHANGE_RESULTS: readonly ChangeResult[] = ['as_planned', 'with_deviations', 'not_achieved'];
 export const CHANGE_TICKET_LINK_KINDS: readonly ChangeTicketLinkKind[] = ['prompted', 'caused'];
 export const LEVELS: readonly Level[] = ['low', 'medium', 'high'];
 
@@ -39,6 +43,7 @@ export const changeKeys = {
   tickets: (number: string) => ['changes', 'tickets', number],
   approvals: ['changes', 'approvals'],
   calendar: (from: string, to: string) => ['changes', 'calendar', from, to],
+  templates: ['changes', 'templates'],
 } as const;
 
 export interface ChangeListParams {
@@ -121,6 +126,13 @@ export interface NewChangeInput {
   ownerTeamId: string;
   ownerId: string;
   assetIds: string[];
+  /** The template the form copied; the server adds its tasks and service (ADR-0055). */
+  templateId?: string | null;
+}
+
+/** Active change templates for the new change form. */
+export function useActiveChangeTemplates(enabled: boolean) {
+  return useQuery({ queryKey: changeKeys.templates, queryFn: () => unwrap(api.GET('/api/v1/changes/templates')), enabled });
 }
 
 export function useCreateChange() {
@@ -171,7 +183,17 @@ export type ChangeAction =
   | { kind: 'start-implementation' }
   | { kind: 'finish-implementation' }
   | { kind: 'start-backout' }
-  | { kind: 'close'; outcome: ChangeOutcome; verificationNote: string | null; backoutNote: string | null; closingNote: string | null; actualEnd: string | null }
+  | {
+      kind: 'close';
+      outcome: ChangeOutcome;
+      verificationNote: string | null;
+      backoutNote: string | null;
+      closingNote: string | null;
+      actualEnd: string | null;
+      result: ChangeResult;
+      unplannedEvents: string | null;
+      followUps: ChangeFollowUpInput[];
+    }
   | { kind: 'cancel'; reason: string };
 export type ChangeActionKind = ChangeAction['kind'];
 
@@ -199,6 +221,9 @@ function runAction(change: ChangeDetail, action: ChangeAction) {
           backoutNote: action.backoutNote,
           closingNote: action.closingNote,
           actualEnd: action.actualEnd,
+          result: action.result,
+          unplannedEvents: action.unplannedEvents,
+          followUps: action.followUps,
         },
       });
     case 'cancel':

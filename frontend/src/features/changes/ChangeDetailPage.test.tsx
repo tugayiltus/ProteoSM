@@ -10,6 +10,40 @@ const PATH = `/changes/${CHANGE.number}`;
 const BASE = `/api/v1/changes/${CHANGE.number}`;
 
 describe('ChangeDetailPage', () => {
+  it('shows the review of a closed change with the follow-up task link and the template', async () => {
+    const closed = {
+      ...CHANGE,
+      status: 'closed' as const,
+      outcome: 'successful' as const,
+      template: { id: 'tpl-1', name: 'Sunucu yaması', revision: 2 },
+      review: {
+        result: 'with_deviations' as const,
+        unplannedEvents: 'Yedek 20 dakika sürdü',
+        followUps: [
+          { text: 'Yedek betiğini düzelt', taskNumber: 'TSK-000042' },
+          { text: 'Belgeyi güncelle', taskNumber: null },
+        ],
+      },
+    };
+    mockApi(changeRoutes(closed) as never);
+    renderRoute(PATH);
+
+    const review = await screen.findByRole('region', { name: 'Değerlendirme' });
+    expect(within(review).getByText('Sapmalarla')).toBeInTheDocument();
+    expect(within(review).getByText('Yedek 20 dakika sürdü')).toBeInTheDocument();
+    expect(within(review).getByRole('link', { name: 'TSK-000042' })).toHaveAttribute('href', '/tasks/TSK-000042');
+    expect(within(review).getByText('Belgeyi güncelle')).toBeInTheDocument();
+    expect(screen.getByText('Sunucu yaması (sürüm 2)')).toBeInTheDocument();
+  });
+
+  it('shows no review card before the change is closed', async () => {
+    mockApi(changeRoutes(CHANGE) as never);
+    renderRoute(PATH);
+
+    expect(await screen.findByRole('region', { name: 'Özet' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Değerlendirme' })).not.toBeInTheDocument();
+  });
+
   it('shows the sections, the tasks grouped by phase and the timeline', async () => {
     mockApi(
       changeRoutes(CHANGE, {

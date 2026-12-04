@@ -93,10 +93,11 @@ describe('ChangeActions', () => {
     await chooseOption(user, 'Sonuç', 'Başarılı', dialog);
     expect(within(dialog).queryByLabelText('Geri dönüş notu')).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
-    expect(await within(dialog).findByText('Bu alan zorunludur.')).toBeInTheDocument();
+    expect(await within(dialog).findAllByText('Bu alan zorunludur.')).toHaveLength(2);
     expect(posted).toBeUndefined();
 
     await user.type(within(dialog).getByLabelText('Doğrulama notu'), 'Tüm bağlantılar çalışıyor');
+    await chooseOption(user, 'Değerlendirme sonucu', 'Plana uygun', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
 
     await waitFor(() => expect(posted).toMatchObject({ version: CHANGE.version, outcome: 'successful', verificationNote: 'Tüm bağlantılar çalışıyor', backoutNote: null }));
@@ -119,9 +120,47 @@ describe('ChangeActions', () => {
     await chooseOption(user, 'Sonuç', 'Geri alındı', dialog);
     expect(within(dialog).queryByLabelText('Doğrulama notu')).not.toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('Geri dönüş notu'), 'Eski imaj yüklendi');
+    await chooseOption(user, 'Değerlendirme sonucu', 'Plana uygun', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
 
     await waitFor(() => expect(posted).toMatchObject({ outcome: 'rolled_back', backoutNote: 'Eski imaj yüklendi', verificationNote: null }));
+  });
+
+  it('asks for unplanned events off plan and sends the follow-up actions', async () => {
+    let posted: unknown;
+    mockApi(
+      changeRoutes(inState('verifying', { actualStart: '2026-12-05T21:05:00Z' }), {
+        [`POST ${BASE}/close`]: async (request: Request) => {
+          posted = await request.json();
+          return { status: 200, body: inState('closed', { outcome: 'successful' }) };
+        },
+      }) as never,
+    );
+    const { user } = renderRoute(PATH);
+
+    await user.click(await screen.findByRole('button', { name: 'Kapat' }));
+    const dialog = await screen.findByRole('dialog');
+    await chooseOption(user, 'Sonuç', 'Başarılı', dialog);
+    await user.type(within(dialog).getByLabelText('Doğrulama notu'), 'Çalışıyor');
+    expect(within(dialog).queryByLabelText('Beklenmeyen olaylar')).not.toBeInTheDocument();
+    await chooseOption(user, 'Değerlendirme sonucu', 'Sapmalarla', dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Takip eylemi ekle' }));
+    await user.type(within(dialog).getByLabelText('Takip eylemi 1'), 'Yedek betiğini düzelt');
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Görev aç' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
+    expect(await within(dialog).findByText('Bu alan zorunludur.')).toBeInTheDocument();
+    expect(posted).toBeUndefined();
+
+    await user.type(within(dialog).getByLabelText('Beklenmeyen olaylar'), 'Yedek 20 dakika sürdü');
+    await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
+
+    await waitFor(() =>
+      expect(posted).toMatchObject({
+        result: 'with_deviations',
+        unplannedEvents: 'Yedek 20 dakika sürdü',
+        followUps: [{ text: 'Yedek betiğini düzelt', createTask: true }],
+      }),
+    );
   });
 
   it('offers Arıza kaydı aç for a failed close and opens nothing by itself', async () => {

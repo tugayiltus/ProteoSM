@@ -124,6 +124,7 @@
     "adminRequestTypes": "Talep tipleri",
     "adminServiceOptions": "Hizmet seçenekleri",
     "adminServices": "Hizmetler",
+    "adminChangeTemplates": "Değişiklik şablonları",
     "adminEmailTemplates": "E-posta şablonları",
     "adminEmailDeliveries": "E-posta teslimatları",
     "adminSlaCalendar": "SLA takvimi",

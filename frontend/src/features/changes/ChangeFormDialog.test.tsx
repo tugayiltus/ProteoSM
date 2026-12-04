@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { CHANGE, CHANGE_ROW, changeRoutes, full } from '../../test/changeData';
+import { CHANGE, CHANGE_ROW, CHANGE_TEMPLATE, changeRoutes, full } from '../../test/changeData';
 import { mockApi } from '../../test/mockApi';
 import { renderRoute } from '../../test/renderRoute';
 import { chooseOption } from '../../test/select';
@@ -21,6 +21,47 @@ const ASSET = {
 };
 
 describe('ChangeFormDialog', () => {
+  it('copies a template into the form and sends its id with the new change', async () => {
+    let posted: unknown;
+    mockApi(
+      changeRoutes(CHANGE, {
+        'GET /api/v1/changes': { status: 200, body: { items: [CHANGE_ROW], page: 1, pageSize: 20, totalCount: 1 } },
+        'GET /api/v1/changes/templates': { status: 200, body: [CHANGE_TEMPLATE] },
+        'POST /api/v1/changes': async (request: Request) => {
+          posted = await request.json();
+          return { status: 201, body: CHANGE };
+        },
+      }) as never,
+    );
+    const { user } = renderRoute('/changes');
+
+    await user.click(await screen.findByRole('button', { name: 'Yeni değişiklik' }));
+    const dialog = await screen.findByRole('dialog');
+    await chooseOption(user, 'Şablondan', 'Sunucu yaması', dialog);
+    expect(within(dialog).getByLabelText('Başlık')).toHaveValue('Sunucu yaması');
+    expect(within(dialog).getByText('Kayıtta şablonun 1 görevi ekibe açılır.')).toBeInTheDocument();
+    await chooseOption(user, 'Sahip', 'Deniz Yıldız', dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Değişikliği oluştur' }));
+
+    await waitFor(() =>
+      expect(posted).toMatchObject({
+        templateId: 'tpl-1',
+        ownerTeamId: 'team-2',
+        ownerId: 'u-2',
+        draft: { title: 'Sunucu yaması', risk: 'low', implementationPlan: 'Yamayı sırayla uygula', backoutPlan: 'Anlık görüntüye dön' },
+      }),
+    );
+  });
+
+  it('shows no template choice when there is no active template', async () => {
+    mockApi(changeRoutes(CHANGE, { 'GET /api/v1/changes': { status: 200, body: { items: [CHANGE_ROW], page: 1, pageSize: 20, totalCount: 1 } } }) as never);
+    const { user } = renderRoute('/changes');
+
+    await user.click(await screen.findByRole('button', { name: 'Yeni değişiklik' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByText('Şablondan')).not.toBeInTheDocument();
+  });
+
   it('creates a change with the nested body, owner team, owner and assets', async () => {
     let posted: unknown;
     mockApi(
@@ -64,6 +105,7 @@ describe('ChangeFormDialog', () => {
         ownerTeamId: 'team-2',
         ownerId: 'u-2',
         assetIds: ['a-2'],
+        templateId: null,
       }),
     );
   });

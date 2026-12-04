@@ -37,6 +37,7 @@ export const ROUTES = {
   adminLocations: '/admin/locations',
   adminTeams: '/admin/teams',
   adminServices: '/admin/services',
+  adminChangeTemplates: '/admin/change-templates',
   adminAudit: '/admin/audit',
   adminEmailTemplates: '/admin/email-templates',
   adminEmailDeliveries: '/admin/email-deliveries',

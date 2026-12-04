@@ -25,7 +25,7 @@ import { useAssets } from '../assets/api';
 import { useSession } from '../auth/session';
 import { useReferenceTeams } from '../tickets/api';
 
-import { LEVELS, useCreateChange, useEditChange, type ChangeDetail, type ChangeDraft, type Level } from './api';
+import { LEVELS, useActiveChangeTemplates, useCreateChange, useEditChange, type ChangeDetail, type ChangeDraft, type ChangeTemplateItem, type Level } from './api';
 import { fromLocalInput, toLocalInput } from './dateTime';
 import { useCloseOnConflict } from './useCloseOnConflict';
 
@@ -145,6 +145,31 @@ function AssetPicker({ picked, onChange }: { picked: PickedAsset[]; onChange: (n
   );
 }
 
+/** Copies the template text into the form; the person may still change every field before saving (ADR-0055). */
+function TemplatePicker({ templateId, onPick }: { templateId: string; onPick: (template: ChangeTemplateItem | null) => void }) {
+  const { t } = useTranslation('changes');
+  const templates = useActiveChangeTemplates(true);
+  const items = templates.data ?? [];
+  if (items.length === 0) {
+    return null;
+  }
+
+  const picked = items.find((item) => item.id === templateId);
+  return (
+    <VStack gap={1}>
+      <Selector
+        label={t('form.template')}
+        placeholder={t('form.noTemplate')}
+        options={items.map((item) => ({ value: item.id, label: item.name }))}
+        value={templateId === '' ? null : templateId}
+        hasClear
+        onChange={(id) => onPick(items.find((item) => item.id === id) ?? null)}
+      />
+      {picked !== undefined && <Text type="supporting">{t('form.templateTasks', { count: picked.tasks.length })}</Text>}
+    </VStack>
+  );
+}
+
 export function ChangeFormDialog({ change, onSaved, onClose }: { change?: ChangeDetail; onSaved: (change: ChangeDetail) => void; onClose: () => void }) {
   const { t } = useTranslation('changes');
   const me = useSession();
@@ -156,6 +181,7 @@ export function ChangeFormDialog({ change, onSaved, onClose }: { change?: Change
   const edit = useEditChange(change?.number ?? '', openedVersion);
   const [picked, setPicked] = useState<PickedAsset[]>(() => (change?.assets ?? []).map((a) => ({ id: a.id, label: assetLabel(a.assetTag, a.brand, a.model) })));
   const [pendingDraft, setPendingDraft] = useState<{ draft: ChangeDraft } | null>(null);
+  const [templateId, setTemplateId] = useState('');
   const [initial] = useState(() => initialValues(change, me.id));
   const { control, setValue, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(change === undefined ? createSchema : editSchema), defaultValues: initial });
   const teamId = useWatch({ control, name: 'ownerTeamId' });
@@ -169,7 +195,7 @@ export function ChangeFormDialog({ change, onSaved, onClose }: { change?: Change
 
   const save = (draft: ChangeDraft, values: Values) => {
     if (change === undefined) {
-      create.mutate({ draft, ownerTeamId: values.ownerTeamId, ownerId: values.ownerId, assetIds }, { onSuccess: onSaved });
+      create.mutate({ draft, ownerTeamId: values.ownerTeamId, ownerId: values.ownerId, assetIds, templateId: templateId === '' ? null : templateId }, { onSuccess: onSaved });
     } else {
       edit.mutate({ draft, assetIds }, { onSuccess: onSaved, onError: closeOnConflict });
     }
@@ -195,6 +221,25 @@ export function ChangeFormDialog({ change, onSaved, onClose }: { change?: Change
 
     save(draft, v);
   });
+  const applyTemplate = (template: ChangeTemplateItem | null) => {
+    setTemplateId(template?.id ?? '');
+    if (template === null) {
+      return;
+    }
+
+    const dirty = { shouldDirty: true };
+    setValue('title', template.name, dirty);
+    setValue('risk', template.risk, dirty);
+    setValue('impact', template.impact, dirty);
+    setValue('implementationPlan', template.implementationPlan ?? '', dirty);
+    setValue('verificationPlan', template.verificationPlan ?? '', dirty);
+    setValue('backoutPlan', template.backoutPlan ?? '', dirty);
+    const team = teams.data?.find((item) => item.id === template.ownerTeamId);
+    if (team !== undefined) {
+      setValue('ownerTeamId', team.id, dirty);
+      setValue('ownerId', team.members.some((m) => m.id === me.id) ? me.id : '', dirty);
+    }
+  };
   const levelOptions = LEVELS.map((value) => ({ value, label: t(`levels.${value}`) }));
   return (
     <>
@@ -205,9 +250,10 @@ export function ChangeFormDialog({ change, onSaved, onClose }: { change?: Change
         alert={mutation.error ? describeError(mutation.error) : null}
         onSubmit={(event) => void onSubmit(event)}
         onClose={onClose}
-        isDirty={formState.isDirty || !sameSet(assetIds, initialAssetIds)}
+        isDirty={formState.isDirty || templateId !== '' || !sameSet(assetIds, initialAssetIds)}
         width={DIALOG_WIDTH}
       >
+        {change === undefined && <TemplatePicker templateId={templateId} onPick={applyTemplate} />}
         <FormTextInput control={control} name="title" label={t('form.changeTitle')} autoComplete="off" />
         <FormTextArea control={control} name="justification" label={t('form.justification')} />
         <FormTextInput control={control} name="affectedService" label={t('form.affectedService')} autoComplete="off" />

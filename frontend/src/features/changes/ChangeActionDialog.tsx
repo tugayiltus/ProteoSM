@@ -4,20 +4,22 @@
  * @position Opened from the change work actions.
  */
 import { Button } from '@astryxdesign/core/Button';
+import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { describeError } from '../../shared/api/errorMessage';
 import { ERROR_CODES } from '../../shared/api/errors';
 import { FormDialog } from '../../shared/feedback/FormDialog';
-import { FormDateTimeInput, FormSelector, FormTextArea, FormTextInput } from '../../shared/form/formFields';
+import { FormCheckbox, FormDateTimeInput, FormSelector, FormTextArea, FormTextInput } from '../../shared/form/formFields';
 import { ROUTES } from '../../shared/routes';
 
-import { CHANGE_OUTCOMES, useChangeAction, type ChangeAction, type ChangeDetail, type ChangeOutcome } from './api';
+import { CHANGE_OUTCOMES, CHANGE_RESULTS, useChangeAction, type ChangeAction, type ChangeDetail, type ChangeOutcome, type ChangeResult } from './api';
 import { fromLocalInput, nowLocalInput } from './dateTime';
 import { useCloseOnConflict } from './useCloseOnConflict';
 
@@ -26,14 +28,35 @@ export type ChangeDialogKind = 'close' | 'cancel';
 /** Mirror backend ChangeRequest.TextMaxLength / ReasonMaxLength. */
 const TEXT_MAX_LENGTH = 4000;
 const REASON_MAX_LENGTH = 500;
+/** Mirror backend ChangeFollowUp.MaxPerChange / TextMaxLength (ADR-0055). */
+const MAX_FOLLOW_UPS = 10;
+const FOLLOW_UP_MAX_LENGTH = 200;
 const SUCCESSFUL: ChangeOutcome = 'successful';
 const FAILED: ChangeOutcome = 'failed';
+const AS_PLANNED: ChangeResult = 'as_planned';
 
 const text = z.string().trim().max(TEXT_MAX_LENGTH, ERROR_CODES.tooLong);
+const followUp = z.object({
+  text: z.string().trim().min(1, ERROR_CODES.required).max(FOLLOW_UP_MAX_LENGTH, ERROR_CODES.tooLong),
+  createTask: z.boolean(),
+});
 const closeSchema = z
-  .object({ outcome: z.string().min(1, ERROR_CODES.required), verificationNote: text, backoutNote: text, closingNote: text, actualEnd: z.string() })
+  .object({
+    outcome: z.string().min(1, ERROR_CODES.required),
+    verificationNote: text,
+    backoutNote: text,
+    closingNote: text,
+    actualEnd: z.string(),
+    result: z.string().min(1, ERROR_CODES.required),
+    unplannedEvents: text,
+    followUps: z.array(followUp).max(MAX_FOLLOW_UPS),
+  })
   .superRefine((v, ctx) => {
     const missing = (path: string) => ctx.addIssue({ code: 'custom', path: [path], message: ERROR_CODES.required });
+    if (v.result !== '' && v.result !== AS_PLANNED && v.unplannedEvents.trim() === '') {
+      missing('unplannedEvents');
+    }
+
     if (v.outcome === SUCCESSFUL) {
       if (v.verificationNote.trim() === '') {
         missing('verificationNote');
@@ -46,9 +69,36 @@ const closeSchema = z
       missing('backoutNote');
     }
   });
+type CloseValues = z.infer<typeof closeSchema>;
+
 const cancelSchema = z.object({ reason: z.string().trim().min(1, ERROR_CODES.required).max(REASON_MAX_LENGTH, ERROR_CODES.tooLong) });
 
 const orNull = (value: string) => (value.trim() === '' ? null : value.trim());
+
+/** Lessons of the review; a row may ask for a task in the owner team (ADR-0055). */
+function FollowUpFields({ control }: { control: Control<CloseValues> }) {
+  const { t } = useTranslation('changes');
+  const { fields, append, remove } = useFieldArray({ control, name: 'followUps' });
+  return (
+    <VStack gap={2}>
+      <Text type="label">{t('review.followUps')}</Text>
+      {fields.map((field, index) => (
+        <HStack key={field.id} gap={2} vAlign="end">
+          <FormTextInput control={control} name={`followUps.${index}.text`} label={t('review.followUpText', { index: index + 1 })} autoComplete="off" />
+          <FormCheckbox control={control} name={`followUps.${index}.createTask`} label={t('review.createTask')} />
+          <Button label={t('review.removeFollowUp')} variant="ghost" size="sm" onClick={() => remove(index)} />
+        </HStack>
+      ))}
+      <Button
+        label={t('review.addFollowUp')}
+        variant="secondary"
+        size="sm"
+        isDisabled={fields.length >= MAX_FOLLOW_UPS}
+        onClick={() => append({ text: '', createTask: false })}
+      />
+    </VStack>
+  );
+}
 
 /** A failed change gets a new incident; nothing is created automatically. */
 export function OpenIncidentButton() {
@@ -63,11 +113,21 @@ function CloseForm({ change, onClose }: { change: ChangeDetail; onClose: () => v
   const [openedVersion] = useState(change.version);
   const action = useChangeAction({ ...change, version: openedVersion });
   const closeOnConflict = useCloseOnConflict(onClose);
-  const { control, handleSubmit } = useForm<z.infer<typeof closeSchema>>({
+  const { control, handleSubmit } = useForm<CloseValues>({
     resolver: zodResolver(closeSchema),
-    defaultValues: { outcome: '', verificationNote: '', backoutNote: '', closingNote: '', actualEnd: nowLocalInput() },
+    defaultValues: {
+      outcome: '',
+      verificationNote: '',
+      backoutNote: '',
+      closingNote: '',
+      actualEnd: nowLocalInput(),
+      result: '',
+      unplannedEvents: '',
+      followUps: [],
+    },
   });
   const outcome = useWatch({ control, name: 'outcome' });
+  const result = useWatch({ control, name: 'result' });
   const onSubmit = handleSubmit((v) => {
     const successful = v.outcome === SUCCESSFUL;
     const body: ChangeAction = {
@@ -77,6 +137,9 @@ function CloseForm({ change, onClose }: { change: ChangeDetail; onClose: () => v
       backoutNote: successful ? null : orNull(v.backoutNote),
       closingNote: orNull(v.closingNote),
       actualEnd: fromLocalInput(v.actualEnd),
+      result: v.result as ChangeResult,
+      unplannedEvents: v.result === AS_PLANNED ? null : orNull(v.unplannedEvents),
+      followUps: v.followUps.map((f) => ({ text: f.text.trim(), createTask: f.createTask })),
     };
     action.mutate(body, { onSuccess: onClose, onError: closeOnConflict });
   });
@@ -100,6 +163,15 @@ function CloseForm({ change, onClose }: { change: ChangeDetail; onClose: () => v
       {outcome !== '' && outcome !== SUCCESSFUL && <FormTextArea control={control} name="backoutNote" label={t('fields.backoutNote')} />}
       <FormDateTimeInput control={control} name="actualEnd" label={t('fields.actualEnd')} />
       <FormTextArea control={control} name="closingNote" label={t('fields.closingNote')} />
+      <FormSelector
+        control={control}
+        name="result"
+        label={t('review.result')}
+        placeholder={t('fields.select')}
+        options={CHANGE_RESULTS.map((value) => ({ value, label: t(`results.${value}`) }))}
+      />
+      {result !== '' && result !== AS_PLANNED && <FormTextArea control={control} name="unplannedEvents" label={t('review.unplannedEvents')} />}
+      <FollowUpFields control={control} />
       {outcome === FAILED && (
         <>
           <Text type="supporting">{t('fields.failedHint')}</Text>

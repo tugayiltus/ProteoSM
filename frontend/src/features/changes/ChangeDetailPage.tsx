@@ -34,6 +34,7 @@ import { ChangeApprovalBox } from './ChangeApprovalBox';
 import { ChangeOutcomeBadge, ChangeStatusBadge, RiskBadge } from './ChangeBadges';
 import { ChangeConflictBanner } from './ChangeConflictBanner';
 import { ChangeProblems } from './ChangeProblems';
+import { ChangeReview } from './ChangeReview';
 import { ChangeSummaryView } from './ChangeSummaryView';
 import { ChangeTasks } from './ChangeTasks';
 import { ChangeTicketLinks } from './ChangeTicketLinks';
@@ -99,6 +100,7 @@ function FullView({ change }: { change: ChangeDetail }) {
           <Field label={t('detail.owner')} value={change.ownerName} />
           <ServiceField service={change.service} canEdit={change.canWork} save={saveService} />
           <ReleaseField release={change.release} />
+          {change.template && <Field label={t('review.template')} value={t('review.templateValue', { name: change.template.name, revision: change.template.revision })} />}
           <Field label={t('detail.createdBy')} value={change.createdByName} />
           <Field label={t('detail.createdAt')} value={formatDateTime(change.createdAt)} />
           <Field label={t('detail.actualStart')} value={dateTimeOrNull(change.actualStart)} />
@@ -124,6 +126,7 @@ function FullView({ change }: { change: ChangeDetail }) {
           {change.cancelReason && <Field label={t('detail.cancelReason')} value={change.cancelReason} />}
         </MetadataList>
       </SectionCard>
+      <ChangeReview change={change} />
       <ChangeConflictBanner conflicts={change.conflicts} />
       <SectionCard title={t('detail.planSection')}>
         <MetadataList label={{ position: 'top' }}>

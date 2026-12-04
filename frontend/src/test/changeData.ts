@@ -1,10 +1,12 @@
-import type { ChangeDetail, ChangeListItem, ChangeSummary } from '../features/changes/api';
+import type { ChangeDetail, ChangeListItem, ChangeSummary, ChangeTemplateItem } from '../features/changes/api';
 
 import { ADMIN_ME } from './mockApi';
 import { TEAMS } from './taskData';
 
 export const CHANGE: ChangeDetail = {
   release: null,
+  review: null,
+  template: null,
   id: 'chg-1',
   number: 'CHG-2026-000001',
   title: 'Çekirdek anahtar yazılım güncellemesi',
@@ -85,6 +87,26 @@ export function changeRoutes(change: ChangeDetail = CHANGE, extra: Record<string
     [`GET /api/v1/changes/${change.number}/timeline`]: { status: 200, body: [] },
     'GET /api/v1/reference/teams': { status: 200, body: TEAMS },
     'GET /api/v1/assets': { status: 200, body: { items: [], page: 1, pageSize: 20, totalCount: 0 } },
+    'GET /api/v1/changes/templates': { status: 200, body: [] },
     ...extra,
   };
 }
+
+export const CHANGE_TEMPLATE: ChangeTemplateItem = {
+  id: 'tpl-1',
+  name: 'Sunucu yaması',
+  ownerTeamId: 'team-2',
+  ownerTeamName: 'Saha Destek',
+  risk: 'low',
+  impact: 'low',
+  serviceId: null,
+  serviceName: null,
+  implementationPlan: 'Yamayı sırayla uygula',
+  verificationPlan: 'Servisleri kontrol et',
+  backoutPlan: 'Anlık görüntüye dön',
+  tasks: [{ phase: 'preparation', title: 'Anlık görüntü al' }],
+  isActive: true,
+  revision: 2,
+  updatedAt: '2026-12-01T10:00:00Z',
+  version: 3,
+};

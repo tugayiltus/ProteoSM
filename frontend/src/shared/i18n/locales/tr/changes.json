@@ -13,6 +13,24 @@
     "rolled_back": "Geri alındı",
     "failed": "Başarısız"
   },
+  "results": {
+    "as_planned": "Plana uygun",
+    "with_deviations": "Sapmalarla",
+    "not_achieved": "Hedefe ulaşılmadı"
+  },
+  "review": {
+    "title": "Değerlendirme",
+    "result": "Değerlendirme sonucu",
+    "unplannedEvents": "Beklenmeyen olaylar",
+    "followUps": "Takip eylemleri",
+    "followUpText": "Takip eylemi {{index}}",
+    "createTask": "Görev aç",
+    "removeFollowUp": "Kaldır",
+    "addFollowUp": "Takip eylemi ekle",
+    "none": "Takip eylemi yok",
+    "template": "Şablon",
+    "templateValue": "{{name}} (sürüm {{revision}})"
+  },
   "levels": {
     "low": "Düşük",
     "medium": "Orta",
@@ -179,6 +197,10 @@
   },
   "form": {
     "createTitle": "Yeni değişiklik",
+    "template": "Şablondan",
+    "noTemplate": "Şablon kullanma",
+    "templateTasks_one": "Kayıtta şablonun {{count}} görevi ekibe açılır.",
+    "templateTasks_other": "Kayıtta şablonun {{count}} görevi ekibe açılır.",
     "editTitle": "Değişikliği düzenle",
     "submitCreate": "Değişikliği oluştur",
     "submitEdit": "Kaydet",
