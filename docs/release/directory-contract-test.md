@@ -61,3 +61,17 @@ What the classes check:
 - Directory fidelity (LDAP): OpenLDAP with a small AD-shaped schema, not Active Directory. Referrals, nested groups,
   account-disabled flags and AD password policy are not exercised.
 - The run needs Docker (Colima) and is not part of CI; adding it to CI is an owner decision.
+
+## Rerun 2026-12-04
+
+Run by `tools/directory-contract-test.sh` at commit `3c6835b1`, after ADR-0058 renamed the fake directory to
+`dc=proteosm-test,dc=example` (service account `cn=svc-proteosm`, OIDC clients `proteosm-*`, image
+`proteosm-test-openldap:local`) and the Data Protection names to `ProteoSM`. Same containers and classes as above;
+every run with `--fail-skips on`.
+
+| Run | Passed | Failed | Skipped |
+|---|---|---|---|
+| OIDC (host) | 7 | 0 | 0 |
+| LDAPS, port 636 | 9 | 0 | 0 |
+| StartTLS, port 389 | 9 | 0 | 0 |
+| OpenLDAP container stopped | 1 | 0 | 0 |
