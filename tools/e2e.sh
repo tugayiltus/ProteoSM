@@ -16,6 +16,8 @@ readonly ADMIN_EMAIL="e2e-admin@example.com"
 readonly API_BIN_DIR="backend/src/ProteoSM.Api/bin/Debug/net11.0"
 readonly WORKER_BIN_DIR="backend/src/ProteoSM.Worker/bin/Debug/net11.0"
 readonly LOG_DIR="frontend/e2e-logs"
+# Playwright empties frontend/test-results on every run; failed-run traces are copied here first.
+readonly FAILURE_DIR="tmp/e2e-failures"
 readonly TEMP_PASSWORD_PREFIX="Temporary password (shown once): "
 readonly E2E_JOB_INTERVAL_SECONDS=2
 # The suite signs in several users per spec from one address; the production limit (10 per minute) would answer 429.
@@ -120,7 +122,14 @@ for project in "${PROJECTS[@]}"; do
   wait_for "$PREVIEW_URL/login"
   wait_for "$PREVIEW_URL$READY_PATH"
 
-  (cd frontend && E2E_ADMIN_EMAIL="$ADMIN_EMAIL" E2E_ADMIN_TEMP_PASSWORD="$temp_password" npx playwright test --project="$project" ${PLAYWRIGHT_ARGS[@]+"${PLAYWRIGHT_ARGS[@]}"})
+  if ! (cd frontend && E2E_ADMIN_EMAIL="$ADMIN_EMAIL" E2E_ADMIN_TEMP_PASSWORD="$temp_password" npx playwright test --project="$project" ${PLAYWRIGHT_ARGS[@]+"${PLAYWRIGHT_ARGS[@]}"}); then
+    kept="$FAILURE_DIR/$(date +%Y%m%d-%H%M%S)-$project"
+    mkdir -p "$kept"
+    if [[ -d frontend/test-results ]]; then cp -R frontend/test-results/. "$kept/"; fi
+    cp "$LOG_DIR"/*-"$project".log "$kept/"
+    echo "E2E failed for $project; traces and server logs kept in $kept" >&2
+    exit 1
+  fi
   stop_servers
 done
 
