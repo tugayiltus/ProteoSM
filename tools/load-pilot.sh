@@ -34,6 +34,8 @@ readonly DRAIN_POLL_SECONDS=5
 # Enough sign-ins for every virtual user of the largest level within one minute.
 readonly LOGIN_PERMIT_LIMIT_PER_MINUTE=10000
 readonly KIB_PER_MIB=1024
+# Pass criteria (owner decision 2026-12-04): every operation keeps p95 at or under this, and no level has a 5xx.
+readonly P95_LIMIT_MS=500
 
 if [[ -z "${LOAD_PASSWORD:-}" ]]; then
   echo "LOAD_PASSWORD is not set (the pilot password printed by tools/seed-pilot.sh)." >&2
@@ -162,6 +164,10 @@ level_peaks() {
   awk -v s="$start" -v e="$end" -v k="$KIB_PER_MIB" '$1 >= s && $1 <= e { if ($2 > a) a = $2; if ($3 > w) w = $3; if ($4 > c) c = $4 } END { printf "%d|%d|%d", a / k, w / k, c }' "$samples"
 }
 
+slow_operations="$(sed -n 's/^LEVEL //p' "$result" | awk -F'|' -v limit="$P95_LIMIT_MS" '$5 > limit { n++ } END { print n + 0 }')"
+server_errors="$(sed -n 's/^TOTAL //p' "$result" | awk -F'|' '{ n += $5 } END { print n + 0 }')"
+verdict="passed"
+if ((slow_operations > 0 || server_errors > 0)); then verdict="failed"; fi
 mkdir -p "$(dirname "$OUTPUT_FILE")"
 {
   echo "# Pilot capacity measurement"
@@ -174,7 +180,7 @@ mkdir -p "$(dirname "$OUTPUT_FILE")"
   echo "- Assumed pilot: $LOAD_PILOT_USERS users (owner decision 2026-12-04; the real headcount replaces it on the target server). 15% act as IT staff, 85% as employees."
   echo "- Each virtual user repeats one operation, then waits 1–4 s. Each level runs $LOAD_LEVEL_SECONDS s. Seeded accounts are shared, so several virtual users can sign in as the same person."
   echo "- Times are wall-clock milliseconds from request to the last byte of the body. Errors count every answer of 400 or more."
-  echo "- Pass criteria are not set yet: Tugay decides them with these first results."
+  echo "- Pass criteria: p95 at or under $P95_LIMIT_MS ms for every operation and no 5xx at any level. Result: **$verdict** ($slow_operations operations over the limit, $server_errors 5xx)."
   echo
   echo "## Load levels"
   echo
