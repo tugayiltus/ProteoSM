@@ -202,6 +202,7 @@ Geri yükleme adımları: [Operatör el kitabı, Restore](operations.md#restore)
 | `tools/deploy.sh` hata verdi | Betik ekrana nedeni ve geri alma komutunu yazar. Günlükler: `tools/compose.sh logs migrate api`. |
 | Site açılmıyor | `tools/compose.sh ps` ile servislerin durumu; `tools/compose.sh logs nginx api`. Sertifika dosya adlarını kontrol edin. |
 | E-posta gitmiyor | **E-posta teslimatları** sayfası ve `tools/compose.sh logs worker`. SMTP değerlerini düzeltip `tools/compose.sh up -d` çalıştırın. |
+| Test maili "Güvenli bağlantı kurulamadı" diyor, güvenlik seçeneği ve port doğru | Posta sunucusunun sertifikası şirketin kendi sertifika kuruluşundan (iç CA) geliyorsa iki şey gerekir: uygulama bu kuruluşa güvenmeli ve sertifikada yazan iptal listesi (CRL) adresine sunucudan ulaşılabilmeli. Uygulama sertifikanın iptal edilip edilmediğini her bağlantıda kontrol eder; adrese ulaşamazsa bağlantıyı reddeder. |
 | Yedek hatası | **Sistem** sayfasındaki hata metni ve `tools/compose.sh logs backup`. |
 
 `deploy/.env` değiştirildikten sonra her zaman `tools/compose.sh up -d` çalıştırın.
