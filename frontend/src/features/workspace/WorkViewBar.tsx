@@ -1,6 +1,6 @@
 /**
  * @input The view in use: my work, unassigned tickets, SLA risk, or one of the other queues.
- * @output Three counted views as links (Bana atanan, Atanmamış, SLA riski) and a "Diğer kuyruklar" toggle that opens the other queue cards.
+ * @output Three counted views as links (Bana atanan, Atanmamış, SLA riski) and a "Diğer kuyruklar" toggle that opens the other queue cards, inbound mail included.
  * @position Under the title of İş listem and of its queue pages.
  */
 import { Badge } from '@astryxdesign/core/Badge';
@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '../../shared/routes';
 import { ChangeQueueCard } from '../changes/ChangeQueueCard';
+import { InboundMailQueueCard } from '../inboundMail/InboundMailQueueCard';
 import { ProblemQueueCard } from '../problems/ProblemQueueCard';
 import type { TaskQueue } from '../tasks/api';
 import { useWorkItems } from '../tasks/api';
@@ -84,6 +85,7 @@ export function WorkViewBar({ view }: { view: WorkView }) {
           <ChangeQueueCard queue="mine" />
           <ChangeQueueCard queue="this_week" />
           <ProblemQueueCard />
+          <InboundMailQueueCard />
         </Grid>
       )}
     </VStack>

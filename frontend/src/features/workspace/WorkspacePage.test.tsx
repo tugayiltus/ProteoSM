@@ -10,6 +10,7 @@ import { detailRoutes, INCIDENT, LIST_ITEM } from '../../test/ticketData';
 const COUNTS: Record<string, number> = { assigned_to_me: 2, team: 5, unassigned: 3, on_hold: 1, sla_risk: 4 };
 const OTHERS = 'Diğer kuyruklar';
 const MINE_TOTAL = 7;
+const INBOUND_REVIEW_TOTAL = 2;
 const DUE_AT = '2026-12-03T08:00:00Z';
 const RISK_ITEM = {
   ...LIST_ITEM,
@@ -94,6 +95,25 @@ describe('WorkspacePage', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?queue=team'));
     expect((await screen.findAllByRole('heading', { name: 'Ekibimin arıza ve talepleri' })).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: OTHERS })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('shows the inbound mail queue among the other queues with the count of messages to review', async () => {
+    mockApi(routes({ 'GET /api/v1/inbound-mail': { status: 200, body: { items: [], page: 1, pageSize: 1, totalCount: INBOUND_REVIEW_TOTAL } } }));
+    const { user, router } = renderRoute('/workspace');
+
+    await user.click(await screen.findByRole('button', { name: OTHERS }));
+    await user.click(await screen.findByRole('link', { name: 'Gelen e-postalar 2 e-posta inceleme bekliyor' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/inbound-mail'));
+  });
+
+  it('leaves the inbound mail card out for staff outside the intake team', async () => {
+    mockApi(routes({ 'GET /api/v1/inbound-mail': { status: 404, body: { code: 'not_found' } } }));
+    const { user } = renderRoute('/workspace');
+
+    await user.click(await screen.findByRole('button', { name: OTHERS }));
+    expect(await screen.findByText('5 kayıt')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Gelen e-postalar/ })).not.toBeInTheDocument());
   });
 
   it('shows the SLA risk view with the due time of the timer to watch and marks it as the current view', async () => {

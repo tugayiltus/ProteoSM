@@ -120,7 +120,7 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   taskDetail: app({ path: `${ROUTES.tasks}/:number`, titleKey: 'routes.taskDetail', parent: 'tasks', dynamic: true }),
   problems: app({ path: ROUTES.problems, icon: 'problems', titleKey: 'routes.problems', parent: 'workspace', group: 'changeOps', menu: { order: 26, roles: IT_STAFF_OR_ADMIN } }),
   problemDetail: app({ path: `${ROUTES.problems}/:number`, titleKey: 'routes.problemDetail', parent: 'problems', dynamic: true }),
-  inboundMail: app({ path: ROUTES.inboundMail, icon: 'inbox', titleKey: 'routes.inboundMail', parent: 'workspace', group: 'itOps', menu: { order: 20, roles: IT_STAFF_OR_ADMIN } }),
+  inboundMail: app({ path: ROUTES.inboundMail, icon: 'inbox', titleKey: 'routes.inboundMail', parent: 'workspace', group: 'itOps' }),
   inboundMessage: app({ path: `${ROUTES.inboundMail}/:id`, titleKey: 'routes.inboundMessage', parent: 'inboundMail', dynamic: true }),
   outageDetail: app({ path: `${ROUTES.outages}/:id`, titleKey: 'routes.outageDetail', parent: 'workspace', dynamic: true }),
   changes: app({ path: ROUTES.changes, icon: 'changes', titleKey: 'routes.changes', parent: 'workspace', group: 'changeOps', menu: { order: 27, roles: IT_STAFF_OR_ADMIN } }),

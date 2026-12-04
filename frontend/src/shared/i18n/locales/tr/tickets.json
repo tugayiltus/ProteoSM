@@ -394,6 +394,7 @@
     "intro": "Ortak posta kutusuna gelen ve bir kayda kendiliğinden eklenemeyen e-postalar burada bekler.",
     "listCaption": "Gelen e-postalar",
     "firstUse": "İncelenecek e-posta yok.",
+    "cardCount": "{{count}} e-posta inceleme bekliyor",
     "noAccess": "Bu kuyruğu yalnızca yöneticiler ve kayıt alan ekipteki IT personeli görür.",
     "filters": {
       "status": "Durum"
