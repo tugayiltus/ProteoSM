@@ -93,6 +93,8 @@ export Security__LoginPermitLimitPerMinute="$E2E_LOGIN_PERMIT_LIMIT_PER_MINUTE"
 export Worker__Jobs__OutboxDispatcher__IntervalSeconds="$E2E_JOB_INTERVAL_SECONDS"
 export Worker__Jobs__EmailSender__IntervalSeconds="$E2E_JOB_INTERVAL_SECONDS"
 export Worker__Jobs__ExportRunner__IntervalSeconds="$E2E_JOB_INTERVAL_SECONDS"
+# The SLA risk test has a 60 s warning window (2 min target, 50 % warning); a 60 s monitor interval gave it one chance, so a late run saw the ticket breached.
+export Worker__Jobs__SlaMonitor__IntervalSeconds="$E2E_JOB_INTERVAL_SECONDS"
 
 for project in "${PROJECTS[@]}"; do
   mkdir -p "$LOG_DIR"
