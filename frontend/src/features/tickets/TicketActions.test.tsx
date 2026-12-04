@@ -63,9 +63,12 @@ describe('TicketActions', () => {
     await user.click(await screen.findByRole('button', { name: 'Tamamla' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
-    expect(await within(dialog).findByText('Bu alan zorunludur.')).toBeInTheDocument();
-    await user.type(within(dialog).getByLabelText('Çözüm (kullanıcı görür)'), 'Toner değişti');
-    await chooseOption(user, 'Sonuç', 'Çözüldü', dialog);
+    expect(await within(dialog).findAllByText('Bu alan zorunludur.')).toHaveLength(2);
+    await user.type(within(dialog).getByLabelText(/^Çözüm \(kullanıcı görür\)/), 'Toner değişti');
+    await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
+    expect(await within(dialog).findAllByText('Bu alan zorunludur.')).toHaveLength(1);
+    expect(posted).toBeUndefined();
+    await chooseOption(user, /^Sonuç/, 'Çözüldü', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
 
     await waitFor(() => expect(posted).toEqual({ version: 11, resolution: 'Toner değişti', outcome: 'resolved', rootCause: null }));
@@ -86,8 +89,8 @@ describe('TicketActions', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Tamamla' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText('Çözüm (kullanıcı görür)'), 'Toner değişti');
-    await chooseOption(user, 'Sonuç', 'Çözüldü', dialog);
+    await user.type(within(dialog).getByLabelText(/^Çözüm \(kullanıcı görür\)/), 'Toner değişti');
+    await chooseOption(user, /^Sonuç/, 'Çözüldü', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Tamamla' })).not.toBeInTheDocument());
@@ -128,8 +131,8 @@ describe('TicketActions', () => {
 
     await user.click(screen.getByRole('button', { name: 'Tamamla' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText('Çözüm (kullanıcı görür)'), 'Toner değişti');
-    await chooseOption(user, 'Sonuç', 'Çözüldü', dialog);
+    await user.type(within(dialog).getByLabelText(/^Çözüm \(kullanıcı görür\)/), 'Toner değişti');
+    await chooseOption(user, /^Sonuç/, 'Çözüldü', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
     await waitFor(() => expect(posted).toMatchObject({ version: 12 }));
   });

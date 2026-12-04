@@ -74,8 +74,8 @@ describe('Ticket Görevler section', () => {
     const dialog = await screen.findByRole('dialog');
 
     expect(within(dialog).getByText(/1 açık görev var/)).toBeInTheDocument();
-    await user.type(within(dialog).getByLabelText('Çözüm (kullanıcı görür)'), 'Toner değişti');
-    await chooseOption(user, 'Sonuç', 'Çözüldü', dialog);
+    await user.type(within(dialog).getByLabelText(/^Çözüm \(kullanıcı görür\)/), 'Toner değişti');
+    await chooseOption(user, /^Sonuç/, 'Çözüldü', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Onayla' }));
     await waitFor(() => expect(posted).toBe(true));
   });

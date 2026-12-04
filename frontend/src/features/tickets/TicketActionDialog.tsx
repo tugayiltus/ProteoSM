@@ -69,6 +69,9 @@ const SCHEMAS: Record<DialogActionKind, typeof base> = {
     .refine((v) => v.third !== OTHER || v.note.trim() !== '', { path: ['note'], message: ERROR_CODES.required }),
 };
 
+/** The server refuses to complete an incident without an outcome. */
+const COMPLETE_INCIDENT = base.extend({ text: required(TEXT_MAX_LENGTH), choice: z.string().min(1, ERROR_CODES.required) });
+
 type Values = z.infer<typeof base>;
 
 const orNull = (value: string) => (value.trim() === '' ? null : value.trim());
@@ -98,7 +101,7 @@ export function TicketActionDialog({ ticket, kind, onClose }: { ticket: TicketDe
   const action = useTicketAction({ ...ticket, version: openedVersion });
   const teams = useReferenceTeams(kind === 'transfer');
   const { control, setValue, handleSubmit } = useForm<Values>({
-    resolver: zodResolver(SCHEMAS[kind]),
+    resolver: zodResolver(kind === 'complete' && ticket.kind === 'incident' ? COMPLETE_INCIDENT : SCHEMAS[kind]),
     defaultValues: {
       choice: kind === 'priority' ? ticket.impact : '',
       second: kind === 'priority' ? ticket.urgency : '',
@@ -120,8 +123,8 @@ export function TicketActionDialog({ ticket, kind, onClose }: { ticket: TicketDe
       onClose();
     }
   };
-  const select = (name: 'choice' | 'second' | 'third', label: string, options: { value: string; label: string }[], placeholder?: string, onValueChange?: (value: string) => void) => (
-    <FormSelector control={control} name={name} label={label} options={options} placeholder={placeholder} onValueChange={onValueChange} />
+  const select = (name: 'choice' | 'second' | 'third', label: string, options: { value: string; label: string }[], placeholder?: string, onValueChange?: (value: string) => void, isRequired?: boolean) => (
+    <FormSelector control={control} name={name} label={label} options={options} placeholder={placeholder} onValueChange={onValueChange} isRequired={isRequired} />
   );
   const text = (name: 'text' | 'note', label: string) => <FormTextInput control={control} name={name} label={label} autoComplete="off" />;
 
@@ -143,8 +146,8 @@ export function TicketActionDialog({ ticket, kind, onClose }: { ticket: TicketDe
                 {kind === 'complete' && (
                   <>
                     {ticket.openTaskCount > 0 && <Banner status="warning" title={t('detail.openTasksWarning', { count: ticket.openTaskCount })} />}
-                    <FormTextArea control={control} name="text" label={t('fields.resolution')} />
-                    {ticket.kind === 'incident' && select('choice', t('fields.outcome'), INCIDENT_OUTCOMES.map((value) => ({ value, label: t(`outcomes.${value}`) })), t('fields.select'))}
+                    <FormTextArea control={control} name="text" label={t('fields.resolution')} isRequired />
+                    {ticket.kind === 'incident' && select('choice', t('fields.outcome'), INCIDENT_OUTCOMES.map((value) => ({ value, label: t(`outcomes.${value}`) })), t('fields.select'), undefined, true)}
                     {text('note', t('fields.rootCause'))}
                   </>
                 )}
