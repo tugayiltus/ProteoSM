@@ -80,12 +80,12 @@ public sealed class MonitoringWebhookTests(ApiFactory factory) : IAsyncLifetime
         var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/monitoring/{sourceId}/events") { Content = new StringContent(body, new MediaTypeHeaderValue("application/json")) };
         if (timestamp is not null)
         {
-            request.Headers.Add("X-Proteone-Timestamp", timestamp);
+            request.Headers.Add("X-ProteoSM-Timestamp", timestamp);
         }
 
         if (signature is not null)
         {
-            request.Headers.Add("X-Proteone-Signature", signature);
+            request.Headers.Add("X-ProteoSM-Signature", signature);
         }
 
         return _http.SendAsync(request, Ct);
@@ -324,8 +324,8 @@ public sealed class MonitoringWebhookTests(ApiFactory factory) : IAsyncLifetime
 
         var (timestamp, body) = (Now(), Event("late", alertKey: "late"));
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/monitoring/{source.Id}/events") { Content = new StringContent(body, new MediaTypeHeaderValue("application/json")) };
-        request.Headers.Add("X-Proteone-Timestamp", timestamp);
-        request.Headers.Add("X-Proteone-Signature", Sign(source.Secret, timestamp, body));
+        request.Headers.Add("X-ProteoSM-Timestamp", timestamp);
+        request.Headers.Add("X-ProteoSM-Signature", Sign(source.Secret, timestamp, body));
         using var limited = await _world.Admin.Http.SendAsync(request, Ct);
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         await using var db = factory.Database.CreateDbContext();

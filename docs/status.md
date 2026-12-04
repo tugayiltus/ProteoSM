@@ -24,4 +24,4 @@ Güncel: 2026-12-04. Ana dal: `master`. Depo: `tugayiltus/ProteoSM`.
 
 ## Açık işler
 
-Tek iş listesi: `docs/superpowers/plans/2026-11-25-proteone-next.md`. Gereksinimler: `proteosm.md`.
+Tek iş listesi: `docs/superpowers/plans/2026-11-25-proteosm-next.md`. Gereksinimler: `proteosm.md`.

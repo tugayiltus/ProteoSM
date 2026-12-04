@@ -3,7 +3,6 @@
 # tools/dev-dotnet-host.sh). Used by tools/run.sh and by the launchd service (tools/dev-service.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 ROOT="$(pwd)"
 readonly ROOT

@@ -16,7 +16,6 @@
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly USAGE="usage: tools/rollback-drill.sh [git ref of N-1]"
 if (( $# > 1 )); then echo "$USAGE" >&2; exit 1; fi

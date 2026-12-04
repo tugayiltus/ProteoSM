@@ -126,37 +126,6 @@ Images of earlier builds stay on the host under their Git short hash until remov
 
 The next `tools/deploy.sh` overwrites `deploy/.version` with its own hash, so `tools/compose.sh` and `tools/restore.sh` always use the images that run. Do not set `PROTEOSM_VERSION` in `deploy/.env`: `deploy/.version` overrides it.
 
-## Proteone to ProteoSM move
-
-The product was named Proteone until November 2026. A Proteone host runs the Compose project `proteone` (volumes `proteone_pgdata`, `proteone_files`, `proteone_keys`, `proteone_backups`, images `proteone-api`/`proteone-worker`, database and user `proteone`). ProteoSM runs the project `proteosm` with new volumes, images `proteosm-api`/`proteosm-worker` and the database and user `proteosm`. Docker volumes follow the project name, so an updated checkout would start empty: the installation moves by backup and restore, and the old volumes stay untouched for a rollback. `tools/deploy.sh` refuses to start beside `proteone_pgdata` while `proteosm_pgdata` is missing or its database holds no applied migrations (a refused or failed restore leaves an empty volume behind); `--fresh-install` starts empty on purpose. Rehearsal on throw-away stacks: `tools/proteosm-move-drill.sh` (result in `docs/release/proteosm-migration-drill.md`).
-
-Announce a short window: writes stop at step 2, and nothing written in Proteone after the backup reaches ProteoSM.
-
-1. On the Proteone checkout, note the running tag: `cat deploy/.version`.
-2. Stop writes, keep the database and the backup service: `tools/compose.sh stop api worker nginx`.
-3. Back up with the Proteone tools: `tools/backup.sh` prints `Backup written: /backups/proteone-YYYYMMDD-HHMMSS.tar.gz`. Copy it out of the volume (`tools/compose.sh cp backup:/backups/<archive> <folder>/`, or take it from `BACKUP_HOST_DIR`) and keep one copy off the host.
-4. Stop the old stack without removing volumes: `tools/compose.sh down`. Never add `-v`. This also frees the ports and the subnet.
-5. Update the checkout to the ProteoSM release (`git pull`, or check out the release commit).
-6. Settings:
-   - `deploy/.env` stays. Add `PROTEOSM_SUBNET` and `PROTEOSM_DEPLOYMENT` with the values of `PROTEONE_SUBNET` and `PROTEONE_DEPLOYMENT`, and keep the old keys until no rollback is needed: the Proteone `compose.yaml` reads only `PROTEONE_SUBNET`, so without it a rollback falls back to `172.28.0.0/24` and a host with a custom subnet cannot create its network. The `PROTEONE_` names are still read while the new ones are missing. Shell variables (`PROTEONE_VERSION`, `PROTEONE_ENV_FILE`, `PROTEONE_DB_*`) are read the same way by `tools/lib/product-env.sh`. `POSTGRES_PASSWORD` becomes the password of the new `proteosm` user.
-   - Copy the certificate: `deploy/certs/proteone.crt` to `deploy/certs/proteosm.crt` and `deploy/certs/proteone.key` to `deploy/certs/proteosm.key` (`chmod 600` on the key). `tools/deploy.sh` names the old files when the new ones are missing.
-7. `tools/docker-build.sh`, then `tools/restore.sh <folder>/<archive>`. It creates the `proteosm` volumes, restores the database (every object owned by `proteosm`), the file store and the Data Protection key ring, checks the row counts against the archive's manifest, runs `migrate` and starts the stack. Archives named `proteone-` restore like `proteosm-` ones.
-8. `tools/deploy.sh --skip-gates`. After the restore the guard lets it through and it records the new tag in `deploy/.version`.
-9. Smoke: `curl -fsSk https://localhost/api/v1/health`, sign in, open a ticket with an attachment, download a report export, `/admin/system` (workers report in), the test buttons of the mail settings and the login method in `/admin` (stored secrets decrypt), and one signed event from each monitoring tool.
-
-What users notice: everyone signs in once more, because the session and antiforgery cookies are now `__Host-proteosm` and `__Host-proteosm-af`. Passwords, waiting account links, stored SMTP/LDAP/Entra secrets and monitoring keys keep working: the Data Protection application name and purposes did not change, and the key ring moves with the archive. Edited email templates stay as they were; templates still equal to the shipped default get the ProteoSM name and the footer `ProteoSM by ProteONE` (migration `ProteoSMEmailDefaults`). Monitoring tools keep the same URL and the `X-Proteone-*` headers.
-
-Rollback, while the old volumes exist:
-
-```bash
-tools/compose.sh down                       # on the ProteoSM checkout; volumes stay
-git checkout <Proteone release commit>
-echo <tag from step 1> > deploy/.version
-tools/compose.sh up -d                      # project "proteone" with its untouched volumes
-```
-
-The Proteone stack comes back with the data of the step 3 backup: everything written in ProteoSM after the move is lost in a rollback. To carry it back, back up the ProteoSM stack and restore that archive into the Proteone stack with `tools/restore.sh --force`. This release adds migrations the Proteone build does not know (`ProteoSMEmailDefaults`, `EmailDeliveryLastAttemptAt`), so that restore is always refused with exit 3: a rollback keeps only the data of the step 3 backup. Keep the `proteone_*` volumes, the `proteone-` archives and the `proteone-*` images until no rollback is needed (backup retention never deletes `proteone-` archives; remove them by hand); removing them (`docker volume rm proteone_pgdata …`) is a separate owner decision.
-
 ## Backups
 
 - **What:** one archive `proteosm-YYYYMMDD-HHMMSS.tar.gz` (UTC time) per run with `db.dump` (`pg_dump -Fc`), `files/` (file store), `keys/` (Data Protection key ring) and `manifest.json` (app version, newest migration, creation time, SHA-256 of `db.dump`, number of files in the archive, row count of every table). Dump, counts and migration id come from one database snapshot. A file that changes while the file store is archived is tolerated (GNU tar exit 1); `fileCount` is what the archive holds.
@@ -215,7 +184,7 @@ To stop off-server copies, empty `BACKUP_OFFSITE_PATH` and run `tools/compose.sh
 1. Asks the image for its newest migration, notes the running services, stops `api`, `worker`, `backup` and `nginx`, starts `postgres`.
 2. With `--force` on a database that has tables: takes a safety backup of the current state first (`tools/backup.sh --safety`: `deploy/backup/backup.sh` in a one-off `backup` container, into the `backups` volume or `BACKUP_HOST_DIR`; `Backup written: …` names it). It skips retention, so the archive being restored survives even when it is older than `BACKUP_RETENTION_DAYS`. If it fails, nothing is restored and the services are started again. `--no-safety-backup` skips it (only when a current backup exists elsewhere).
 3. Runs the `restore` service (`deploy/backup/restore.sh`). It prints the archive's `createdAt`, `appVersion`, `latestMigration` and file count, then, before writing anything, refuses:
-   - exit 2: not a usable Proteone archive: unreadable, a part missing, `latestMigration` empty or malformed, no `dbSha256` (archives from before checksums: take a new backup), `db.dump` not matching its SHA-256, or a file count different from `fileCount`;
+   - exit 2: not a usable ProteoSM archive: unreadable, a part missing, `latestMigration` empty or malformed, no `dbSha256` (archives from before checksums: take a new backup), `db.dump` not matching its SHA-256, or a file count different from `fileCount`;
    - exit 3: the archive is from a newer build than the image;
    - exit 4: the database already has tables and `--force` was not given.
 
@@ -282,7 +251,7 @@ url="https://<host>/api/v1/monitoring/<source id>/events"
 body='{"eventId":"4711","alertKey":"srv1-disk","state":"firing","title":"Disk full on srv1","description":"/var at 95%"}'
 timestamp="$(date +%s)"
 signature="$(printf '%s.%s' "$timestamp" "$body" | openssl dgst -sha256 -hmac "$MONITORING_SECRET" -r | cut -d ' ' -f 1)"
-curl -fsS "$url" -H 'Content-Type: application/json' -H "X-Proteone-Timestamp: $timestamp" -H "X-Proteone-Signature: $signature" --data-binary "$body"
+curl -fsS "$url" -H 'Content-Type: application/json' -H "X-ProteoSM-Timestamp: $timestamp" -H "X-ProteoSM-Signature: $signature" --data-binary "$body"
 ```
 
 - `state` is `firing` or `resolved`; `eventId` must be new for each event (a repeat has no effect), `alertKey` names the alert. `description` is optional.
@@ -319,7 +288,7 @@ Replace `deploy/certs/proteosm.crt` and `deploy/certs/proteosm.key`, then `tools
 
 | Task | Command |
 |---|---|
-| Deploy or update | `tools/deploy.sh [--skip-gates] [--fresh-install]` (`--fresh-install`: empty start beside Proteone data, on purpose) |
+| Deploy or update | `tools/deploy.sh [--skip-gates]` |
 | Build images only | `tools/docker-build.sh [--allow-dirty]` (refuses uncommitted changes; `--allow-dirty` tags only `<hash>-dirty`, never `latest`) |
 | Any compose command | `tools/compose.sh <args>` |
 | First admin | `tools/compose.sh run --rm api setup-admin --email … --first-name … --last-name …` |
@@ -332,7 +301,6 @@ Replace `deploy/certs/proteosm.crt` and `deploy/certs/proteosm.key`, then `tools
 | Restore | `tools/restore.sh <archive.tar.gz> [--force] [--no-safety-backup]` |
 | Restore drill | `tools/restore-drill.sh` |
 | Rollback drill (before a release) | `tools/rollback-drill.sh [git ref of N-1]` |
-| Proteone to ProteoSM move drill | `tools/proteosm-move-drill.sh [git ref]` |
 | Test certificate | `tools/gen-self-signed-cert.sh [host-name]` |
 | Pilot seed | `tools/seed-pilot.sh --compose [--scale <factor>]` (needs `PROTEOSM_DEPLOYMENT=pilot`) |
 | Performance run against a host | `PERF_BASE_URL=https://<host> PERF_PASSWORD=… tools/perf-measure.sh` (writes 5,000 assets into that database on every run; pilot hosts only) |

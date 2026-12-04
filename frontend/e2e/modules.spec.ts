@@ -118,10 +118,10 @@ test('monitoring: a signed event opens an incident, a wrong signature does not',
   const body = JSON.stringify({ eventId: name, alertKey: 'disk', state: 'firing', title: `Disk doldu ${name}`, description: 'sda1' });
   const timestamp = Math.floor(Date.now() / MS_PER_SECOND).toString();
   const signature = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
-  const headers = { 'Content-Type': 'application/json', 'X-Proteone-Timestamp': timestamp };
-  const refused = await tool.post(path, { data: body, headers: { ...headers, 'X-Proteone-Signature': signature.replace(/^./, (c) => (c === '0' ? '1' : '0')) } });
+  const headers = { 'Content-Type': 'application/json', 'X-ProteoSM-Timestamp': timestamp };
+  const refused = await tool.post(path, { data: body, headers: { ...headers, 'X-ProteoSM-Signature': signature.replace(/^./, (c) => (c === '0' ? '1' : '0')) } });
   expect(refused.status()).toBe(401);
-  const accepted = await tool.post(path, { data: body, headers: { ...headers, 'X-Proteone-Signature': signature } });
+  const accepted = await tool.post(path, { data: body, headers: { ...headers, 'X-ProteoSM-Signature': signature } });
   expect(accepted.status()).toBe(200);
   await tool.dispose();
 

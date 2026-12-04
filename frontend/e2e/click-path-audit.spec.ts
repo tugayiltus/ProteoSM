@@ -44,7 +44,7 @@ interface PageMetrics {
 }
 
 const AUDIT_OUT = process.env.AUDIT_OUT ?? '';
-const COLOR_MODE_STORAGE_KEY = 'proteone-theme';
+const COLOR_MODE_STORAGE_KEY = 'proteosm-theme';
 const TEST_TIMEOUT_MS = 1_500_000;
 const SETTLE_MS = 600;
 const OVERFLOW_TOLERANCE_PX = 1;

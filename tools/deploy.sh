@@ -3,14 +3,10 @@
 # runs before api/worker), then waits until the API answers through nginx. The deployed tag (Git short hash) is
 # recorded in deploy/.version only after that health check passed, so later tools/compose.sh calls keep using the
 # last known-good tag; a failed health check leaves the previous tag there and prints the rollback command. Refuses a working tree with uncommitted
-# changes. --skip-gates skips lint and tests (explicit only). --fresh-install starts an empty stack on a host that
-# still holds the data of a Proteone stack while the ProteoSM database is missing or empty (refused otherwise;
-# tools/lib/move-guard.sh, docs/operations.md, "Proteone to ProteoSM move").
+# changes. --skip-gates skips lint and tests (explicit only).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 source tools/lib/env-file.sh
-source tools/lib/move-guard.sh
 
 readonly READY_TIMEOUT_SECONDS=180
 readonly HEALTH_PATH="/api/v1/health"
@@ -19,27 +15,18 @@ readonly VERSION_FILE="deploy/.version"
 readonly DEFAULT_HTTPS_PORT=443
 # Images compose pulls from a registry; proteosm-api, proteosm-worker and proteosm-backup are built locally.
 readonly THIRD_PARTY_SERVICES=(postgres nginx)
-readonly USAGE="usage: tools/deploy.sh [--skip-gates] [--fresh-install]"
-readonly FORMER_CERTIFICATE="deploy/certs/proteone.crt"
+readonly USAGE="usage: tools/deploy.sh [--skip-gates]"
 skip_gates=false
-fresh_install=false
 for argument in "$@"; do
   case "$argument" in
     --skip-gates) skip_gates=true ;;
-    --fresh-install) fresh_install=true ;;
     *) echo "$USAGE" >&2; exit 1 ;;
   esac
 done
 
-# Without this check the new stack would start empty beside the old data and look as if everything were lost.
-if [[ "$fresh_install" == false ]]; then move_guard "$ENV_FILE"; fi
-
 for file in deploy/certs/proteosm.crt deploy/certs/proteosm.key "$ENV_FILE"; do
   if [[ ! -f "$file" ]]; then
     echo "Missing $file (see docs/operations.md)." >&2
-    if [[ -f "$FORMER_CERTIFICATE" ]]; then
-      echo "The certificate of a Proteone host is $FORMER_CERTIFICATE (and .key): copy both to deploy/certs/proteosm.*." >&2
-    fi
     exit 1
   fi
 done

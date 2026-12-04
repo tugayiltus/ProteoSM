@@ -6,7 +6,7 @@ namespace ProteoSM.Infrastructure.Security;
 
 internal sealed class LicenceKeyProtector(IDataProtectionProvider provider) : ILicenceKeyProtector
 {
-    public const string Purpose = "Proteone.LicenceKey";
+    public const string Purpose = "ProteoSM.LicenceKey";
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);
 

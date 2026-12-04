@@ -4,54 +4,54 @@
 # objectGUID values are the little-endian bytes of d3a1c0de-000N-4e5f-8a6b-7c8d9e0f1a2b (N = 1, 2), as AD stores them.
 # Passwords are plain text: OpenLDAP compares them on bind; this directory only lives inside the test run.
 
-dn: dc=proteone-test,dc=example
+dn: dc=proteosm-test,dc=example
 objectClass: dcObject
 objectClass: organization
-dc: proteone-test
+dc: proteosm-test
 o: ProteoSM Test Directory
 
-dn: ou=service-accounts,dc=proteone-test,dc=example
+dn: ou=service-accounts,dc=proteosm-test,dc=example
 objectClass: organizationalUnit
 ou: service-accounts
 
-dn: ou=people,dc=proteone-test,dc=example
+dn: ou=people,dc=proteosm-test,dc=example
 objectClass: organizationalUnit
 ou: people
 
 # The service account ProteoSM binds as to find users (PROTEOSM_TEST_LDAP_BIND_DN / _BIND_PASSWORD).
-dn: cn=svc-proteone,ou=service-accounts,dc=proteone-test,dc=example
+dn: cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example
 objectClass: inetOrgPerson
-cn: svc-proteone
-sn: svc-proteone
+cn: svc-proteosm
+sn: svc-proteosm
 userPassword: Svc-test-pass-2026
 
 # Signs in by Windows user name (PROTEOSM_TEST_LDAP_USER / _PASSWORD).
-dn: cn=Deniz Test,ou=people,dc=proteone-test,dc=example
+dn: cn=Deniz Test,ou=people,dc=proteosm-test,dc=example
 objectClass: user
 cn: Deniz Test
 givenName: Deniz
 sn: Test
 sAMAccountName: deniz.test
-userPrincipalName: deniz.test@proteone-test.example
-mail: deniz.test@proteone-test.example
+userPrincipalName: deniz.test@proteosm-test.example
+mail: deniz.test@proteosm-test.example
 objectGUID:: 3sCh0wEAX06Ka3yNng8aKw==
 userPassword: Deniz-test-pass-2026
 
 # Signs in by email; the Windows user name differs from the mail local part on purpose.
-dn: cn=Ece Deneme,ou=people,dc=proteone-test,dc=example
+dn: cn=Ece Deneme,ou=people,dc=proteosm-test,dc=example
 objectClass: user
 cn: Ece Deneme
 givenName: Ece
 sn: Deneme
 sAMAccountName: edeneme
-userPrincipalName: edeneme@proteone-test.example
-mail: ece.deneme@proteone-test.example
+userPrincipalName: edeneme@proteosm-test.example
+mail: ece.deneme@proteosm-test.example
 objectGUID:: 3sCh0wIAX06Ka3yNng8aKw==
 userPassword: Ece-test-pass-2026
 
 # An address-book entry, not a user account: the (objectClass=user) filter must never return it.
-dn: cn=Rehber Kisi,ou=people,dc=proteone-test,dc=example
+dn: cn=Rehber Kisi,ou=people,dc=proteosm-test,dc=example
 objectClass: inetOrgPerson
 cn: Rehber Kisi
 sn: Kisi
-mail: rehber.kisi@proteone-test.example
+mail: rehber.kisi@proteosm-test.example

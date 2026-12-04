@@ -34,7 +34,7 @@ public sealed class EntraCallbackTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_company_sign_in_stores_the_proteone_session_principal()
+    public async Task A_company_sign_in_stores_the_proteosm_session_principal()
     {
         await LoginMethods.EnableEntraAsync(factory);
 

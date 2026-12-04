@@ -13,11 +13,11 @@
 # (tid, oid, preferred_username) into the token per client id. Keycloak would need a realm import and still could
 # not issue the Entra-only claims without custom mappers. Interactive login is off: the authorize endpoint answers at
 # once, so the test needs no browser.
-name: proteone-test-directory
+name: proteosm-test-directory
 
 x-openldap-image: &openldap-image
   build: ./openldap
-  image: proteone-test-openldap:local
+  image: proteosm-test-openldap:local
 
 services:
   test-ca:
@@ -49,10 +49,10 @@ services:
       test:
         - CMD-SHELL
         - >-
-          ldapsearch -x -LLL -H ldaps://openldap:636 -D cn=svc-proteone,ou=service-accounts,dc=proteone-test,dc=example
-          -w Svc-test-pass-2026 -b dc=proteone-test,dc=example '(sAMAccountName=deniz.test)' dn | grep -q '^dn:'
-          && ldapsearch -x -ZZ -LLL -H ldap://openldap:389 -D cn=svc-proteone,ou=service-accounts,dc=proteone-test,dc=example
-          -w Svc-test-pass-2026 -b dc=proteone-test,dc=example -s base dn | grep -q '^dn:'
+          ldapsearch -x -LLL -H ldaps://openldap:636 -D cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example
+          -w Svc-test-pass-2026 -b dc=proteosm-test,dc=example '(sAMAccountName=deniz.test)' dn | grep -q '^dn:'
+          && ldapsearch -x -ZZ -LLL -H ldap://openldap:389 -D cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example
+          -w Svc-test-pass-2026 -b dc=proteosm-test,dc=example -s base dn | grep -q '^dn:'
       interval: 2s
       timeout: 5s
       retries: 30
@@ -65,9 +65,9 @@ services:
       SERVER_PORT: "8080"
       # The issuer id is the tenant id, so the issuer is http://127.0.0.1:8089/<tenant>. Tokens are shaped per client
       # id; the client ids and claims must match OidcContractTests (backend/tests/ProteoSM.Api.IntegrationTests/Auth).
-      #   proteone-member          member of the configured tenant with an allowed domain: signs in
-      #   proteone-other-tenant    tid of another tenant (9e2d4c6b-...): refused
-      #   proteone-foreign-domain  configured tenant, sign-in name outside the allowed domains: refused
+      #   proteosm-member          member of the configured tenant with an allowed domain: signs in
+      #   proteosm-other-tenant    tid of another tenant (9e2d4c6b-...): refused
+      #   proteosm-foreign-domain  configured tenant, sign-in name outside the allowed domains: refused
       JSON_CONFIG: >-
         {
           "interactiveLogin": false,
@@ -78,36 +78,36 @@ services:
               "requestMappings": [
                 {
                   "requestParam": "client_id",
-                  "match": "proteone-member",
+                  "match": "proteosm-member",
                   "claims": {
                     "sub": "deniz-test-subject",
-                    "aud": ["proteone-member"],
+                    "aud": ["proteosm-member"],
                     "tid": "${PROTEOSM_TEST_OIDC_TENANT}",
                     "oid": "0b7e3c1a-4d2f-4a6b-9c8d-1e2f3a4b5c6d",
-                    "preferred_username": "deniz.test@proteone-test.example",
+                    "preferred_username": "deniz.test@proteosm-test.example",
                     "given_name": "Deniz",
                     "family_name": "Test"
                   }
                 },
                 {
                   "requestParam": "client_id",
-                  "match": "proteone-other-tenant",
+                  "match": "proteosm-other-tenant",
                   "claims": {
                     "sub": "other-tenant-subject",
-                    "aud": ["proteone-other-tenant"],
+                    "aud": ["proteosm-other-tenant"],
                     "tid": "9e2d4c6b-8a1f-4b3e-a5d7-1c3e5f7a9b20",
                     "oid": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
-                    "preferred_username": "deniz.test@proteone-test.example",
+                    "preferred_username": "deniz.test@proteosm-test.example",
                     "given_name": "Deniz",
                     "family_name": "Test"
                   }
                 },
                 {
                   "requestParam": "client_id",
-                  "match": "proteone-foreign-domain",
+                  "match": "proteosm-foreign-domain",
                   "claims": {
                     "sub": "foreign-domain-subject",
-                    "aud": ["proteone-foreign-domain"],
+                    "aud": ["proteosm-foreign-domain"],
                     "tid": "${PROTEOSM_TEST_OIDC_TENANT}",
                     "oid": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
                     "preferred_username": "deniz.test@baska-alan.example",

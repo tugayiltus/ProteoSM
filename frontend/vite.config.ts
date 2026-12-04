@@ -2,9 +2,12 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 
-// PROTEONE_API_URL: the name before the ProteoSM rename, read while the new one is unset.
-const API_TARGET = process.env.PROTEOSM_API_URL ?? process.env.PROTEONE_API_URL ?? 'http://localhost:5311';
+const API_TARGET = process.env.PROTEOSM_API_URL ?? 'http://localhost:5311';
 const DEV_PORT = 5310;
+/** The one dev host name; browsers send every `*.localhost` name to this machine, and Vite accepts them all. */
+const DEV_HOST = 'proteosm.localhost';
+const LOCALHOST_SUFFIX = '.localhost';
+const PERMANENT_REDIRECT = 308;
 const PREVIEW_PORT = 5312;
 const CHUNK_WARNING_LIMIT_KB = 500;
 const COVERAGE_LINE_THRESHOLD = 80;
@@ -35,6 +38,17 @@ const toAdminEntry: Connect.NextHandleFunction = (request, _response, next) => {
   }
   next();
 };
+/** Another `*.localhost` name (an old bookmark) moves to the dev host, so the app runs under one origin only. */
+const toDevHost: Connect.NextHandleFunction = (request, response, next) => {
+  const hostname = (request.headers.host ?? '').split(':')[0];
+  if (hostname.endsWith(LOCALHOST_SUFFIX) && hostname !== DEV_HOST) {
+    response.writeHead(PERMANENT_REDIRECT, { Location: `http://${DEV_HOST}:${DEV_PORT}${request.url ?? '/'}` });
+    response.end();
+    return;
+  }
+  next();
+};
+const devHost: Plugin = { name: 'dev-host', configureServer: (server) => void server.middlewares.use(toDevHost) };
 const adminEntry: Plugin = {
   name: 'admin-entry',
   configureServer: (server) => void server.middlewares.use(toAdminEntry),
@@ -42,7 +56,7 @@ const adminEntry: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), adminEntry],
+  plugins: [react(), devHost, adminEntry],
   resolve: { dedupe: ['react', 'react-dom'] },
   server: { port: DEV_PORT, strictPort: true, proxy: apiProxy },
   preview: { port: PREVIEW_PORT, strictPort: true, proxy: apiProxy },

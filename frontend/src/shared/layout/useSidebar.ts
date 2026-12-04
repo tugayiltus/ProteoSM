@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 
-export const SIDEBAR_STORAGE_KEY = 'proteone.sidebar.narrow';
+export const SIDEBAR_STORAGE_KEY = 'proteosm.sidebar.narrow';
 
 function readNarrow(): boolean {
   try {

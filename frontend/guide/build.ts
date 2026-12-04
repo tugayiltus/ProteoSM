@@ -215,7 +215,7 @@ function checkLabels(markdown: string, labels: { exact: Set<string>; patterns: R
 }
 
 async function writePdf(html: string): Promise<void> {
-  const work = await mkdtemp(join(tmpdir(), 'proteone-guide-'));
+  const work = await mkdtemp(join(tmpdir(), 'proteosm-guide-'));
   const browser = await chromium.launch();
   try {
     const htmlFile = join(work, 'combined.html');

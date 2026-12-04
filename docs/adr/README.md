@@ -61,3 +61,4 @@ Template: `~/.claude/templates/adr-template.md`. File names: `NNNN-kebab-case-ti
 | [0055](0055-change-template-review.md) | Change Templates and Closing Review | accepted | 2026-12-04 |
 | [0056](0056-inbound-mail-imap.md) | Inbound Mail Replies over IMAP with a Review Queue | accepted | 2026-12-04 |
 | [0057](0057-offsite-backup.md) | Encrypted Off-Server Backup Copies with Alerting | accepted | 2026-12-04 |
+| [0058](0058-one-product-name.md) | One Product Name, No Former-Name Compatibility | accepted | 2026-12-04 |

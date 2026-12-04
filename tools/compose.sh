@@ -3,7 +3,6 @@
 # tools/deploy.sh recorded in deploy/.version; PROTEOSM_VERSION in the environment overrides it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly COMPOSE_FILE="deploy/compose.yaml"
 readonly ENV_FILE="${PROTEOSM_ENV_FILE:-deploy/.env}"

@@ -10,7 +10,6 @@
 # A skipped test fails the run (--fail-skips on): a skip here means the settings never reached the test.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly COMPOSE_FILE=deploy/test-directory/compose.yaml
 # Only the project that holds the contract classes: with the whole solution, the other test projects run zero
@@ -30,12 +29,12 @@ readonly READY_DELAY_SECONDS=2
 readonly LDAP_HOST_IN_COMPOSE=openldap
 readonly LDAPS_PORT=636
 readonly STARTTLS_PORT=389
-readonly LDAP_BASE_DN="dc=proteone-test,dc=example"
-readonly LDAP_BIND_DN="cn=svc-proteone,ou=service-accounts,dc=proteone-test,dc=example"
+readonly LDAP_BASE_DN="dc=proteosm-test,dc=example"
+readonly LDAP_BIND_DN="cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example"
 readonly LDAP_BIND_PASSWORD="Svc-test-pass-2026"
 readonly LDAP_USER="deniz.test"
 readonly LDAP_PASSWORD="Deniz-test-pass-2026"
-readonly LDAP_EMAIL="deniz.test@proteone-test.example"
+readonly LDAP_EMAIL="deniz.test@proteosm-test.example"
 
 # mock-oauth2-server on the host port published in compose.yaml; the issuer id doubles as the tenant id.
 readonly OIDC_URL="http://127.0.0.1:8089"
@@ -108,7 +107,7 @@ wait_for "OIDC mock metadata" curl --silent --fail "$OIDC_URL/$OIDC_TENANT$OIDC_
 # both test accounts are there before any test runs.
 echo "==> Checking the seed"
 # Captured first, then searched: `ldapsearch | grep -q` under pipefail can fail with SIGPIPE when grep exits early.
-for account in "(sAMAccountName=$LDAP_USER)" "(mail=ece.deneme@proteone-test.example)"; do
+for account in "(sAMAccountName=$LDAP_USER)" "(mail=ece.deneme@proteosm-test.example)"; do
   found=$(compose exec -T "$LDAP_SERVICE" ldapsearch -x -LLL -H "ldaps://$LDAP_HOST_IN_COMPOSE:$LDAPS_PORT" -D "$LDAP_BIND_DN" \
     -w "$LDAP_BIND_PASSWORD" -b "$LDAP_BASE_DN" "$account" dn)
   if ! grep -q '^dn:' <<<"$found"; then

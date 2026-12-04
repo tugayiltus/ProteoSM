@@ -65,15 +65,15 @@ public sealed class DataProtectionKeysTests : IDisposable
     }
 
     /// <summary>
-    /// Stored directory secrets, waiting account links and restored archives were protected with these exact strings.
-    /// They keep the former product name on purpose; another value makes that data unreadable.
+    /// Stored directory secrets, waiting account links and restored archives are protected with these exact strings
+    /// (ADR-0058); another value makes that data unreadable.
     /// </summary>
     [Fact]
-    public void The_application_name_and_purposes_keep_the_values_stored_data_was_protected_with()
+    public void The_application_name_and_purposes_keep_the_values_stored_data_is_protected_with()
     {
-        Assert.Equal("Tgysm", KeyStorage.ApplicationName);
-        Assert.Equal("Tgysm.AuthSettings", AuthSecretProtector.Purpose);
-        Assert.Equal("Tgysm.Notifications.AccountLinkToken", OutboxEvent.ProtectedSecretPurpose);
+        Assert.Equal("ProteoSM", KeyStorage.ApplicationName);
+        Assert.Equal("ProteoSM.AuthSettings", AuthSecretProtector.Purpose);
+        Assert.Equal("ProteoSM.Notifications.AccountLinkToken", OutboxEvent.ProtectedSecretPurpose);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class DataProtectionKeysTests : IDisposable
 
         var protectedValue = new EmailSecretProtector(api.GetRequiredService<IDataProtectionProvider>()).Protect(Secret);
 
-        Assert.Equal("Proteone.EmailSettings", EmailSecretProtector.Purpose);
+        Assert.Equal("ProteoSM.EmailSettings", EmailSecretProtector.Purpose);
         Assert.NotEqual(Secret, protectedValue);
         Assert.Equal(Secret, new EmailSecretProtector(worker.GetRequiredService<IDataProtectionProvider>()).Unprotect(protectedValue));
     }

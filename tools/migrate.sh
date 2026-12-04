@@ -3,7 +3,6 @@
 # proteosm_dev), through the API's "migrate" command — the same path the deployment uses (ADR-0024).
 set -euo pipefail
 cd "$(dirname "$0")/../backend"
-source ../tools/lib/product-env.sh
 
 readonly DB_HOST="${PROTEOSM_DB_HOST:-localhost}"
 readonly DB_NAME="${PROTEOSM_DB_NAME:-proteosm_dev}"

@@ -11,8 +11,8 @@ namespace ProteoSM.Api.Endpoints;
 internal static class MonitoringEndpoints
 {
     private const string EventsRoute = ApiRoutes.Monitoring + "/{sourceId:guid}/events";
-    private const string TimestampHeader = "X-Proteone-Timestamp";
-    private const string SignatureHeader = "X-Proteone-Signature";
+    private const string TimestampHeader = "X-ProteoSM-Timestamp";
+    private const string SignatureHeader = "X-ProteoSM-Signature";
 
     public static RouteGroupBuilder MapMonitoringEndpoints(this RouteGroupBuilder api)
     {

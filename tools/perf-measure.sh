@@ -17,7 +17,6 @@
 # once per run (one sample) while the preview is timed PERF_RUNS times. Re-seed with tools/seed-pilot.sh --fresh to reset.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly DB_HOST="${PROTEOSM_DB_HOST:-localhost}"
 readonly DB_NAME="${PROTEOSM_DB_NAME:-proteosm_pilot}"

@@ -1,6 +1,6 @@
 # ProteoSM by ProteONE — ITSM web platform
 
-Single-company ITSM: incident and request management, IT inventory and asset management, SLA, email, knowledge base and reports. UI: Astryx (ADR-0027), user application plus `/admin` (ADR-0038). Goal: ServiceNow-like for small and medium teams, without its complexity. Merges to `master` only with owner approval. Work queue: `docs/superpowers/plans/2026-11-25-proteone-next.md`. Status: `docs/status.md`. Requirements: `proteosm.md`.
+Single-company ITSM: incident and request management, IT inventory and asset management, SLA, email, knowledge base and reports. UI: Astryx (ADR-0027), user application plus `/admin` (ADR-0038). Goal: ServiceNow-like for small and medium teams, without its complexity. Merges to `master` only with owner approval. Work queue: `docs/superpowers/plans/2026-11-25-proteosm-next.md`. Status: `docs/status.md`. Requirements: `proteosm.md`.
 
 ## Stack & Architecture
 - **Backend:** .NET 11 modular monolith (ADR-0001, runtime ADR-0035) — `backend/src/ProteoSM.Domain` (rules, no framework deps) → `ProteoSM.Application` (handlers + FluentValidation, ports) → `ProteoSM.Infrastructure` (EF Core + Npgsql, migrations) → `ProteoSM.Api` (Minimal APIs, auth, CLI). `backend/src/ProteoSM.Worker` (Generic Host, jobs `OutboxDispatcher`, `EmailSender`, `SlaMonitor`, `ExportRunner`, `Cleanup`, `LicenceMonitor`, `InboundMailReader`, `BackupMonitor`, row leases; references Application + Infrastructure, never Api; ADR-0014/0015) runs next to the API. Solution: `backend/ProteoSM.slnx`.
@@ -26,9 +26,8 @@ Run through `tools/` scripts.
 - `tools/gen-api-types.sh` — regenerate OpenAPI JSON and `schema.d.ts` after API contract changes.
 - `tools/build.sh` — lint + tests, then Release build + frontend build with chunk sizes.
 - `tools/docker-build.sh` — build `proteosm-api`/`proteosm-worker` images (tags: Git short hash, `latest`).
-- `tools/deploy.sh [--skip-gates] [--fresh-install]` — gates, images, compose up, wait for health through nginx; refuses an empty start beside a former-name stack's `proteone_pgdata` unless `--fresh-install`.
-- `tools/proteosm-move-drill.sh [git ref]` — move drill for a former-name install on throw-away stacks (Docker); writes `docs/release/proteosm-migration-drill.md`.
-- Env names: `PROTEOSM_*`; `tools/lib/product-env.sh` still reads a `PROTEONE_*` variable while the new one is unset.
+- `tools/deploy.sh [--skip-gates]` — gates, images, compose up, wait for health through nginx.
+- Env names: `PROTEOSM_*` only. Earlier product names appear only in history (ADRs, plans, release evidence, applied migrations); `FormerProductNameTests` enforces it (ADR-0058).
 - `tools/compose.sh <args>` — `docker compose` with `deploy/compose.yaml` + `deploy/.env`.
 - `tools/gen-self-signed-cert.sh [host]` — test certificate in `deploy/certs/`.
 - `tools/backup.sh [--nightly]`, `tools/restore.sh <archive> [--force]`, `tools/restore-drill.sh` — backup now (`--nightly`: plus off-server copy and status report), restore, drill on throw-away stacks (writes `docs/release/restore-drill.md`).
@@ -82,7 +81,7 @@ Run through `tools/` scripts.
 
 ## Session continuity & memory
 - **Plans/specs:** `docs/superpowers/specs/`, `docs/superpowers/plans/`. Read the latest on resume.
-- **Memory index:** `~/.claude/projects/-Users-lektuel-claude-Proteone/memory/MEMORY.md` — one fact per `name.md` file with a one-line pointer in the index.
+- **Memory index:** `~/.claude/projects/-Users-lektuel-claude-ProteoSM/memory/MEMORY.md` — one fact per `name.md` file with a one-line pointer in the index.
 - When updating any index, create a dedicated `.md` file then add the reference line — never inline content into the index; no orphan files.
 
 ## Graphify

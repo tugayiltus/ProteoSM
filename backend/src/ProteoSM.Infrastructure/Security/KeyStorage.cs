@@ -26,7 +26,7 @@ public static class KeyStorage
     /// The API protects the token and the Worker unprotects it; Data Protection mixes the host's content root into the
     /// purpose by default, so without a shared application name the Worker cannot read the API's secrets.
     /// </summary>
-    public const string ApplicationName = "Tgysm";
+    public const string ApplicationName = "ProteoSM";
 
     private const string ProbeFilePrefix = ".write-probe-";
 

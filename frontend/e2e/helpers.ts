@@ -89,19 +89,19 @@ const MAX_LONG_TASK_MS = 200;
 /** Records layout shifts and long tasks from the first byte of every document this page loads. */
 export async function recordStability(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const w = window as unknown as { proteoneCls: number; proteoneLongTasks: number[] };
-    w.proteoneCls = 0;
-    w.proteoneLongTasks = [];
+    const w = window as unknown as { proteosmCls: number; proteosmLongTasks: number[] };
+    w.proteosmCls = 0;
+    w.proteosmLongTasks = [];
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
         if (!entry.hadRecentInput) {
-          w.proteoneCls += entry.value;
+          w.proteosmCls += entry.value;
         }
       }
     }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        w.proteoneLongTasks.push(entry.duration);
+        w.proteosmLongTasks.push(entry.duration);
       }
     }).observe({ type: 'longtask', buffered: true });
   });
@@ -110,8 +110,8 @@ export async function recordStability(page: Page): Promise<void> {
 /** The current document stayed within the layout-stability budget. */
 export async function expectStable(page: Page): Promise<void> {
   const { cls, longTasks } = await page.evaluate(() => {
-    const w = window as unknown as { proteoneCls: number; proteoneLongTasks: number[] };
-    return { cls: w.proteoneCls, longTasks: w.proteoneLongTasks };
+    const w = window as unknown as { proteosmCls: number; proteosmLongTasks: number[] };
+    return { cls: w.proteosmCls, longTasks: w.proteosmLongTasks };
   });
   expect(cls).toBeLessThan(MAX_CLS);
   expect(longTasks.filter((duration) => duration > MAX_LONG_TASK_MS)).toEqual([]);

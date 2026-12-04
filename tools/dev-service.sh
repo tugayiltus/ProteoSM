@@ -16,8 +16,6 @@ cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 readonly ROOT
 readonly LABEL_PREFIX="com.proteosm.dev"
-# Agents installed before the ProteoSM rename; install, stop and uninstall remove them so two stacks never fight for the ports.
-readonly FORMER_LABEL_PREFIX="com.proteone.dev"
 readonly SERVICES=(api worker web)
 readonly AGENTS_DIR="$HOME/Library/LaunchAgents"
 readonly LOG_DIR="$ROOT/tmp/logs"
@@ -83,16 +81,6 @@ start_all() {
 stop_all() {
   for service in "${SERVICES[@]}"; do
     if loaded "$service"; then launchctl bootout "$DOMAIN/$(label "$service")"; fi
-  done
-  remove_former_agents
-}
-
-remove_former_agents() {
-  local former
-  for service in "${SERVICES[@]}"; do
-    former="$FORMER_LABEL_PREFIX.$service"
-    if launchctl print "$DOMAIN/$former" >/dev/null 2>&1; then launchctl bootout "$DOMAIN/$former"; fi
-    rm -f "$AGENTS_DIR/$former.plist"
   done
 }
 

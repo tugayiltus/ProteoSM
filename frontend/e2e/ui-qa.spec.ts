@@ -15,7 +15,7 @@ import { adminSession, seedChange, seedChangeTask, seedIncidents, seedProblem, s
 
 const OUT = requiredEnv('UI_QA_OUT');
 const MODES = ['light', 'dark'] as const;
-const COLOR_MODE_STORAGE_KEY = 'proteone-theme';
+const COLOR_MODE_STORAGE_KEY = 'proteosm-theme';
 const SWEEP_TIMEOUT_MS = 600_000;
 const SETTLE_MS = 800;
 const MESSAGE_LENGTH = 200;

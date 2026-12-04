@@ -11,7 +11,7 @@ namespace ProteoSM.Api.Security;
 /// </summary>
 internal static class SessionLifetime
 {
-    private const string SignedInAtKey = "proteone.signed_in_at";
+    private const string SignedInAtKey = "proteosm.signed_in_at";
     private const string RoundTripFormat = "O";
 
     public static Task StampAsync(CookieSigningInContext context)

@@ -60,3 +60,7 @@ The upgrade path and the fallbacks for TGYSM installations are removed (ADR-0043
 ## Amendment 2026-11-28 (ProteoSM)
 
 The naming part of this decision is superseded by ADR-0047: the product is now ProteoSM under the umbrella brand ProteONE. The stored-data literals named here (Data Protection application name and purposes) stay as they are.
+
+## Amendment 2026-12-04
+
+The compatibility names and the move tools of this decision are removed by ADR-0058: no installation under an earlier name exists. The product name decision stays.

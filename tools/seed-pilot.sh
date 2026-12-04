@@ -20,7 +20,6 @@
 # backup, or recreate the database volume and migrate, then seed again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly DB_HOST="${PROTEOSM_DB_HOST:-localhost}"
 readonly DB_NAME="${PROTEOSM_DB_NAME:-proteosm_pilot}"
@@ -31,9 +30,7 @@ readonly COMMAND="seed-pilot"
 readonly PILOT_ENVIRONMENT="Pilot"
 readonly PILOT_EMAIL_DOMAIN="pilot.example.com"
 readonly ENV_FILE="${PROTEOSM_ENV_FILE:-deploy/.env}"
-# Suffix of the env-file key PROTEOSM_DEPLOYMENT (PROTEONE_DEPLOYMENT still counts while it is missing).
-readonly DEPLOYMENT_SUFFIX="DEPLOYMENT"
-readonly DEPLOYMENT_KEY="PROTEOSM_$DEPLOYMENT_SUFFIX"
+readonly DEPLOYMENT_KEY="PROTEOSM_DEPLOYMENT"
 readonly PILOT_DEPLOYMENT="pilot"
 source tools/lib/env-file.sh
 
@@ -59,7 +56,7 @@ done
 echo "Note: SLA breach notifications for open seeded tickets will go to @$PILOT_EMAIL_DOMAIN; use a relay that drops it or EMAIL_MODE=Pickup while only seed data exists." >&2
 
 if [[ "$mode" == "compose" ]]; then
-  deployment="$(product_env_value "$ENV_FILE" "$DEPLOYMENT_SUFFIX")"
+  deployment="$(env_value "$ENV_FILE" "$DEPLOYMENT_KEY")"
   if [[ "$deployment" != "$PILOT_DEPLOYMENT" ]]; then
     echo "Refused: --compose seeds only a pilot host, and $ENV_FILE has ${DEPLOYMENT_KEY}=${deployment:-<unset>}." >&2
     echo "On a pilot host set ${DEPLOYMENT_KEY}=${PILOT_DEPLOYMENT} in $ENV_FILE; never on a production host." >&2

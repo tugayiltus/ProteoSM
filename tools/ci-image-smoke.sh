@@ -7,7 +7,6 @@
 # deploy/certs/ only when none is there.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly PROJECT="proteosm-image-smoke"
 readonly HTTPS_PORT=9543

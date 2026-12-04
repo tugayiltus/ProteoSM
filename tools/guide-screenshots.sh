@@ -11,7 +11,6 @@
 # Uses API port 5313 and preview port 5312; both must be free (tools/e2e.sh and tools/perf-measure.sh use the same ports).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly DB_HOST="${PROTEOSM_DB_HOST:-localhost}"
 readonly DB_NAME="${PROTEOSM_DB_NAME:-proteosm_pilot}"

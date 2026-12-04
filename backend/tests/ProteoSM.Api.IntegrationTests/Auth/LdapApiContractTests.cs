@@ -20,7 +20,7 @@ public sealed class LdapApiContractTests(LdapContractFixture fixture) : IClassFi
     private const string LdapLoginPath = "/api/v1/auth/login/ldap";
     private const string MethodPath = "/api/v1/auth/method";
     private const string LdapMethod = "ldap";
-    private const string AdminEmail = "yonetici@proteone-test.example";
+    private const string AdminEmail = "yonetici@proteosm-test.example";
     private const string WrongPassword = "yanlis-sifre";
     private const string NoDirectory = "No test directory configured (tools/directory-contract-test.sh).";
     private const int LockThreshold = 5;

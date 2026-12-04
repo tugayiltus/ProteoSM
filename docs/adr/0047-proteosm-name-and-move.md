@@ -77,3 +77,7 @@ Clarifications after the final review:
 - Backup retention (commit `a6e9d22b`) never deletes `proteone-` archives; they are the rollback copy.
 - The environment fallback also covers `PROTEONE_API_URL` in `frontend/vite.config.ts`.
 - Local development: `tools/db-up.sh` creates an empty `proteosm_dev`; data in `proteone_dev` is not carried over.
+
+## Amendment 2026-12-04
+
+The compatibility names and the move tools of this decision are removed by ADR-0058: no installation under an earlier name exists. The product name decision stays.

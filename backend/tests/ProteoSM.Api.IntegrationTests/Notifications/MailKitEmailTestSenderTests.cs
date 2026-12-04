@@ -49,7 +49,7 @@ public sealed class MailKitEmailTestSenderTests : IDisposable
     private static MailKitEmailTestSender SmtpSender() => new(new FixedOptionsMonitor(new EmailOptions
     {
         Mode = EmailModes.Smtp,
-        From = "Env <env@proteone.local>",
+        From = "Env <env@proteosm.local>",
         Smtp = new SmtpOptions { TimeoutSeconds = TimeoutSeconds },
     }));
 
@@ -247,7 +247,7 @@ public sealed class MailKitEmailTestSenderTests : IDisposable
         var sender = new MailKitEmailTestSender(new FixedOptionsMonitor(new EmailOptions
         {
             Mode = EmailModes.Pickup,
-            From = "Env <env@proteone.local>",
+            From = "Env <env@proteosm.local>",
             PickupFolder = _pickupFolder,
         }));
 

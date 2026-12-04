@@ -6,7 +6,7 @@ namespace ProteoSM.Infrastructure.Security;
 
 internal sealed class MonitoringSecretProtector(IDataProtectionProvider provider) : IMonitoringSecretProtector
 {
-    public const string Purpose = "Proteone.MonitoringSecret";
+    public const string Purpose = "ProteoSM.MonitoringSecret";
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);
 

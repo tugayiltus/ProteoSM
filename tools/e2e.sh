@@ -2,7 +2,6 @@
 # E2E: for each Playwright project, recreate proteosm_e2e, create the first admin, start API + preview, run the suite.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly DB_HOST="${PROTEOSM_DB_HOST:-localhost}"
 readonly DB_NAME="proteosm_e2e"

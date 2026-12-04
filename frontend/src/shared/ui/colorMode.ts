@@ -9,7 +9,7 @@ export type ColorMode = (typeof COLOR_MODES)[number];
 export type ResolvedMode = Exclude<ColorMode, 'auto'>;
 
 /** Mirrored in the pre-paint script in `index.html`; a test keeps the two equal. */
-export const COLOR_MODE_STORAGE_KEY = 'proteone-theme';
+export const COLOR_MODE_STORAGE_KEY = 'proteosm-theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 const DEFAULT_MODE: ColorMode = 'auto';
 

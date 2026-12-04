@@ -5,7 +5,6 @@
 # tools/docker-build.sh and a certificate pair in deploy/certs/. Writes docs/release/restore-drill.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source tools/lib/product-env.sh
 
 readonly SOURCE_PROJECT="proteosm-drill-source"
 readonly TARGET_PROJECT="proteosm-drill-target"

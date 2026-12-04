@@ -20,7 +20,7 @@ public sealed class ActiveSmtpEndpointProviderTests(FakeClockApiFactory factory)
 {
     private const string EnvironmentHost = "env.example";
     private const int EnvironmentPort = 2525;
-    private const string EnvironmentFrom = "Env <env@proteone.local>";
+    private const string EnvironmentFrom = "Env <env@proteosm.local>";
     private const string PanelHost = "smtp.sirket.local";
     private const string PanelAddress = "destek@sirket.com";
     private const string PanelName = "ProteoSM Destek";
@@ -87,7 +87,7 @@ public sealed class ActiveSmtpEndpointProviderTests(FakeClockApiFactory factory)
         Assert.Equal(EnvironmentHost, endpoint.Host);
         Assert.Equal(EnvironmentPort, endpoint.Port);
         Assert.Equal(SecureSocketOptions.Auto, endpoint.Socket);
-        Assert.Equal("env@proteone.local", endpoint.From.Address);
+        Assert.Equal("env@proteosm.local", endpoint.From.Address);
         Assert.False(endpoint.CheckTarget);
     }
 

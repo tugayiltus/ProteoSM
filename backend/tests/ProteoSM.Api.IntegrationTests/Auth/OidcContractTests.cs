@@ -34,15 +34,15 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     private const string NoServer = "No local OIDC server configured (tools/directory-contract-test.sh).";
 
     // Client ids and identities shaped by the oidc service's JSON_CONFIG in deploy/test-directory/compose.yaml.
-    private const string MemberClient = "proteone-member";
-    private const string OtherTenantClient = "proteone-other-tenant";
-    private const string ForeignDomainClient = "proteone-foreign-domain";
-    private const string MemberEmail = "deniz.test@proteone-test.example";
+    private const string MemberClient = "proteosm-member";
+    private const string OtherTenantClient = "proteosm-other-tenant";
+    private const string ForeignDomainClient = "proteosm-foreign-domain";
+    private const string MemberEmail = "deniz.test@proteosm-test.example";
     private const string ForeignDomainEmail = "deniz.test@baska-alan.example";
-    private const string AllowedDomain = "proteone-test.example";
+    private const string AllowedDomain = "proteosm-test.example";
     private const string ForeignDomain = "baska-alan.example";
     private const string ClientSecret = "test-client-secret";
-    private const string AdminEmail = "yonetici@proteone-test.example";
+    private const string AdminEmail = "yonetici@proteosm-test.example";
 
     /// <summary>Nothing listens on port 1 (tcpmux) on a developer machine: the connection is refused at once.</summary>
     private static readonly Uri WrongAuthority = new("http://127.0.0.1:1/");
@@ -62,7 +62,7 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
-    public async Task A_member_signs_in_with_the_code_flow_and_pkce_and_holds_a_proteone_session()
+    public async Task A_member_signs_in_with_the_code_flow_and_pkce_and_holds_a_proteosm_session()
     {
         var factory = Factory();
         await UseEntraAsync(factory, MemberClient);
@@ -85,7 +85,7 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
 
         await AssertRefusedAsync(factory);
 
-        var token = AssertValidTokenRefusedByProteone(factory);
+        var token = AssertValidTokenRefusedByProteoSM(factory);
         var tenant = token.FindFirst(EntraIdentityMapper.TenantClaim)?.Value;
         Assert.NotNull(tenant);
         Assert.NotEqual(factory.OidcServer.Tenant, tenant, StringComparer.OrdinalIgnoreCase);
@@ -103,7 +103,7 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
 
         await AssertRefusedAsync(factory);
 
-        var token = AssertValidTokenRefusedByProteone(factory);
+        var token = AssertValidTokenRefusedByProteoSM(factory);
         Assert.Equal(factory.OidcServer.Tenant, token.FindFirst(EntraIdentityMapper.TenantClaim)?.Value, StringComparer.OrdinalIgnoreCase);
         // The domain is the only fault: with that domain allowed, the same token would be accepted.
         Assert.Null(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [AllowedDomain]));
@@ -231,7 +231,7 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     /// The token passed the handler's validation (signature, issuer, audience, nonce, PKCE redemption) and ProteoSM's own
     /// checks refused it. Any earlier failure, such as a broken token exchange, fails here instead of passing as a refusal.
     /// </summary>
-    private static ClaimsPrincipal AssertValidTokenRefusedByProteone(OidcContractFactory factory)
+    private static ClaimsPrincipal AssertValidTokenRefusedByProteoSM(OidcContractFactory factory)
     {
         Assert.Null(factory.Outcome.Failure);
         return Assert.IsType<ClaimsPrincipal>(factory.Outcome.ValidatedPrincipal);

@@ -7,8 +7,8 @@ namespace ProteoSM.Api.Security;
 
 internal static class SessionClaims
 {
-    public const string SecurityStamp = "proteone:security_stamp";
-    public const string MustChangePassword = "proteone:must_change_password";
+    public const string SecurityStamp = "proteosm:security_stamp";
+    public const string MustChangePassword = "proteosm:must_change_password";
 
     public static ClaimsPrincipal CreatePrincipal(SessionUser session)
     {

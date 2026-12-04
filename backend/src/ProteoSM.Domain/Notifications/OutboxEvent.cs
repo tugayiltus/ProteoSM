@@ -61,7 +61,7 @@ public sealed class OutboxEvent
     /// account-link token with a protector created from this purpose; <c>EmailSender</c> unprotects it
     /// at send time with a protector created from the same purpose. One named constant so both sides can never drift.
     /// </summary>
-    public const string ProtectedSecretPurpose = "Tgysm.Notifications.AccountLinkToken";
+    public const string ProtectedSecretPurpose = "ProteoSM.Notifications.AccountLinkToken";
 
     private const string RoundTripDateFormat = "O";
 
