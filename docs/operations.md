@@ -1,6 +1,6 @@
 # ProteoSM Operator Manual
 
-For the person who installs, updates, backs up and restores a ProteoSM host. The stack is one Docker Compose project on one host (ADR-0024); backups and restore follow ADR-0025. End-user help is in [`docs/user-guides/`](user-guides/README.md).
+For the person who installs, updates, backs up and restores a ProteoSM host. The stack is one Docker Compose project on one host (ADR-0024); backups and restore follow ADR-0025. End-user help is in [`docs/user-guides/`](user-guides/README.md). A short Turkish walk-through of a first install is [`docs/installation-guide.md`](installation-guide.md).
 
 Every command below runs from the repository root on the host. `tools/compose.sh` is `docker compose -f deploy/compose.yaml --env-file deploy/.env`; any `docker compose` subcommand works through it.
 

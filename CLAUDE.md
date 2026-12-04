@@ -77,7 +77,7 @@ Run through `tools/` scripts.
 - `capabilities.md` — authoritative feature + tech-stack reference; ends with the `DOC-BASELINE` marker.
 - `SECURITY.md` — security policy and posture.
 - `docs/architecture.md` — C4 context + container diagrams (Mermaid).
-- `docs/operations.md` — operator manual (install, update/rollback, backup, restore, keys). `docs/release/` — acceptance, performance, restore-drill and rollback-drill evidence.
+- `docs/installation-guide.md` — Turkish installation guide (prepare, fill in, check). `docs/operations.md` — operator manual (install, update/rollback, backup, restore, keys). `docs/release/` — acceptance, performance, restore-drill and rollback-drill evidence.
 - User guide in `docs/user-guides/`. When asked to edit: update `PROGRESS.md`, regenerate `combined.md` / `combined.pdf` via `tools/build-user-guide.sh` (PDF only if a guide page changed; always A4).
 
 ## Session continuity & memory
