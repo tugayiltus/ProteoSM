@@ -13,10 +13,15 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
 - Host sizing after the pilot.
 - Signing off-server copies: `age` does not prove who wrote a copy (ADR-0057 risks). Open decision.
 
-## Queued (2026-12-04)
+## Done on 2026-12-04 (branch `feature/docs-and-speed`)
 
-1. User guide refresh: every page current, missing features and screenshots added, desktop screenshots only, no mobile sections.
-2. Installation guide for the operator: what is needed and which files and settings to fill in. Last, after the other work.
+- Test speed-up: API tests in 4 parallel collections, EF command log off (about 13 min to 8 min).
+- User guide refresh: desktop only, phone sections removed, new shots (rating, service options, change templates,
+  outage, inbound mail settings, login method), all 71 shots retaken; the pilot seed holds examples of those modules.
+- Installation guide for the operator: `docs/installation-guide.md` (Turkish).
+
+Nothing else is queued. Still without a guide shot: email previews, SLA escalation and service SLA targets, the
+Gelen e-postalar queue and bulk completion (`docs/user-guides/PROGRESS.md`).
 
 ## Open check
 
