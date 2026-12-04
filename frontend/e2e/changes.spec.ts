@@ -109,6 +109,7 @@ test('change: planned by one team, approved by a second admin, implemented acros
   await page.getByRole('button', { name: 'Kapat' }).click();
   const close = page.getByRole('dialog');
   await chooseOption(close, 'Sonuç', 'Başarılı');
+  await chooseOption(close, 'Değerlendirme sonucu', 'Plana uygun');
   await close.getByLabel('Doğrulama notu').fill('Tüm paylaşımlar açıldı');
   await close.getByRole('button', { name: 'Onayla' }).click();
   await expect(page.getByText('Kapalı').first()).toBeVisible();
