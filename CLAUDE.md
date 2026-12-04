@@ -36,6 +36,7 @@ Run through `tools/` scripts.
 - `tools/ci-image-smoke.sh` — CI step "Image smoke": starts the built images, migrate + health, prints timings and image sizes.
 - `tools/seed-pilot.sh [--fresh|--drop|--compose] [--scale <f>]` — pilot data (local `proteosm_pilot*` DB or deployed stack).
 - `tools/perf-measure.sh` (`PERF_PASSWORD`) — perf run, writes `docs/release/performance.md`.
+- `tools/load-pilot.sh` (`LOAD_PASSWORD`) — pilot capacity run (1x/2x/5x virtual users, burst, mail drain) on the local pilot DB, writes `docs/release/capacity.md`.
 - `tools/guide-screenshots.sh` (`GUIDE_PASSWORD`), `tools/build-user-guide.sh` — guide screenshots; `combined.md` + A4 `combined.pdf`.
 - `tools/ci-lint.sh` — actionlint on the workflows.
 - `tools/check-doc-paths.sh [file ...]` — every `tools/`/`deploy/` path named in the docs exists; run after doc edits.
