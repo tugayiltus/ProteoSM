@@ -30,7 +30,7 @@ public partial class _20261204105941_BackupAlerts : Migration
                 TemplateId,
                 "backup_failed",
                 "Yedekleme sorunu: {{backupJob}}",
-                "Sayın {{recipientName}},\n\n{{backupJob}} başarısız oldu veya zamanında çalışmadı.\nSon çalışma: {{lastRunAt}}\nHata: {{errorText}}\n\nAyrıntılar için: {{systemUrl}}",
+                "Sayın {{recipientName}},\n\n{{backupJob}} başarısız oldu veya zamanında çalışmadı.\nSon çalışma: {{lastRunAt}}\nHata: {{errorText}}\n\nAyrıntılar için: {{systemUrl}}\n\nProteoSM by ProteONE",
                 SystemSeedActor,
                 SeedTimestamp,
             });
