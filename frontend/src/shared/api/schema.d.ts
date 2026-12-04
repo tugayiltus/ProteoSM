@@ -16636,7 +16636,7 @@ export interface components {
         /** @enum {unknown} */
         InboundMessageStatus: "applied" | "review" | "dropped" | "attached" | "discarded";
         /** @enum {unknown} */
-        InboundReviewReason: "unknown_sender" | "no_ticket" | "not_requester" | "ticket_closed" | "suspicious" | "empty_body" | "too_large" | "auto_reply" | null;
+        InboundReviewReason: "unknown_sender" | "no_ticket" | "not_requester" | "ticket_closed" | "suspicious" | "empty_body" | "too_large" | "auto_reply" | "not_verified" | null;
         JsonElement: unknown;
         KeyValuePairOfstringAndStringValues: {
             key: null | string;

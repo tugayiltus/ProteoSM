@@ -8,6 +8,7 @@ using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Features.Email.Inbound;
 using ProteoSM.Domain.Email;
 using ProteoSM.Domain.Notifications;
+using ProteoSM.Domain.Organization;
 using ProteoSM.Domain.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Notifications;
@@ -64,6 +65,18 @@ public sealed class InboundMailTests(ApiFactory factory) : IAsyncLifetime
         return await db.TicketComments.Where(c => c.TicketId == ticketId).ToListAsync(Ct);
     }
 
+    /// <summary>Stores an outgoing mail to one user, so a reply can answer its Message-ID.</summary>
+    private async Task<string> SentToAsync(JsonElement ticket, Guid userId, string address)
+    {
+        await using var db = factory.Database.CreateDbContext();
+        var outbox = OutboxEvent.Create(NotificationEventTypes.PublicReply, ticket.GetProperty("id").GetGuid(), null, "{}", null, DateTimeOffset.UtcNow);
+        var delivery = EmailDelivery.Create(outbox.Id, new Recipient(userId, address, "Ayşe"), NotificationEventTypes.PublicReply, "s", "b", DateTimeOffset.UtcNow);
+        db.OutboxEvents.Add(outbox);
+        db.EmailDeliveries.Add(delivery);
+        await db.SaveChangesAsync(Ct);
+        return OutgoingMessageId.For(delivery.Id);
+    }
+
     private async Task<InboundMessage> StoredAsync()
     {
         await using var db = factory.Database.CreateDbContext();
@@ -71,49 +84,48 @@ public sealed class InboundMailTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Requester_reply_with_the_number_in_the_subject_becomes_a_public_comment_without_the_quoted_history()
+    public async Task Requester_reply_to_an_outgoing_mail_becomes_a_public_comment_without_the_quoted_history()
     {
         var world = await TicketWorld.CreateAsync(factory);
-        var number = TicketWorld.NumberOf(await TicketWorld.CreateIncidentAsync(world.Employee));
+        var incident = await TicketWorld.CreateIncidentAsync(world.Employee);
+        var number = TicketWorld.NumberOf(incident);
+        var sent = await SentToAsync(incident, world.EmployeeUser.Id, RequesterAddress);
 
-        var status = await ProcessAsync(Mail(RequesterAddress, $"Ynt: [{number}] Yazıcı çalışmıyor", $"{Reply}\n\n> Eski mesaj"));
+        var status = await ProcessAsync(Mail(RequesterAddress, "Ynt: Talebiniz yanıtlandı", $"{Reply}\n\n> Eski mesaj", inReplyTo: sent));
 
         Assert.Equal(InboundMessageStatus.Applied, status);
         var comment = Assert.Single(await CommentsAsync(number));
         Assert.Equal((Reply, Visibility.Public, world.EmployeeUser.Id), (comment.Body, comment.Visibility, comment.AuthorId));
         await using var db = factory.Database.CreateDbContext();
-        Assert.True(await db.OutboxEvents.AnyAsync(e => e.EventType == NotificationEventTypes.PublicReply && e.TicketId == comment.TicketId, Ct));
+        // One event is the stored outgoing mail; the reply adds the second.
+        Assert.Equal(2, await db.OutboxEvents.CountAsync(e => e.EventType == NotificationEventTypes.PublicReply && e.TicketId == comment.TicketId, Ct));
     }
 
     [Fact]
-    public async Task Reply_to_an_outgoing_mail_finds_the_ticket_through_In_Reply_To()
+    public async Task The_number_in_the_subject_alone_does_not_prove_the_sender_so_the_mail_goes_to_review()
     {
         var world = await TicketWorld.CreateAsync(factory);
         var incident = await TicketWorld.CreateIncidentAsync(world.Employee);
         var number = TicketWorld.NumberOf(incident);
-        Guid deliveryId;
-        await using (var db = factory.Database.CreateDbContext())
-        {
-            var outbox = OutboxEvent.Create(NotificationEventTypes.PublicReply, incident.GetProperty("id").GetGuid(), null, "{}", null, DateTimeOffset.UtcNow);
-            var delivery = EmailDelivery.Create(outbox.Id, new Recipient(world.EmployeeUser.Id, RequesterAddress, "Ayşe"), NotificationEventTypes.PublicReply, "s", "b", DateTimeOffset.UtcNow);
-            db.OutboxEvents.Add(outbox);
-            db.EmailDeliveries.Add(delivery);
-            await db.SaveChangesAsync(Ct);
-            deliveryId = delivery.Id;
-        }
+        var sentToSomeoneElse = await SentToAsync(incident, world.DeskUser.Id, "desk@example.com");
 
-        var status = await ProcessAsync(Mail(RequesterAddress, "Ynt: Talebiniz yanıtlandı", inReplyTo: OutgoingMessageId.For(deliveryId)));
+        var subjectOnly = await ProcessAsync(Mail(RequesterAddress, $"Ynt: [{number}] Yazıcı çalışmıyor"));
+        var otherReply = await ProcessAsync(Mail(RequesterAddress, $"Ynt: [{number}]", inReplyTo: sentToSomeoneElse));
 
-        Assert.Equal(InboundMessageStatus.Applied, status);
-        Assert.Single(await CommentsAsync(number));
+        Assert.Equal((InboundMessageStatus.Review, InboundMessageStatus.Review), (subjectOnly, otherReply));
+        await using var db = factory.Database.CreateDbContext();
+        var stored = await db.InboundMessages.Select(m => new { m.Reason, m.TicketId }).ToListAsync(Ct);
+        Assert.All(stored, m => Assert.Equal((InboundReviewReason.NotVerified, incident.GetProperty("id").GetGuid()), (m.Reason!.Value, m.TicketId!.Value)));
+        Assert.Empty(await CommentsAsync(number));
     }
 
     [Fact]
     public async Task The_same_message_twice_is_stored_and_applied_once()
     {
         var world = await TicketWorld.CreateAsync(factory);
-        var number = TicketWorld.NumberOf(await TicketWorld.CreateIncidentAsync(world.Employee));
-        var mail = Mail(RequesterAddress, $"Ynt: {number}");
+        var incident = await TicketWorld.CreateIncidentAsync(world.Employee);
+        var number = TicketWorld.NumberOf(incident);
+        var mail = Mail(RequesterAddress, $"Ynt: {number}", inReplyTo: await SentToAsync(incident, world.EmployeeUser.Id, RequesterAddress));
 
         var first = await ProcessAsync(mail);
         var second = await ProcessAsync(mail with { Uid = mail.Uid + 1000 });
@@ -191,6 +203,31 @@ public sealed class InboundMailTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Intake_staff_never_see_a_message_about_a_ticket_outside_their_scope_and_employees_in_the_team_get_nothing()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var incident = await TicketWorld.CreateIncidentAsync(world.Employee);
+        var ticketId = incident.GetProperty("id").GetGuid();
+        await using (var db = factory.Database.CreateDbContext())
+        {
+            await db.Tickets.Where(t => t.Id == ticketId).ExecuteUpdateAsync(u => u.SetProperty(t => t.TeamId, world.FieldTeam.Id), Ct);
+            db.TeamMemberships.Add(TeamMembership.Create(world.ServiceDesk.Id, world.EmployeeUser.Id, DateTimeOffset.UtcNow));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await ProcessAsync(Mail(OtherAddress, $"Ynt: {TicketWorld.NumberOf(incident)}"));
+        var messageId = (await StoredAsync()).Id;
+
+        var desk = await TicketWorld.ReadAsync(world.Desk, QueuePath);
+        using var deskDetail = await world.Desk.GetAsync($"{QueuePath}/{messageId}");
+        using var employee = await world.Employee.GetAsync(QueuePath);
+        var admin = await TicketWorld.ReadAsync(world.Admin, QueuePath);
+
+        Assert.Equal((0, HttpStatusCode.NotFound, HttpStatusCode.NotFound, 1),
+            (desk.GetProperty("totalCount").GetInt32(), deskDetail.StatusCode, employee.StatusCode, admin.GetProperty("totalCount").GetInt32()));
+    }
+
+    [Fact]
     public async Task Attach_adds_an_internal_note_by_the_staff_member_and_closes_the_item()
     {
         var world = await TicketWorld.CreateAsync(factory);
@@ -250,8 +287,9 @@ public sealed class InboundMailTests(ApiFactory factory) : IAsyncLifetime
     public async Task Reader_does_nothing_while_off_and_files_unseen_messages_when_on()
     {
         var world = await TicketWorld.CreateAsync(factory);
-        var number = TicketWorld.NumberOf(await TicketWorld.CreateIncidentAsync(world.Employee));
-        factory.InboundMailbox.Unseen.Add(Mail(RequesterAddress, $"Ynt: {number}"));
+        var incident = await TicketWorld.CreateIncidentAsync(world.Employee);
+        var number = TicketWorld.NumberOf(incident);
+        factory.InboundMailbox.Unseen.Add(Mail(RequesterAddress, $"Ynt: {number}", inReplyTo: await SentToAsync(incident, world.EmployeeUser.Id, RequesterAddress)));
 
         Assert.Equal(0, await ReadAsync());
         Assert.Single(factory.InboundMailbox.Unseen);

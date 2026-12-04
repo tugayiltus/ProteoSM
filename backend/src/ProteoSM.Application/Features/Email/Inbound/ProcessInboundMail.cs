@@ -86,7 +86,7 @@ public sealed class ProcessInboundMailHandler(IAppDbContext db, INotificationOut
             return;
         }
 
-        var ticket = await FindTicketAsync(mail, cancellationToken);
+        var (ticket, verified) = await FindTicketAsync(mail, sender.Id, cancellationToken);
         if (ticket is null)
         {
             message.ToReview(InboundReviewReason.NoTicket, sender.Id, null);
@@ -98,6 +98,10 @@ public sealed class ProcessInboundMailHandler(IAppDbContext db, INotificationOut
         else if (ticket.Status is TicketStatus.Completed or TicketStatus.Cancelled)
         {
             message.ToReview(InboundReviewReason.TicketClosed, sender.Id, ticket.Id);
+        }
+        else if (!verified)
+        {
+            message.ToReview(InboundReviewReason.NotVerified, sender.Id, ticket.Id);
         }
         else if (string.IsNullOrEmpty(message.Body))
         {
@@ -123,24 +127,27 @@ public sealed class ProcessInboundMailHandler(IAppDbContext db, INotificationOut
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    /// <summary>The ticket number in the subject first, else the outgoing mail the message answers.</summary>
-    private async Task<Ticket?> FindTicketAsync(InboundMail mail, CancellationToken cancellationToken)
+    /// <summary>
+    /// A reply to an outgoing mail sent to the sender is verified: only that user received its Message-ID. The ticket
+    /// number in the subject alone finds the ticket but proves nothing, because anyone can write it.
+    /// </summary>
+    private async Task<(Ticket? Ticket, bool Verified)> FindTicketAsync(InboundMail mail, Guid senderId, CancellationToken cancellationToken)
     {
-        if (InboundMailRules.FindTicketNumber(mail.Subject) is { } number)
-        {
-            return await db.Tickets.SingleOrDefaultAsync(t => t.Number == number, cancellationToken);
-        }
-
         var deliveryIds = OutgoingMessageId.ParseAll(mail.InReplyTo).Concat(OutgoingMessageId.ParseAll(mail.References)).Distinct().ToList();
-        if (deliveryIds.Count == 0)
+        if (deliveryIds.Count > 0)
         {
-            return null;
+            var ticketId = await db.EmailDeliveries.AsNoTracking()
+                .Where(d => deliveryIds.Contains(d.Id) && d.RecipientUserId == senderId)
+                .Join(db.OutboxEvents, d => d.OutboxId, o => o.Id, (_, o) => o.TicketId)
+                .FirstOrDefaultAsync(id => id != null, cancellationToken);
+            if (ticketId is not null)
+            {
+                return (await db.Tickets.SingleAsync(t => t.Id == ticketId, cancellationToken), true);
+            }
         }
 
-        var ticketId = await db.EmailDeliveries.AsNoTracking()
-            .Where(d => deliveryIds.Contains(d.Id))
-            .Join(db.OutboxEvents, d => d.OutboxId, o => o.Id, (_, o) => o.TicketId)
-            .FirstOrDefaultAsync(id => id != null, cancellationToken);
-        return ticketId is null ? null : await db.Tickets.SingleOrDefaultAsync(t => t.Id == ticketId, cancellationToken);
+        return InboundMailRules.FindTicketNumber(mail.Subject) is { } number
+            ? (await db.Tickets.SingleOrDefaultAsync(t => t.Number == number, cancellationToken), false)
+            : (null, false);
     }
 }

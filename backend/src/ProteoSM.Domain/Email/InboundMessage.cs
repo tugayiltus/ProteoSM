@@ -34,6 +34,12 @@ public enum InboundReviewReason
     EmptyBody,
     TooLarge,
     AutoReply,
+
+    /// <summary>
+    /// The ticket was found only by the number in the subject. A From address is easy to forge, so only a reply to an
+    /// outgoing mail sent to that user proves the sender (ADR-0056).
+    /// </summary>
+    NotVerified,
 }
 
 /// <summary>The envelope values of a message. <paramref name="Key"/> is the duplicate key from <see cref="InboundMailRules.MessageKey"/>.</summary>

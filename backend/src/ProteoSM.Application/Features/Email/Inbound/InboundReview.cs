@@ -71,23 +71,37 @@ internal sealed class DiscardInboundMessageValidator : AbstractValidator<Discard
     public DiscardInboundMessageValidator() => RuleFor(c => c.Note).NotEmpty().MaximumLength(InboundMessage.DiscardNoteMaxLength);
 }
 
-/// <summary>Admins and members of the default intake team work the review queue (owner decision); others get not found.</summary>
-public sealed class InboundReviewAccess(IAppDbContext db, ICurrentActor actor)
+/// <summary>
+/// Admins and active IT staff in the default intake team work the review queue (owner decision); others get not found.
+/// IT staff see a message only when it has no ticket or its ticket is in their scope, so ticket numbers and notes do not leak.
+/// </summary>
+public sealed class InboundReviewAccess(IAppDbContext db, ICurrentActor actor, TicketScope scope)
 {
-    public async Task<bool> CanReviewAsync(CancellationToken cancellationToken)
+    public async Task<TicketViewer> RequireAsync(CancellationToken cancellationToken)
     {
         if (actor.UserId is not { } userId)
         {
-            return false;
+            throw new NotFoundException(AuditEntityTypes.InboundMessage);
         }
 
-        var role = await db.Users.Where(u => u.Id == userId).Select(u => u.Role).SingleAsync(cancellationToken);
-        return role == UserRole.Admin
-            || await db.TeamMemberships.AnyAsync(m => m.UserId == userId && db.Teams.Any(t => t.Id == m.TeamId && t.IsDefaultIntake), cancellationToken);
+        var user = await db.Users.Where(u => u.Id == userId).Select(u => new { u.Role, u.IsActive }).SingleAsync(cancellationToken);
+        var allowed = user.IsActive && (user.Role == UserRole.Admin
+            || (user.Role == UserRole.ItStaff
+                && await db.TeamMemberships.AnyAsync(m => m.UserId == userId && db.Teams.Any(t => t.Id == m.TeamId && t.IsDefaultIntake), cancellationToken)));
+        return allowed ? await scope.ViewerAsync(cancellationToken) : throw new NotFoundException(AuditEntityTypes.InboundMessage);
     }
 
-    public async Task<Guid> RequireAsync(CancellationToken cancellationToken) =>
-        await CanReviewAsync(cancellationToken) ? actor.UserId!.Value : throw new NotFoundException(AuditEntityTypes.InboundMessage);
+    public IQueryable<InboundMessage> Messages(TicketViewer viewer)
+    {
+        var messages = db.InboundMessages.Where(m => m.Status != InboundMessageStatus.Dropped);
+        if (viewer.Role == UserRole.Admin)
+        {
+            return messages;
+        }
+
+        var visible = scope.Visible(viewer);
+        return messages.Where(m => m.TicketId == null || visible.Any(t => t.Id == m.TicketId));
+    }
 }
 
 public sealed class InboundReviewQueries(IAppDbContext db, InboundReviewAccess access)
@@ -95,11 +109,11 @@ public sealed class InboundReviewQueries(IAppDbContext db, InboundReviewAccess a
     /// <summary>Waiting messages by default; dropped messages are only counted, never listed.</summary>
     public async Task<PagedResult<InboundMessageItem>> ListAsync(ListInboundMessagesQuery query, CancellationToken cancellationToken)
     {
-        await access.RequireAsync(cancellationToken);
+        var viewer = await access.RequireAsync(cancellationToken);
         var status = query.Status ?? InboundMessageStatus.Review;
         var page = query.Paging.NormalizedPage;
         var size = query.Paging.NormalizedPageSize;
-        var rows = db.InboundMessages.AsNoTracking().Where(m => m.Status == status && m.Status != InboundMessageStatus.Dropped);
+        var rows = access.Messages(viewer).AsNoTracking().Where(m => m.Status == status);
         var total = await rows.CountAsync(cancellationToken);
         var items = await rows
             .OrderByDescending(m => m.ReceivedAt)
@@ -114,9 +128,9 @@ public sealed class InboundReviewQueries(IAppDbContext db, InboundReviewAccess a
 
     public async Task<InboundMessageDetail> GetAsync(Guid id, CancellationToken cancellationToken)
     {
-        await access.RequireAsync(cancellationToken);
-        return await db.InboundMessages.AsNoTracking()
-            .Where(m => m.Id == id && m.Status != InboundMessageStatus.Dropped)
+        var viewer = await access.RequireAsync(cancellationToken);
+        return await access.Messages(viewer).AsNoTracking()
+            .Where(m => m.Id == id)
             .Select(m => new InboundMessageDetail(m.Id, m.FromAddress, m.FromName,
                 db.Users.Where(u => u.Id == m.SenderUserId).Select(u => u.FirstName + " " + u.LastName).FirstOrDefault(),
                 m.Subject, m.ReceivedAt, m.Status, m.Reason,
@@ -139,8 +153,9 @@ public sealed class AttachInboundMessageHandler(
     public async Task<InboundMessageDetail> HandleAsync(AttachInboundMessageCommand command, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
-        var staffId = await access.RequireAsync(cancellationToken);
-        var message = await db.InboundMessages.SingleOrDefaultAsync(m => m.Id == command.Id && m.Status != InboundMessageStatus.Dropped, cancellationToken)
+        var viewer = await access.RequireAsync(cancellationToken);
+        var staffId = viewer.UserId;
+        var message = await access.Messages(viewer).SingleOrDefaultAsync(m => m.Id == command.Id, cancellationToken)
             ?? throw new NotFoundException(AuditEntityTypes.InboundMessage);
         db.SetExpectedVersion(message, command.Version);
         var (ticket, _) = await scope.LoadForWorkAsync(command.TicketNumber, cancellationToken);
@@ -165,8 +180,9 @@ public sealed class DiscardInboundMessageHandler(
     public async Task<InboundMessageDetail> HandleAsync(DiscardInboundMessageCommand command, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
-        var staffId = await access.RequireAsync(cancellationToken);
-        var message = await db.InboundMessages.SingleOrDefaultAsync(m => m.Id == command.Id && m.Status != InboundMessageStatus.Dropped, cancellationToken)
+        var viewer = await access.RequireAsync(cancellationToken);
+        var staffId = viewer.UserId;
+        var message = await access.Messages(viewer).SingleOrDefaultAsync(m => m.Id == command.Id, cancellationToken)
             ?? throw new NotFoundException(AuditEntityTypes.InboundMessage);
         db.SetExpectedVersion(message, command.Version);
         message.Discard(command.Note, staffId, clock.GetUtcNow());
