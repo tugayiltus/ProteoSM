@@ -55,6 +55,14 @@ describe('SystemPage', () => {
     expect(screen.queryByRole('link', { name: 'Dışa aktarma işleri' })).not.toBeInTheDocument();
   });
 
+  it('links a failing mailbox reader to the inbound mail settings', async () => {
+    setup('degraded', [job('InboundMailReader', false, 'IMAP kapalı')]);
+    renderRoute('/admin/system');
+
+    expect(await screen.findByRole('link', { name: 'Gelen posta ayarlarını kontrol et' })).toHaveAttribute('href', '/admin/inbound-mail');
+    expect(screen.queryByRole('link', { name: 'Giden posta ayarlarını kontrol et' })).not.toBeInTheDocument();
+  });
+
   it('offers no review link while every job is healthy', async () => {
     setup('ok', [job('EmailSender', false)]);
     renderRoute('/admin/system');

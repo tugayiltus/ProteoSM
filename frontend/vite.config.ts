@@ -88,6 +88,7 @@ export default defineConfig({
             { name: 'feature-changes', test: /[\\/]src[\\/]features[\\/]changes[\\/]/, priority: 40 },
             { name: 'feature-problems', test: /[\\/]src[\\/]features[\\/]problems[\\/]/, priority: 40 },
             { name: 'feature-outages', test: /[\\/]src[\\/]features[\\/]outages[\\/]/, priority: 40 },
+            { name: 'feature-inbound-mail', test: /[\\/]src[\\/]features[\\/]inboundMail[\\/]/, priority: 40 },
             { name: 'feature-tasks', test: /[\\/]src[\\/]features[\\/]tasks[\\/]/, priority: 40 },
             { name: 'feature-search', test: /[\\/]src[\\/]features[\\/]search[\\/]/, priority: 40 },
             { name: 'feature-releases', test: /[\\/]src[\\/]features[\\/]releases[\\/]/, priority: 40 },

@@ -389,5 +389,68 @@
     "linked": "Bağlı",
     "showAll_one": "Tümünü göster ({{count}})",
     "showAll_other": "Tümünü göster ({{count}})"
+  },
+  "inboundMail": {
+    "intro": "Ortak posta kutusuna gelen ve bir kayda kendiliğinden eklenemeyen e-postalar burada bekler.",
+    "listCaption": "Gelen e-postalar",
+    "firstUse": "İncelenecek e-posta yok.",
+    "noAccess": "Bu kuyruğu yalnızca yöneticiler ve kayıt alan ekipteki IT personeli görür.",
+    "filters": {
+      "status": "Durum"
+    },
+    "statuses": {
+      "review": "İnceleme bekliyor",
+      "applied": "Kayda eklendi (yanıt)",
+      "attached": "Kayda not olarak eklendi",
+      "discarded": "Reddedildi"
+    },
+    "reasons": {
+      "unknown_sender": "Gönderen tanınmıyor",
+      "no_ticket": "Kayıt bulunamadı",
+      "not_requester": "Gönderen, kaydın talep sahibi değil",
+      "ticket_closed": "Kayıt kapalı",
+      "suspicious": "Şüpheli ileti",
+      "empty_body": "İleti boş",
+      "too_large": "İleti çok büyük",
+      "auto_reply": "Otomatik yanıt",
+      "not_verified": "Gönderen doğrulanamadı"
+    },
+    "columns": {
+      "from": "Gönderen",
+      "subject": "Konu",
+      "reason": "Neden",
+      "ticket": "Kayıt",
+      "receivedAt": "Geliş zamanı",
+      "status": "Durum"
+    },
+    "noSubject": "(Konu yok)",
+    "attachments_one": "{{count}} ek (eklenmedi)",
+    "attachments_other": "{{count}} ek (eklenmedi)",
+    "detail": {
+      "back": "Gelen e-postalara dön",
+      "details": "Bilgiler",
+      "from": "Gönderen",
+      "senderUser": "Kullanıcı",
+      "receivedAt": "Geliş zamanı",
+      "reason": "Neden",
+      "ticket": "Kayıt",
+      "handledBy": "İşlemi yapan",
+      "handledAt": "İşlem zamanı",
+      "discardNote": "Reddetme notu",
+      "body": "İleti",
+      "originalText": "Alıntılarla birlikte tam metin",
+      "noBody": "İletinin metni yok.",
+      "attachments": "Ekler"
+    },
+    "actions": {
+      "title": "İşlemler",
+      "attach": "Kayda ekle",
+      "attachHint": "İleti, kayda iç not olarak eklenir. Talep sahibi bu notu görmez.",
+      "ticketNumber": "Kayıt numarası",
+      "confirmAttach": "Ekle",
+      "discard": "Reddet",
+      "discardNote": "Neden reddediliyor?",
+      "confirmDiscard": "Reddet"
+    }
   }
 }

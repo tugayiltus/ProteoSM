@@ -767,7 +767,8 @@
       "title": "İncelemek için",
       "deliveries": "Başarısız e-posta teslimatları",
       "mailSettings": "Giden posta ayarlarını kontrol et",
-      "exports": "Dışa aktarma işleri"
+      "exports": "Dışa aktarma işleri",
+      "inboundMail": "Gelen posta ayarlarını kontrol et"
     }
   },
   "slaCalendar": {
@@ -1023,6 +1024,39 @@
       "tickets": "{{count}} açık olay ve talep",
       "changes": "{{count}} açık değişiklik",
       "problems": "{{count}} açık problem"
+    }
+  },
+  "inboundMailSettings": {
+    "intro": "Yanıtların okunduğu ortak posta kutusu. Talep sahibinin bir bildirim e-postasına verdiği yanıt kayda yorum olarak eklenir; diğer e-postalar incelemeye gider.",
+    "statusTitle": "Durum",
+    "settingsTitle": "Posta kutusu",
+    "enabled": "Okuma açık. Yeni e-postalar dakikada bir okunur.",
+    "disabled": "Okuma kapalı.",
+    "lastTestOk": "Son deneme başarılı ({{date}}).",
+    "lastTestFailed": "Son deneme başarısız ({{date}}).",
+    "enable": "Okumayı aç",
+    "disable": "Okumayı kapat",
+    "disableConfirm": "Posta kutusu okunmaz. Bekleyen e-postalar posta kutusunda kalır ve okuma açılınca alınır.",
+    "save": "Kaydet",
+    "saved": "Ayarlar kaydedildi.",
+    "test": "Bağlantıyı dene",
+    "testOk": "Bağlantı kuruldu, klasör açıldı.",
+    "testDetail": "Ayrıntı: {{detail}}",
+    "testNeedsSave": "Denemeden önce değişiklikleri kaydedin.",
+    "enableNeedsTest": "Okumayı açmak için önce bağlantıyı başarıyla deneyin.",
+    "passwordStored": "Kayıtlı şifre korunur",
+    "passwordHint": "Sunucu, port veya kullanıcı değişirse şifreyi yeniden girin.",
+    "fields": {
+      "host": "IMAP sunucusu",
+      "port": "Port",
+      "security": "Güvenlik",
+      "userName": "Kullanıcı adı",
+      "password": "Şifre",
+      "folder": "Klasör"
+    },
+    "securities": {
+      "ssl_tls": "SSL/TLS (genelde 993)",
+      "start_tls": "STARTTLS (genelde 143)"
     }
   }
 }

@@ -31,6 +31,7 @@ const META_SEPARATOR = ' · ';
 /** Job names as the worker reports them. */
 const EMAIL_JOBS: readonly string[] = ['OutboxDispatcher', 'EmailSender'];
 const EXPORT_JOB = 'ExportRunner';
+const INBOUND_MAIL_JOB = 'InboundMailReader';
 const FAILED_DELIVERIES_PATH = `${ROUTES.adminEmailDeliveries}?status=failed`;
 
 const hasProblem = (heartbeat: WorkerHeartbeatItem) => heartbeat.stale || heartbeat.lastError !== null;
@@ -41,7 +42,8 @@ function ReviewLinks({ jobs }: { jobs: readonly WorkerHeartbeatItem[] }) {
   const failing = jobs.filter(hasProblem);
   const mailFails = failing.some((job) => EMAIL_JOBS.includes(job.job));
   const exportsFail = failing.some((job) => job.job === EXPORT_JOB);
-  if (!mailFails && !exportsFail) {
+  const inboundFails = failing.some((job) => job.job === INBOUND_MAIL_JOB);
+  if (!mailFails && !exportsFail && !inboundFails) {
     return null;
   }
   return (
@@ -51,6 +53,7 @@ function ReviewLinks({ jobs }: { jobs: readonly WorkerHeartbeatItem[] }) {
         {mailFails && <Link href={FAILED_DELIVERIES_PATH}>{t('system.review.deliveries')}</Link>}
         {mailFails && <Link href={ROUTES.adminEmailSending}>{t('system.review.mailSettings')}</Link>}
         {exportsFail && <Link href={ROUTES.reportExports}>{t('system.review.exports')}</Link>}
+        {inboundFails && <Link href={ROUTES.adminInboundMail}>{t('system.review.inboundMail')}</Link>}
       </HStack>
     </VStack>
   );

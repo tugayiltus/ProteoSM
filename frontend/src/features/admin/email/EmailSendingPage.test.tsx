@@ -232,7 +232,7 @@ describe('EmailSendingPage', () => {
     const at = links.indexOf('Giden posta ayarları');
     expect(at).toBeGreaterThan(-1);
     expect(links[at - 1]).toBe('E-posta teslimatları');
-    expect(links[at + 1]).toBe('Genel ayarlar');
+    expect(links[at + 1]).toBe('Gelen posta ayarları');
     expect(within(nav).getByRole('link', { name: 'Giden posta ayarları' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 1, name: 'Giden posta ayarları' })).toBeInTheDocument();
   });

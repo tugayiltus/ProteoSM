@@ -15,6 +15,7 @@ export const ROUTES = {
   tasks: '/tasks',
   problems: '/problems',
   outages: '/outages',
+  inboundMail: '/inbound-mail',
   services: '/services',
   releases: '/releases',
   licences: '/licences',
@@ -47,6 +48,7 @@ export const ROUTES = {
   adminMonitoring: '/admin/monitoring',
   adminLoginMethod: '/admin/login-method',
   adminEmailSending: '/admin/email-sending',
+  adminInboundMail: '/admin/inbound-mail',
   adminSlaCalendar: '/admin/sla/calendar',
   adminSlaPolicy: '/admin/sla/policy',
   adminCategories: '/admin/categories',
@@ -71,6 +73,7 @@ export const ticketRatePath = (number: string) => `${ticketPath(number)}?${new U
 export const taskPath = (number: string) => `${ROUTES.tasks}/${number}`;
 export const servicePath = (id: string) => `${ROUTES.services}/${id}`;
 export const outagePath = (id: string) => `${ROUTES.outages}/${id}`;
+export const inboundMessagePath = (id: string) => `${ROUTES.inboundMail}/${id}`;
 /** Query parameters that open the admin announcement form prefilled ("Duyuru hazırla" on an outage, ADR-0054). */
 export const ANNOUNCEMENT_TITLE_PARAM = 'title';
 export const ANNOUNCEMENT_BODY_PARAM = 'body';
