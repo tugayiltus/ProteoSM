@@ -76,6 +76,7 @@ describe('LoginPage', () => {
       await user.type(screen.getByLabelText('Şifre'), 'AdŞifresi-2026');
       await user.click(screen.getByRole('button', { name: 'Giriş yap' }));
       await waitFor(() => expect(posted).toEqual({ identifier: 'ahmet.yilmaz', password: 'AdŞifresi-2026' }));
+      expect(await findAlert('Kullanıcı adı veya şifre hatalı.')).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'Şifremi unuttum' })).not.toBeInTheDocument();
     });
 

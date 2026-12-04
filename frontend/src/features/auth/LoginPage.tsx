@@ -19,7 +19,7 @@ import { Navigate, useLocation, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
 import { describeError } from '../../shared/api/errorMessage';
-import { ERROR_CODES } from '../../shared/api/errors';
+import { ApiError, ERROR_CODES } from '../../shared/api/errors';
 import { FormAlert } from '../../shared/feedback/FormAlert';
 import { FormTextInput } from '../../shared/form/formFields';
 import { AuthCard } from '../../shared/layout/AuthCard';
@@ -58,10 +58,13 @@ function PasswordForm({ mode }: { mode: 'local' | 'ldap' }) {
   const onSubmit = handleSubmit((values) =>
     mode === 'ldap' ? ldapLogin.mutate({ identifier: values.email, password: values.password }) : login.mutate(values),
   );
+  // The directory form asks for a user name, so the shared "e-posta" text would name the wrong field.
+  const isLdapWrongCredentials = mode === 'ldap' && active.error instanceof ApiError && active.error.code === ERROR_CODES.invalidCredentials;
+  const errorMessage = isLdapWrongCredentials ? t('login.ldapInvalidCredentials') : active.error ? describeError(active.error) : null;
   return (
     <form noValidate onSubmit={(event) => void onSubmit(event)}>
       <VStack gap={4}>
-        <FormAlert message={active.error ? describeError(active.error) : null} />
+        <FormAlert message={errorMessage} />
         {mode === 'ldap' ? (
           <FormTextInput control={control} name="email" label={t('login.identifier')} startIcon={Icons.user} autoComplete="username" description={t('login.identifierHint')} />
         ) : (
