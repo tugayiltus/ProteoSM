@@ -1,7 +1,7 @@
 # Restore drill
 
-Run by `tools/restore-drill.sh` on 2026-11-24T23:24:45Z at commit `dabbb59` (images `dabbb59`).
-Archive: `proteone-20261124-232315.tar.gz` (44K). Acceptance criterion 19 of `proteosm.md` §20; ADR-0025.
+Run by `tools/restore-drill.sh` on 2026-12-04T14:16:01Z at commit `63cc0d55` (images `63cc0d55`).
+Archive: `proteosm-20261204-141429.tar.gz` (52K). Acceptance criterion 19 of `proteosm.md` §20; ADR-0025.
 
 | Check | Expected | Actual | Result |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Archive: `proteone-20261124-232315.tar.gz` (44K). Acceptance criterion 19 of `pr
 | health | 200 | 200 | pass |
 | session from before the backup is still valid | 200 | 200 | pass |
 | attachment downloads with the same size | 2176 | 2176 | pass |
-| export file downloads with the same size | 7726 | 7726 | pass |
+| export file downloads with the same size | 7729 | 7729 | pass |
 | deactivated user cannot sign in | HTTP 401 auth.invalid_credentials | HTTP 401 auth.invalid_credentials | pass |
 | post-restore checks reported | 5 | 5 | pass |
 | post-restore check script (exit code) | 0 | 0 | pass |

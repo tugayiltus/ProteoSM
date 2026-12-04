@@ -27,3 +27,4 @@ Gelen e-postalar queue and bulk completion (`docs/user-guides/PROGRESS.md`).
 
 - One E2E run on 2026-11-25 stayed on the login page after a successful sign-in (`frontend/e2e/tasks.spec.ts`, `mobile-360`). Cause unknown; not seen since.
 - One full `tools/test.sh` run on 2026-12-04 failed `ReportsPage.test.tsx` "keeps the filter panel visible on every tab": the "Yeniden dene" button did not show within 3 s after ten tab changes. It passed alone three times and in a second full run. Load-dependent; watch for a repeat.
+- One full `tools/e2e.sh` run on 2026-12-04 failed `frontend/e2e/ratings.spec.ts` on `mobile-360`: the "Tamamla" dialog stayed open after "Onayla". The trace was lost; 16 repeated runs and the next full run passed. Cause unknown; keep the trace of the next failure.
