@@ -6,7 +6,7 @@ using static ProteoSM.Api.IntegrationTests.Services.ServiceWorld;
 
 namespace ProteoSM.Api.IntegrationTests.Services;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ServiceReadEndpointTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

@@ -13,7 +13,7 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// The step after Microsoft validated the token: the cookie must carry the ProteoSM session principal, never Microsoft's,
 /// and a refusal must end at the login page (ADR-0030).
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class EntraCallbackTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

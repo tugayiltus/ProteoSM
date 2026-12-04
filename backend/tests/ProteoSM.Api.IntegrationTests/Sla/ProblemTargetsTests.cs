@@ -9,7 +9,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Sla;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class ProblemTargetsTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string Path = "/api/v1/admin/sla/problem-targets";

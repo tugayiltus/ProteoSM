@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
 /// <summary>Outgoing mail settings in the admin panel: the password is write-only, activation needs a passing test.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class EmailSettingsTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SettingsPath = "/api/v1/admin/email-settings";

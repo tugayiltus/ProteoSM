@@ -19,7 +19,7 @@ using ProteoSM.Infrastructure.Reports;
 
 namespace ProteoSM.Api.IntegrationTests.Reports;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class ExportTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ReportsPath = "/api/v1/reports";

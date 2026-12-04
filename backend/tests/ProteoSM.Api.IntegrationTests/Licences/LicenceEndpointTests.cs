@@ -15,7 +15,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Licences;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class LicenceEndpointTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SoftwarePath = "/api/v1/software";

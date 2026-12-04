@@ -9,7 +9,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class UserAdminTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string UsersPath = "/api/v1/admin/users";

@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Assets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class AssetImportTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ImportPath = "/api/v1/assets/import";

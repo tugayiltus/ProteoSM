@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
 /// <summary>Settings of the shared mailbox (ADR-0056): TLS only, a passing test before use, the password never leaves.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class InboundMailSettingsTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SettingsPath = "/api/v1/admin/inbound-mail-settings";

@@ -5,7 +5,7 @@ using ProteoSM.Api.IntegrationTests.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Tasks;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class TaskScopeTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

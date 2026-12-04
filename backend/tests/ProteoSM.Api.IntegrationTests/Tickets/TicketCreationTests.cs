@@ -8,7 +8,7 @@ using ProteoSM.Domain.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class TicketCreationTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int ParallelCreators = 6;

@@ -9,7 +9,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Assets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class CatalogApiTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string BrandsPath = "/api/v1/admin/brands";

@@ -6,7 +6,7 @@ using ProteoSM.Domain.Changes;
 
 namespace ProteoSM.Api.IntegrationTests.Changes;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ChangeScopeTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

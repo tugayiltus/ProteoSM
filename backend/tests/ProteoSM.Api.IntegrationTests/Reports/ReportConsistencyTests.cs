@@ -18,7 +18,7 @@ namespace ProteoSM.Api.IntegrationTests.Reports;
 /// Every figure of every report equals the total of the drill-down behind it, for admin and for IT staff. The loops run over
 /// <see cref="ReportCatalog"/>, so a new metric is covered without touching this class.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class ReportConsistencyTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string DrilldownPath = "/api/v1/reports";

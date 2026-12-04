@@ -9,7 +9,7 @@ using ProteoSM.Domain.Services;
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
 /// <summary>Employee side of service options (ADR-0048): trimmed list, and requests created through an option.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ServiceOptionRequestTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string OptionsPath = "/api/v1/reference/service-options";

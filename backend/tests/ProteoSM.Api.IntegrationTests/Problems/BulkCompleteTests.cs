@@ -10,7 +10,7 @@ using ProteoSM.Domain.Notifications;
 
 namespace ProteoSM.Api.IntegrationTests.Problems;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class BulkCompleteTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string BulkSegment = "bulk-complete";

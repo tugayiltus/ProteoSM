@@ -6,7 +6,7 @@ using ProteoSM.Application.Features.Assets;
 
 namespace ProteoSM.Api.IntegrationTests.Assets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class AssetLabelTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string LabelsPath = "/api/v1/assets/labels";

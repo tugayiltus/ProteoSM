@@ -6,7 +6,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Reports;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ReportEndpointTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string IncidentsPath = "/api/v1/reports/incidents";

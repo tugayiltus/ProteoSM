@@ -12,7 +12,7 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// Acceptance criterion 1: an anonymous visitor cannot open an account. The only endpoints that skip the signed-in fallback
 /// policy are sign-in, password links, the CSRF token, health and the SPA/404 fallbacks; none of them creates a user.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class AnonymousAccessTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string UsersPath = "/api/v1/admin/users";

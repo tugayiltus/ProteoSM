@@ -5,7 +5,7 @@ using ProteoSM.Api.IntegrationTests.Infrastructure;
 namespace ProteoSM.Api.IntegrationTests.Hardening;
 
 /// <summary>The build has two entry pages on one origin (ADR-0038); a deep link or a reload reaches the right one.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class EntryPageTests(ApiFactory factory) : IDisposable
 {
     private const string UserEntry = "user entry";

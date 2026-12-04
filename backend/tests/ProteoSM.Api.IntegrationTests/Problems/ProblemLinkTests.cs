@@ -11,7 +11,7 @@ using ProteoSM.Domain.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Problems;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class ProblemLinkTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string TicketsSegment = "tickets";

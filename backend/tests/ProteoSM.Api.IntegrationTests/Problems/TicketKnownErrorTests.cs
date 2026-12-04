@@ -8,7 +8,7 @@ using ProteoSM.Domain.Knowledge;
 
 namespace ProteoSM.Api.IntegrationTests.Problems;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class TicketKnownErrorTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string KnownErrorsSegment = "known-errors";

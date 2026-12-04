@@ -12,7 +12,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Notifications;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ChangeNotificationTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);

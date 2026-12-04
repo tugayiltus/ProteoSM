@@ -5,7 +5,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Tasks;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class TaskConcurrencyTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int Attempts = 5;

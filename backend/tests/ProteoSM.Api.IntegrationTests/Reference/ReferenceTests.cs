@@ -5,7 +5,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Reference;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ReferenceTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string LocationsPath = "/api/v1/reference/locations";

@@ -14,7 +14,7 @@ namespace ProteoSM.Api.IntegrationTests.Notifications;
 /// Acceptance criterion 12: the outbox event commits with its change or not at all, and work left behind by a worker or an SMTP
 /// server that went away is picked up by the next run. Each job run uses its own scope, like a freshly started worker process.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class WorkerRestartTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int Batch = 50;

@@ -7,7 +7,7 @@ using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class TicketLinkTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

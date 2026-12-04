@@ -8,7 +8,7 @@ using ProteoSM.Domain.Tasks;
 
 namespace ProteoSM.Api.IntegrationTests.Tasks;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class TaskActionTests(ApiFactory factory) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

@@ -9,7 +9,7 @@ using ProteoSM.Domain.Tasks;
 
 namespace ProteoSM.Api.IntegrationTests.Tasks;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class TaskCreationTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

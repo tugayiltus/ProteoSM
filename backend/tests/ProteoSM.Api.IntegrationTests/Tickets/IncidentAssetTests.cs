@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class IncidentAssetTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string IncidentsPath = "/api/v1/tickets/incidents";

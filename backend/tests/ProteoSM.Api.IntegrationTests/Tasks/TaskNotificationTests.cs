@@ -7,7 +7,7 @@ using ProteoSM.Domain.Notifications;
 
 namespace ProteoSM.Api.IntegrationTests.Tasks;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class TaskNotificationTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);

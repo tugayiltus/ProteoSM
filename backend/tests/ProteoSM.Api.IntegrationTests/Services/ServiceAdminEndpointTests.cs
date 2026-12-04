@@ -11,7 +11,7 @@ using static ProteoSM.Api.IntegrationTests.Services.ServiceWorld;
 
 namespace ProteoSM.Api.IntegrationTests.Services;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ServiceAdminEndpointTests(ApiFactory factory) : IAsyncLifetime
 {
 

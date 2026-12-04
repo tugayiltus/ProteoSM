@@ -8,7 +8,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class DeactivationImpactApiTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string AdminPath = "/api/v1/admin";

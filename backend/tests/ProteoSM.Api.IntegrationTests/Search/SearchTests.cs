@@ -13,7 +13,7 @@ using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Api.IntegrationTests.Search;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class SearchTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SearchPath = "/api/v1/search";

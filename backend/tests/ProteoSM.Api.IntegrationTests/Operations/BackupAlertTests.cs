@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Operations;
 
 /// <summary>The backup container reports into worker_heartbeats; a failed or stale backup mails the active admins once per run (ADR-0057).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class BackupAlertTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string Instance = "backup";

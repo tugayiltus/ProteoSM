@@ -6,7 +6,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ChangePasswordTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ChangePasswordPath = "/api/v1/auth/change-password";

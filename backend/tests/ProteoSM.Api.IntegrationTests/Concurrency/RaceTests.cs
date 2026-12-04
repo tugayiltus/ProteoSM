@@ -7,7 +7,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Concurrency;
 
 /// <summary>Check-then-write rules must hold when two requests race (final review findings).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class RaceTests(ApiFactory factory)
 {
     private const int Rounds = 8;

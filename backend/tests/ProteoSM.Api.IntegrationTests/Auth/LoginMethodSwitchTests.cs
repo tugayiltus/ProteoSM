@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
 /// <summary>Testing, switching and the rules that follow the active login method (ADR-0030).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class LoginMethodSwitchTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SettingsPath = "/api/v1/admin/auth-settings";

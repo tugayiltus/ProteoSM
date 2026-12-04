@@ -5,7 +5,7 @@ using ProteoSM.Domain.Changes;
 
 namespace ProteoSM.Api.IntegrationTests.Changes;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class ChangeConflictTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string MailService = "Mail sunucusu";

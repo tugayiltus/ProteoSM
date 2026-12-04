@@ -7,7 +7,7 @@ using ProteoSM.Domain.Settings;
 
 namespace ProteoSM.Api.IntegrationTests.Reports;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class WarrantyReportTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly DateOnly Today = AssetReportFixture.Today;

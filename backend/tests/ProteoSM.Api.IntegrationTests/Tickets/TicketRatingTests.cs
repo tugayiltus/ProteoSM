@@ -27,7 +27,7 @@ internal static class TicketRatingSteps
         client.PutAsync(TicketWorld.PathOf(ticket, RatingAction), new { score, comment });
 }
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class TicketRatingTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int ParallelRounds = 10;

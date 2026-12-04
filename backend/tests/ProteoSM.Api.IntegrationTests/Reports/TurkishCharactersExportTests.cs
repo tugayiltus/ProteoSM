@@ -19,7 +19,7 @@ namespace ProteoSM.Api.IntegrationTests.Reports;
 /// Acceptance criterion 15: the Turkish letters <c>ç ğ ı İ ö ş ü</c> (and their other case) survive every way text enters or leaves
 /// the system as a file: CSV import, Excel export and the email body written to disk.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class TurkishCharactersExportTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string Letters = "ç ğ ı İ ö ş ü Ç Ğ I i Ö Ş Ü";

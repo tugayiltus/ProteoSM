@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ServiceOptionAdminTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string OptionsPath = "/api/v1/admin/service-options";

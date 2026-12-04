@@ -4,7 +4,7 @@ using ProteoSM.Api.IntegrationTests.Infrastructure;
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
 /// <summary>"Microsoft ile giriş yap" starts the OpenID Connect flow only while Entra is the login method (ADR-0030).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class EntraStartTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string StartPath = "/api/v1/auth/oidc/start";

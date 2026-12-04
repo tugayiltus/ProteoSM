@@ -11,7 +11,7 @@ using ProteoSM.Infrastructure.Persistence.Migrations;
 namespace ProteoSM.Api.IntegrationTests.Notifications;
 
 /// <summary>The completion email carries the rating link only for tickets the requester can rate.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class RatingLinkEmailTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);

@@ -7,7 +7,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Reports;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class OperationsReportTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly DateTimeOffset T0 = ReportFixture.T0;

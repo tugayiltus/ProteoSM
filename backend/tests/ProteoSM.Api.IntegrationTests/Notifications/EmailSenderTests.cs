@@ -19,7 +19,7 @@ namespace ProteoSM.Api.IntegrationTests.Notifications;
 /// terminal <c>failed</c> status, admin retry, pickup-mode file output, account-link secret/body clearing, safety
 /// under two concurrent sender runs, and that a decoupled SMTP outage never touches the triggering request.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class EmailSenderTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);

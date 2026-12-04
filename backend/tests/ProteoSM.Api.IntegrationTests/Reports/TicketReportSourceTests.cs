@@ -6,7 +6,7 @@ using ProteoSM.Domain.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Reports;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class TicketReportSourceTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int TargetMinutes = 60;

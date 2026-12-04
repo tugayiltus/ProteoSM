@@ -10,7 +10,7 @@ using ProteoSM.Domain.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Changes;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ChangeTicketLinkTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string TicketsSegment = "tickets";

@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Reports;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class TaskReportTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ReportsPath = "/api/v1/reports/tasks";

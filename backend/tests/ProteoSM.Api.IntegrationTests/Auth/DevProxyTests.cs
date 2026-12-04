@@ -5,7 +5,7 @@ using ProteoSM.Api.IntegrationTests.Infrastructure;
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
 /// <summary>Development runs the API on plain HTTP behind the Vite proxy, which marks requests as HTTPS.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class DevProxyTests(ApiFactory factory)
 {
     private const string ForwardedProtoHeader = "X-Forwarded-Proto";

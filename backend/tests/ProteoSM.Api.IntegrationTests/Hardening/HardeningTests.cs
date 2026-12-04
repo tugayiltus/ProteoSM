@@ -16,7 +16,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Hardening;
 
 /// <summary>Deferred review findings fixed before Phase 2.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class HardeningTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string NoStore = "no-store";

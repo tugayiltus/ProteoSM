@@ -4,7 +4,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Setup;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ResetPasswordCliTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int CliSuccess = 0;

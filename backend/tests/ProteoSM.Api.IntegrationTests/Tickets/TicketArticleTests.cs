@@ -9,7 +9,7 @@ using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class TicketArticleTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ArticlesSegment = "articles";

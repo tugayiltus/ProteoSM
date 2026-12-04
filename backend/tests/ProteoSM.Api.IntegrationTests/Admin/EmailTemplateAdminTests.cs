@@ -9,7 +9,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class EmailTemplateAdminTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string TemplatesPath = "/api/v1/admin/email-templates";

@@ -8,7 +8,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class LoginTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string Email = "employee@example.com";

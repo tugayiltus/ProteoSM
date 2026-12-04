@@ -16,7 +16,7 @@ namespace ProteoSM.Api.IntegrationTests.Notifications;
 /// Problem email events end to end: the action runs through the API, the outbox is dispatched and the assertions read the
 /// email deliveries (recipient and rendered text). Team: Desk (the actor), Colleague and Other in Servis Masası.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ProblemNotificationTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int Batch = 100;

@@ -8,7 +8,7 @@ using ProteoSM.Infrastructure.Persistence.PostMigration;
 namespace ProteoSM.Api.IntegrationTests.Assets;
 
 /// <summary>Every tag not yet in the ASSET-year-number format is renumbered once, after migrations (ADR-0029).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class AssetTagRenumberTests(ApiFactory factory) : IAsyncLifetime
 {
     private static readonly TimeZoneInfo Company = TimeZoneInfo.FindSystemTimeZoneById(AppOptions.DefaultTimeZone);

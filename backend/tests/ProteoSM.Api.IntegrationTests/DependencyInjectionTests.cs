@@ -3,7 +3,7 @@ using ProteoSM.Api.IntegrationTests.Infrastructure;
 
 namespace ProteoSM.Api.IntegrationTests;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class DependencyInjectionTests(ApiFactory factory)
 {
     private const string HandlerSuffix = "Handler";

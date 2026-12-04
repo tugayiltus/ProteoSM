@@ -23,7 +23,7 @@ using ProteoSM.Infrastructure.Persistence;
 namespace ProteoSM.Api.IntegrationTests.Setup;
 
 /// <summary>The <c>seed-pilot</c> command: refusal rules and a small-scale run through the application handlers.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class SeedPilotCommandTests(ApiFactory factory) : IAsyncLifetime
 {
     private const int CliSuccess = 0;

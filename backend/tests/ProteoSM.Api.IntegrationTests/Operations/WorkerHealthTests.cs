@@ -6,7 +6,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Operations;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class WorkerHealthTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string WorkersPath = "/api/v1/admin/system/workers";

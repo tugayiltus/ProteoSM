@@ -8,7 +8,7 @@ using ProteoSM.Domain.Problems;
 
 namespace ProteoSM.Api.IntegrationTests.Problems;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ProblemApiTests(ApiFactory factory) : IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await factory.ResetAsync();

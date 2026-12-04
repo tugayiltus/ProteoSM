@@ -7,7 +7,7 @@ using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class TicketStatusTests(ApiFactory factory) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

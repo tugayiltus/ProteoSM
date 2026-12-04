@@ -9,7 +9,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Sla;
 
 /// <summary>The global and per-team SLA escalation contacts (ADR-0051).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class EscalationContactTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SettingsPath = "/api/v1/admin/system-settings";

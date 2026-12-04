@@ -6,7 +6,7 @@ using ProteoSM.Domain.Common;
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
 /// <summary>Active Directory sign-in through the LDAP port (fake directory; ADR-0030).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string LdapLoginPath = "/api/v1/auth/login/ldap";

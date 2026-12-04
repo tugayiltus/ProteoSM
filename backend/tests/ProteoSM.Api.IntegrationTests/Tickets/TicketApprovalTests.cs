@@ -9,7 +9,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Tickets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class TicketApprovalTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string MyApprovalsPath = "/api/v1/approvals/mine";

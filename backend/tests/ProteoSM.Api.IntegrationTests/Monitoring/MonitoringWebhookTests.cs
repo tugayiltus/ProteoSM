@@ -19,7 +19,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Monitoring;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class MonitoringWebhookTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SourcesPath = "/api/v1/admin/monitoring-sources";

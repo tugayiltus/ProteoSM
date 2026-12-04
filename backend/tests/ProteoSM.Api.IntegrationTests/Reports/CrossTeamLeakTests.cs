@@ -16,7 +16,7 @@ namespace ProteoSM.Api.IntegrationTests.Reports;
 /// Excel exports. Both teams get the same mix of tickets (completed, breached, cancelled, held, claimed, reassigned, approved,
 /// rejected, related); the admin must see every foreign ticket on the same channels, so an empty result is not a silent pass.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class CrossTeamLeakTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ReportsPath = "/api/v1/reports";

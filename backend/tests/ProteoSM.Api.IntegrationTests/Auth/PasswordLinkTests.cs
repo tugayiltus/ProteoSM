@@ -16,7 +16,7 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// Account links (spec §4, ADR-0017): admin create/reset with <c>delivery</c>, <c>POST /auth/forgot-password</c> and
 /// <c>POST /auth/set-password</c> — single-use, time-limited, superseded by a newer link, no account enumeration.
 /// </summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class PasswordLinkTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string AdminEmail = "admin@example.com";

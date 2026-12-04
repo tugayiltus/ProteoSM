@@ -14,7 +14,7 @@ using ProteoSM.Domain.Tickets;
 namespace ProteoSM.Api.IntegrationTests.Notifications;
 
 /// <summary>Replies by email (ADR-0056): matched replies become comments, everything else waits in the review queue.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class InboundMailTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string QueuePath = "/api/v1/inbound-mail";

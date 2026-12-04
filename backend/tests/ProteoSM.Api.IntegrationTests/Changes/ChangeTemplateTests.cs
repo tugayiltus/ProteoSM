@@ -11,7 +11,7 @@ using ProteoSM.Infrastructure.Persistence;
 namespace ProteoSM.Api.IntegrationTests.Changes;
 
 /// <summary>Change templates (ADR-0055): admins keep them, staff copy them into a new change.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ChangeTemplateTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string AdminPath = "/api/v1/admin/change-templates";

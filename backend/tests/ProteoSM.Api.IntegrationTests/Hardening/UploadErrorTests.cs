@@ -8,7 +8,7 @@ using ProteoSM.Api.IntegrationTests.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Hardening;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection2.Name)]
 public sealed class UploadErrorTests(ApiFactory factory) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

@@ -6,7 +6,7 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Admin;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class LocationAdminTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string LocationsPath = "/api/v1/admin/locations";

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Infrastructure;
 
@@ -16,6 +17,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string TestingEnvironment = "Testing";
     public const string PublicBaseUrl = "http://localhost:5173";
     private const int GenerousLoginLimit = 10_000;
+    private const string EfCommandLogLevelKey = "Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command";
 
     public PostgresDatabase Database { get; } = new();
 
@@ -93,6 +95,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Security:SetPasswordPermitLimitPerMinute", SetPasswordPermitLimitPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("Security:MonitoringPermitLimitPerMinute", MonitoringPermitLimitPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("App:PublicBaseUrl", PublicBaseUrl);
+        // Every SQL command at Information level filled the test output with tens of thousands of lines.
+        builder.UseSetting(EfCommandLogLevelKey, nameof(LogLevel.Warning));
         // Mode/PickupFolder are set even though EmailSender below replaces IEmailSender outright: Every_application_
         // handler_resolves still resolves EmailOptions-dependent types, and a real PickupFolderEmailSender is
         // exercised directly (not through DI) by the pickup-mode .eml test.

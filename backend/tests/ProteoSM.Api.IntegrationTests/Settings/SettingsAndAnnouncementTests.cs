@@ -10,7 +10,7 @@ using ProteoSM.Domain.Users;
 namespace ProteoSM.Api.IntegrationTests.Settings;
 
 /// <summary>Company-wide settings and announcements (ADR-0042).</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class SettingsAndAnnouncementTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string SettingsPath = "/api/v1/admin/system-settings";

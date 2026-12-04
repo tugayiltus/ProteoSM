@@ -10,7 +10,7 @@ using ProteoSM.Infrastructure.Persistence;
 
 namespace ProteoSM.Api.IntegrationTests.Changes;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ChangeTaskTests(ApiFactory factory) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

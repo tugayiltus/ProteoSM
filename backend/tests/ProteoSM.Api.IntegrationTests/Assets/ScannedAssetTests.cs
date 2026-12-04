@@ -5,7 +5,7 @@ using ProteoSM.Api.IntegrationTests.Tickets;
 
 namespace ProteoSM.Api.IntegrationTests.Assets;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection4.Name)]
 public sealed class ScannedAssetTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string ScanPath = "/api/v1/scan/assets";

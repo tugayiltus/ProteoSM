@@ -6,7 +6,7 @@ using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Api.IntegrationTests.Outages;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class OutageTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string OutagesPath = "/api/v1/outages";

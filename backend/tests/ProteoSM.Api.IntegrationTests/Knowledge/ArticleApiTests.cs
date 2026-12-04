@@ -15,7 +15,7 @@ using ProteoSM.Domain.Knowledge;
 
 namespace ProteoSM.Api.IntegrationTests.Knowledge;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiCollection3.Name)]
 public sealed class ArticleApiTests(ApiFactory factory) : IAsyncLifetime
 {
     public const string ArticlesPath = "/api/v1/kb/articles";
