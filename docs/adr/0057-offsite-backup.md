@@ -71,3 +71,6 @@ container side and the tools land on branch `feature/offsite-backup` after them.
   storage credentials that cannot delete with `BACKUP_OFFSITE_RETENTION_DAYS=0` and a lifecycle rule on the target,
   or bucket versioning or object lock, where the provider offers it (`docs/operations.md`).
 - A copy that keeps failing only mails once per run; repeated failures still need someone to act.
+- age proves who can read a copy, not who wrote it: the public key is not secret, so someone with write access to
+  the target could place a forged copy with a matching `.sha256`. Restore takes a copy the operator names or the
+  newest one. Signing copies on the server (for example `ssh-keygen -Y sign`) would close this; not done yet.

@@ -14,7 +14,12 @@ readonly CHECKSUM_SUFFIX=".sha256"
 readonly COPY_PATTERN="proteosm-*.tar.gz$ENCRYPTED_SUFFIX"
 readonly USAGE="usage: fetch-offsite.sh --list | <copy name | latest> <out dir> <age identity file>"
 
-if [[ "${RCLONE_CONFIG_OFFSITE_TYPE:-}" == sftp && -n "${BACKUP_OFFSITE_KNOWN_HOSTS:-}" ]]; then
+# SFTP: the server's host key must be known, as in offsite.sh; rclone would otherwise accept any key.
+if [[ "${RCLONE_CONFIG_OFFSITE_TYPE:-}" == sftp ]]; then
+  if [[ -z "${BACKUP_OFFSITE_KNOWN_HOSTS:-}" ]]; then
+    echo "BACKUP_OFFSITE_KNOWN_HOSTS is not set: an SFTP target is used only with its host key." >&2
+    exit 1
+  fi
   known_hosts="$(mktemp)"
   printf '%s\n' "$BACKUP_OFFSITE_KNOWN_HOSTS" > "$known_hosts"
   export RCLONE_CONFIG_OFFSITE_KNOWN_HOSTS_FILE="$known_hosts"
