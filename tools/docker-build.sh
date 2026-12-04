@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the ProteoSM images (ADR-0024): proteosm-api and proteosm-worker, tagged with the Git short hash and "latest", on fresh
+# Builds the ProteoSM images (ADR-0024): proteosm-api, proteosm-worker and proteosm-backup (ADR-0057), tagged with the Git short hash and "latest", on fresh
 # base images (--pull). Refuses a working tree with uncommitted changes, because the hash tag would then name code the
 # image does not hold. --allow-dirty builds it anyway and tags it only <hash>-dirty (development and drills only): "latest"
 # keeps naming the last committed build.
@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 
 readonly API_IMAGE="proteosm-api"
 readonly WORKER_IMAGE="proteosm-worker"
+readonly BACKUP_IMAGE="proteosm-backup"
 readonly LATEST_TAG="latest"
 readonly DIRTY_SUFFIX="-dirty"
 
@@ -28,12 +29,15 @@ tag_latest=true
 if [[ "$version" == *"$DIRTY_SUFFIX" ]]; then tag_latest=false; fi
 readonly tag_latest
 
-for target in api worker; do
-  image="$API_IMAGE"
-  if [[ "$target" == "worker" ]]; then image="$WORKER_IMAGE"; fi
+for target in api worker backup; do
+  case "$target" in
+    api) image="$API_IMAGE" ;;
+    worker) image="$WORKER_IMAGE" ;;
+    backup) image="$BACKUP_IMAGE" ;;
+  esac
   tags=(-t "$image:$version")
   if [[ "$tag_latest" == true ]]; then tags+=(-t "$image:$LATEST_TAG"); fi
   docker build --pull --target "$target" --build-arg "APP_VERSION=$version" "${tags[@]}" .
 done
 
-echo "Built $API_IMAGE:$version and $WORKER_IMAGE:$version"
+echo "Built $API_IMAGE:$version, $WORKER_IMAGE:$version and $BACKUP_IMAGE:$version"

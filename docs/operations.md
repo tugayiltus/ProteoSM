@@ -13,12 +13,12 @@ Every command below runs from the repository root on the host. `tools/compose.sh
 | `api` | `proteosm-api` | API and the web app on HTTP `8080` inside the network. Health check `GET /api/v1/health`. |
 | `worker` | `proteosm-worker` | Background jobs (outbox, email, SLA monitor, exports, licence expiry, cleanup). No network listener. |
 | `nginx` | `nginx:stable` | TLS on `HTTPS_PORT` (default 443); `HTTP_PORT` (default 80) redirects to HTTPS; proxies to `api:8080`. |
-| `backup` | `postgres:17` | Nightly backup at `BACKUP_TIME`. |
-| `restore` | `postgres:17` | Profile `restore` only; started by `tools/restore.sh`. |
+| `backup` | `proteosm-backup` | Nightly backup at `BACKUP_TIME`, then the off-server copy when configured; reports both to `/admin/system`. |
+| `restore` | `proteosm-backup` | Profile `restore` only; started by `tools/restore.sh`. |
 
 Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `/data/files`), `keys` (Data Protection key ring; `/data/keys`), `backups` (archives, unless `BACKUP_HOST_DIR` is set).
 
-`proteosm-api` and `proteosm-worker` run as the non-root `app` user (uid 1654) and contain no secrets. All settings come from `deploy/.env` at run time.
+`proteosm-backup` is `postgres:17` plus `age` and `rclone` (ADR-0057). `proteosm-api` and `proteosm-worker` run as the non-root `app` user (uid 1654) and contain no secrets. All settings come from `deploy/.env` at run time.
 
 ## Host requirements
 
@@ -160,17 +160,52 @@ The Proteone stack comes back with the data of the step 3 backup: everything wri
 ## Backups
 
 - **What:** one archive `proteosm-YYYYMMDD-HHMMSS.tar.gz` (UTC time) per run with `db.dump` (`pg_dump -Fc`), `files/` (file store), `keys/` (Data Protection key ring) and `manifest.json` (app version, newest migration, creation time, SHA-256 of `db.dump`, number of files in the archive, row count of every table). Dump, counts and migration id come from one database snapshot. A file that changes while the file store is archived is tolerated (GNU tar exit 1); `fileCount` is what the archive holds.
-- **When:** every night at `BACKUP_TIME` in `TZ` (service `backup`, `deploy/backup/scheduler.sh`). On demand: `tools/backup.sh` prints `Backup written: /backups/<archive>`.
+- **When:** every night at `BACKUP_TIME` in `TZ` (service `backup`, `deploy/backup/scheduler.sh`). On demand: `tools/backup.sh` prints `Backup written: /backups/<archive>`; `tools/backup.sh --nightly` runs the whole nightly sequence (archive, off-server copy, status report) and exits non-zero when a step failed.
+- **Status and alerts:** each night writes its outcome to `worker_heartbeats` (jobs `Backup` and, with an off-server target, `BackupOffsite`; instance `backup`), shown on `/admin/system` with the last error. A run that failed, or no run for 30 hours, makes the Worker's hourly `BackupMonitor` mail every active admin once per run (template `backup_failed`, editable on `/admin/email-templates`). A report that cannot reach the database is logged; the missing run then turns stale and is mailed.
 - **Where:** the `backups` volume, mounted at `/backups` in the `backup` service, or the host folder `BACKUP_HOST_DIR` when set. Archives are written with mode 600 under a temporary name and renamed when complete.
 - **Retention:** archives older than `BACKUP_RETENTION_DAYS` (default 14), and `.partial-*` leftovers of interrupted runs older than a day, are deleted after a successful run only. The safety backup `tools/restore.sh --force` takes (`tools/backup.sh --safety`) sets `BACKUP_SKIP_RETENTION=true` and deletes no archive, so an expired archive that is being restored from the backup folder is never removed first. A failed run exits non-zero, logs `Backup FAILED …` in `tools/compose.sh logs backup` and leaves every earlier archive.
 - **List:** `tools/compose.sh exec backup ls -l /backups`.
-- **Copy off the host:** a backup on the same disk does not survive a lost host. Copy archives regularly to access-restricted storage elsewhere. From the volume:
+- **Copy off the host by hand:** without an off-server target (next section), copy archives regularly to access-restricted storage elsewhere. From the volume:
 
   ```bash
   tools/compose.sh cp backup:/backups/<archive> <destination-folder>/
   ```
 
   With `BACKUP_HOST_DIR` the archives are ordinary files in that folder. Archives contain the database and the Data Protection keys: whoever can read one can read all data and unprotect pending account-link tokens. Restrict every copy accordingly.
+
+### Off-server copies
+
+A backup on the same disk does not survive a lost host. With an off-server target, every successful nightly archive
+is encrypted and copied to S3-compatible storage or an SFTP server (ADR-0057). Recovery point: the last successful
+night (24 hours at most).
+
+1. **Key pair, on an administrator's machine (not the server):** `tools/backup-key.sh <key file>`. It writes the
+   age private key (mode 600; refuses an existing file) and prints `BACKUP_AGE_RECIPIENT=age1…`. Store the private
+   key off the server, in two places (password manager and a printed copy in a safe). Without it no copy can be
+   restored; the server never holds it.
+2. **Settings on the server:** copy `deploy/offsite.env.example` to `deploy/.env.offsite` (git-ignored; `chmod 600`),
+   set `BACKUP_AGE_RECIPIENT`, `BACKUP_OFFSITE_PATH` (bucket/folder or SFTP path) and one target block:
+   - S3: `RCLONE_CONFIG_OFFSITE_TYPE=s3`, provider, endpoint, region, access key id and secret.
+   - SFTP: host, port, user, the private key in `RCLONE_CONFIG_OFFSITE_KEY_PEM` (one line, `\n` for line breaks)
+     and the server's host key line in `BACKUP_OFFSITE_KNOWN_HOSTS` (`ssh-keyscan -p <port> <host>`, checked
+     against the server's own fingerprint). Without the host key line the copy is refused.
+3. **Apply:** `tools/compose.sh up -d backup`, then `tools/backup.sh --nightly`. `/admin/system` shows `Backup` and
+   `BackupOffsite` without an error.
+
+Each night `deploy/backup/offsite.sh` encrypts the archive with `age -r`, uploads `<archive>.age` and
+`<archive>.age.sha256`, reads the copy back and compares its SHA-256, then deletes copies on the target older than
+`BACKUP_OFFSITE_RETENTION_DAYS` (default 30). A failure keeps the local archive and every remote copy and is
+reported (rclone's last line as the error). Without a recipient nothing is uploaded: an archive never leaves the
+server unencrypted.
+
+Credentials for the target sit on the server, so an attacker on the server could delete remote copies. Where the
+provider offers it, give the server credentials that cannot delete, set `BACKUP_OFFSITE_RETENTION_DAYS=0` (the
+script then deletes nothing) and let a lifecycle rule, bucket versioning or object lock on the target age the
+copies out.
+
+To stop off-server copies, empty `BACKUP_OFFSITE_PATH` and run `tools/compose.sh up -d backup`. The
+`BackupOffsite` row then stops being refreshed and turns stale after 30 hours: delete it once
+(`tools/compose.sh exec postgres psql -U proteosm -d proteosm -c "DELETE FROM worker_heartbeats WHERE job = 'BackupOffsite'"`).
 
 ## Restore
 
@@ -192,6 +227,32 @@ A failure while writing (any other non-zero exit) leaves the application stopped
 The archive path is on the host. An archive inside the `backups` volume must first be copied out with `tools/compose.sh cp` (see Backups).
 
 Sessions issued before the backup stay valid after a restore, because the key ring is restored with the data.
+
+### Restore from an off-server copy
+
+When the server or its archives are lost: set up the stack (First install, with the same `deploy/.env.offsite`
+settings), copy the age private key file onto the host for the restore only, then:
+
+```bash
+tools/restore-offsite.sh --list                                    # copies on the target, newest last
+tools/restore-offsite.sh latest --identity <key file> [--force]    # or a copy name from the list
+```
+
+It downloads the copy in the `proteosm-backup` image, refuses it when its SHA-256 differs from the `.sha256` file
+or the key does not fit, decrypts it into an owner-only folder under `tmp/`, runs `tools/restore.sh` with the
+other options and deletes the decrypted archive at the end. Delete the key file from the host afterwards.
+
+### Off-server drill
+
+`tools/offsite-drill.sh` proves the off-server path before a release, without touching the production stack or
+`deploy/.env.offsite`. It needs the images (`tools/docker-build.sh`) and starts one throw-away compose project
+(`proteosm-offsite-drill`, ports 9086/9449, subnet `172.29.7.0/24`) with a MinIO (S3) and an SFTP container beside
+it. For each target it runs `tools/backup.sh --nightly` and checks the status rows, that an expired copy is
+deleted, that the copy is age-encrypted and that it decrypts to the archive's SHA-256. On S3 it also restores the
+stack from the copy with `tools/restore-offsite.sh` (a row written before the backup must be back) and refuses
+another key and a changed copy. Wrong S3 secret, wrong SFTP host key, no recipient and no host key must each fail
+the night and show the error on `/admin/system`. Writes `docs/release/offsite-drill.md` with the restore time. Not
+part of CI (Docker images of MinIO and SFTP).
 
 ### Restore drill
 
@@ -263,7 +324,10 @@ Replace `deploy/certs/proteosm.crt` and `deploy/certs/proteosm.key`, then `tools
 | First admin | `tools/compose.sh run --rm api setup-admin --email … --first-name … --last-name …` |
 | Temporary password | `tools/compose.sh run --rm api reset-password --email …` |
 | Apply migrations by hand | `tools/compose.sh run --rm api migrate` |
-| Backup now | `tools/backup.sh` |
+| Backup now | `tools/backup.sh` (`--nightly`: with the off-server copy and status report) |
+| Off-server key pair (administrator's machine) | `tools/backup-key.sh <key file>` |
+| Restore from an off-server copy | `tools/restore-offsite.sh --list` / `tools/restore-offsite.sh <copy|latest> --identity <key file> [--force]` |
+| Off-server drill (before a release) | `tools/offsite-drill.sh` |
 | Restore | `tools/restore.sh <archive.tar.gz> [--force] [--no-safety-backup]` |
 | Restore drill | `tools/restore-drill.sh` |
 | Rollback drill (before a release) | `tools/rollback-drill.sh [git ref of N-1]` |

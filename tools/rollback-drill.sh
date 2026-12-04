@@ -84,7 +84,11 @@ run_checks() {
 }
 build_images() {
   local dir="$1" tag="$2"
-  if ! docker image inspect "proteosm-api:$tag" >/dev/null 2>&1 || ! docker image inspect "proteosm-worker:$tag" >/dev/null 2>&1; then
+  local image missing=false
+  # Since ADR-0057 the build also makes proteosm-backup; an N-1 worktree from before it builds only the first two.
+  for image in proteosm-api proteosm-worker; do docker image inspect "$image:$tag" >/dev/null 2>&1 || missing=true; done
+  if [[ "$dir" == "$PWD" ]]; then docker image inspect "proteosm-backup:$tag" >/dev/null 2>&1 || missing=true; fi
+  if [[ "$missing" == true ]]; then
     (cd "$dir" && tools/docker-build.sh) >"$work/build-$tag.log" 2>&1 || { tail -20 "$work/build-$tag.log" >&2; exit 1; }
   fi
 }
@@ -94,7 +98,7 @@ git worktree add --detach "$worktree" "$OLD_REF" >/dev/null 2>&1
 build_images "$worktree" "$old_tag"
 build_images "$PWD" "$new_tag"
 # An N-1 build also moves "latest"; it must name N again.
-for image in proteosm-api proteosm-worker; do docker tag "$image:$new_tag" "$image:$LATEST_TAG"; done
+for image in proteosm-api proteosm-worker proteosm-backup; do docker tag "$image:$new_tag" "$image:$LATEST_TAG"; done
 
 # Plain strings, not arrays: macOS bash 3.2 has no mapfile and fails on empty arrays under set -u.
 added="$(comm -13 <(git ls-tree --name-only "$OLD_REF" "$MIGRATIONS_DIR/" | sort) <(git ls-tree --name-only HEAD "$MIGRATIONS_DIR/" | sort) | grep -v -e '\.Designer\.cs$' -e 'ModelSnapshot\.cs$' || true)"

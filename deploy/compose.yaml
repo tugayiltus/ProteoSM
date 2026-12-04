@@ -103,9 +103,15 @@ services:
 
   backup:
     logging: *logging
-    image: postgres:17
+    image: proteosm-backup:${PROTEOSM_VERSION:-latest}
     restart: unless-stopped
     entrypoint: ["bash", "/backup/scheduler.sh"]
+    # Off-server copy settings (ADR-0057): BACKUP_AGE_RECIPIENT, BACKUP_OFFSITE_PATH, RCLONE_CONFIG_OFFSITE_*. Optional:
+    # without the file, or with BACKUP_OFFSITE_PATH empty, archives stay on this server only. PROTEOSM_OFFSITE_ENV_FILE
+    # points elsewhere (tools/offsite-drill.sh).
+    env_file:
+      - path: ${PROTEOSM_OFFSITE_ENV_FILE:-./.env.offsite}
+        required: false
     environment:
       TZ: ${TZ:-Europe/Istanbul}
       PGHOST: postgres
@@ -128,7 +134,7 @@ services:
   # One-off restore (tools/restore.sh): writes the database and the file/key volumes from an archive in RESTORE_SOURCE_DIR.
   restore:
     logging: *logging
-    image: postgres:17
+    image: proteosm-backup:${PROTEOSM_VERSION:-latest}
     profiles: ["restore"]
     entrypoint: ["bash", "/backup/restore.sh"]
     environment:

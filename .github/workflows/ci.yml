@@ -80,6 +80,9 @@ jobs:
       - name: Build Worker image
         run: docker build --target worker -t proteosm-worker:ci .
 
+      - name: Build backup image
+        run: docker build --target backup -t proteosm-backup:ci .
+
       - name: Image smoke
         run: tools/ci-image-smoke.sh
         env:

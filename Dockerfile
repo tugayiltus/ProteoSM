@@ -55,3 +55,10 @@ RUN apt-get update \
 COPY --from=dotnet-build /out/worker ./
 USER $APP_UID
 ENTRYPOINT ["dotnet", "ProteoSM.Worker.dll"]
+
+# Backup and restore services (ADR-0025, ADR-0057): PostgreSQL client tools plus age (encryption) and rclone (S3 and SFTP
+# copies off the server). The scripts stay in deploy/backup/, mounted read-only by compose.
+FROM postgres:17 AS backup
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends age rclone ca-certificates \
+ && rm -rf /var/lib/apt/lists/*

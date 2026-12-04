@@ -17,7 +17,7 @@ readonly HEALTH_PATH="/api/v1/health"
 readonly ENV_FILE="${PROTEOSM_ENV_FILE:-deploy/.env}"
 readonly VERSION_FILE="deploy/.version"
 readonly DEFAULT_HTTPS_PORT=443
-# Images compose pulls from a registry; proteosm-api and proteosm-worker are built locally.
+# Images compose pulls from a registry; proteosm-api, proteosm-worker and proteosm-backup are built locally.
 readonly THIRD_PARTY_SERVICES=(postgres nginx)
 readonly USAGE="usage: tools/deploy.sh [--skip-gates] [--fresh-install]"
 readonly FORMER_CERTIFICATE="deploy/certs/proteone.crt"
