@@ -31,6 +31,6 @@ public sealed class OutboxDispatcherJob(
         var lease = TimeSpan.FromSeconds(jobOptions.LeaseSeconds > 0 ? jobOptions.LeaseSeconds : DefaultLeaseSeconds);
 
         var handler = scoped.GetRequiredService<DispatchOutboxHandler>();
-        await handler.HandleAsync(batch, lease, cancellationToken);
+        await BatchDrain.RunAsync(ct => handler.HandleAsync(batch, lease, ct), batch, BatchDrain.MaxBatchesPerRun, cancellationToken);
     }
 }

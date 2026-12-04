@@ -38,6 +38,6 @@ public sealed class EmailSenderJob(
         var lease = ResolveLease(currentOptions.CurrentValue);
 
         var handler = scoped.GetRequiredService<SendDueEmailsHandler>();
-        await handler.HandleAsync(batch, lease, cancellationToken);
+        await BatchDrain.RunAsync(ct => handler.HandleAsync(batch, lease, ct), batch, BatchDrain.MaxBatchesPerRun, cancellationToken);
     }
 }
