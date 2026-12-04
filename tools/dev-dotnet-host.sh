@@ -10,7 +10,8 @@ cd "$(dirname "$0")/.."
 
 readonly NAME="$1" PROJECT="$2" ASSEMBLY="$3"
 shift 3
-readonly ROOT="$(pwd)"
+ROOT="$(pwd)"
+readonly ROOT
 readonly BASE="$ROOT/tmp/dev-artifacts/$NAME"
 readonly BUILD_OUTPUT="$BASE/build/bin/$ASSEMBLY/debug"
 readonly CURRENT="$BASE/current"

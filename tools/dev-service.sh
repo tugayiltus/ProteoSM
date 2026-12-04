@@ -13,14 +13,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-readonly ROOT="$(pwd)"
+ROOT="$(pwd)"
+readonly ROOT
 readonly LABEL_PREFIX="com.proteosm.dev"
 # Agents installed before the ProteoSM rename; install, stop and uninstall remove them so two stacks never fight for the ports.
 readonly FORMER_LABEL_PREFIX="com.proteone.dev"
 readonly SERVICES=(api worker web)
 readonly AGENTS_DIR="$HOME/Library/LaunchAgents"
 readonly LOG_DIR="$ROOT/tmp/logs"
-readonly DOMAIN="gui/$(id -u)"
+DOMAIN="gui/$(id -u)"
+readonly DOMAIN
 # Seconds launchd waits before restarting a service that exited, so a crash loop does not spin the CPU.
 readonly RESTART_THROTTLE_SECONDS=10
 readonly LOG_TAIL_LINES=30

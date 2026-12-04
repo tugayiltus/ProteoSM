@@ -55,7 +55,8 @@ export LOAD_LEVELS="${LOAD_LEVELS:-1,2,5}"
 export LOAD_LEVEL_SECONDS="${LOAD_LEVEL_SECONDS:-60}"
 export LOAD_BURST="${LOAD_BURST:-50}"
 readonly DRAIN_TIMEOUT_SECONDS="${LOAD_DRAIN_TIMEOUT_SECONDS:-600}"
-export LOAD_TAG="LOAD-$(date +%Y%m%d%H%M%S)"
+LOAD_TAG="LOAD-$(date +%Y%m%d%H%M%S)"
+export LOAD_TAG
 export LOAD_BASE_URL="$API_URL"
 
 api_pid=""

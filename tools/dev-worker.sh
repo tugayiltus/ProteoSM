@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/lib/product-env.sh
 
-readonly ROOT="$(pwd)"
+ROOT="$(pwd)"
+readonly ROOT
 readonly DB_HOST="${PROTEOSM_DB_HOST:-localhost}"
 readonly DB_NAME="${PROTEOSM_DB_NAME:-proteosm_dev}"
 readonly DB_USER="${PROTEOSM_DB_USER:-proteosm}"
