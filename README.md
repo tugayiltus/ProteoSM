@@ -1,19 +1,83 @@
-# ProteoSM
+<p align="center">
+  <img src="frontend/public/favicon.svg" alt="" width="72" height="72">
+</p>
 
-ProteoSM by ProteONE: ProteoSM is a web-based IT service management tool for one company, made for small and medium teams: the parts of a large service desk suite that are used every day, without a workflow engine or training. Employees report faults and request services in plain language; IT staff work team queues; admins run everything from a separate `/admin` area. The UI is Turkish and mobile-first; code and URLs are English. One HTTPS site per company host.
+<h1 align="center">ProteoSM</h1>
+
+<p align="center">
+  <strong>IT service management for small and medium teams: the service desk parts used every day, without the weight.</strong><br>
+  ProteoSM by ProteONE
+</p>
+
+<p align="center">
+  <a href="https://github.com/tugayiltus/ProteoSM/actions/workflows/ci.yml"><img src="https://github.com/tugayiltus/ProteoSM/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <img src="https://img.shields.io/badge/.NET-11-512BD4" alt=".NET 11">
+  <img src="https://img.shields.io/badge/React-19-149ECA" alt="React 19">
+  <img src="https://img.shields.io/badge/PostgreSQL-17-336791" alt="PostgreSQL 17">
+  <img src="https://img.shields.io/badge/UI-Turkish-E30A17" alt="UI in Turkish">
+</p>
+
+<p align="center">
+  <img src="docs/user-guides/images/workspace-desktop.png" alt="İş listem: the IT staff work list with live outages, SLA risk and team queues" width="880">
+</p>
+
+## What it is
+
+ProteoSM is a web-based IT service management (ITSM) tool for one company. It takes the ideas of a large service desk suite (incidents, requests, changes, problems, assets, SLA) and keeps only what a team of a few to a few dozen IT people uses every day. There is no workflow engine to configure and no training course to pass.
+
+- **Employees** report a fault or request a service in plain language, follow it, answer by email and rate the result.
+- **IT staff** work from one list: their own work, unassigned work, SLA risk and team queues, with tasks, changes and problems beside the tickets.
+- **Admins** run users, teams, catalogs, SLA, email and sign-in from a separate `/admin` area.
+
+The interface is in Turkish; code, API and URLs are in English. It runs on one host with Docker Compose behind HTTPS.
+
+## Features
 
 | Area | What it covers |
 |---|---|
-| Support | Incidents, requests, approvals, SLA, email, replies by email with a review queue (ADR-0056), attachments, knowledge base, central search |
-| Change and problem | Tasks, changes with approval, templates, a closing review (ADR-0055) and a maintenance calendar, problems with an SLA to known error and problem email (ADR-0046), known-error suggestions on incidents (ADR-0052), bulk completion of linked incidents (ADR-0053), critical outages per service (ADR-0054), releases |
-| Assets and services | Inventory, assignments, QR labels, service catalogue with a light CMDB, software and licences |
-| Insight | Reports with drill-down and Excel export |
-| Integration | Microsoft Entra ID or Active Directory sign-in, signed monitoring webhook |
-| Administration | Users, organization, catalogs, SLA, email templates, outgoing and incoming mail settings, change templates, announcements, general settings, login method, audit |
+| **Support** | Incidents and requests, approvals, SLA with business calendars and escalation, email notifications and replies by email with a review queue, attachments, satisfaction ratings, knowledge base, central search |
+| **Change and problem** | Tasks, changes with approval, templates, a closing review and a maintenance calendar; problems with known errors suggested on new incidents; bulk completion of linked incidents; critical outages per service; releases |
+| **Assets and services** | IT inventory with assignments and QR labels, device catalog, service catalogue with a light CMDB and impact view, software and licences |
+| **Insight** | Reports per area with drill-down, charts and Excel export |
+| **Sign-in and integration** | Local accounts, Microsoft Entra ID (OpenID Connect) or Active Directory (LDAPS/StartTLS), chosen in the admin panel; signed monitoring webhook that opens incidents |
+| **Operations** | One-command deploy with health check, nightly backups with an encrypted off-server copy (S3 or SFTP), tested restore and rollback procedures, audit trail |
 
-Requirements: [`proteosm.md`](proteosm.md). Open work: [`docs/status.md`](docs/status.md).
+## Screenshots
 
-## Architecture
+| | |
+|---|---|
+| <img src="docs/user-guides/images/ticket-detail-desktop.png" alt="Ticket detail with SLA status and rating" width="430"><br>**Ticket detail** — SLA status, people and rating in one view | <img src="docs/user-guides/images/reports-incidents-desktop.png" alt="Incident report with filters and response times" width="430"><br>**Reports** — filters, calendar and SLA times, Excel export |
+| <img src="docs/user-guides/images/change-calendar-desktop.png" alt="Change calendar" width="430"><br>**Change calendar** — planned windows of approved changes | <img src="docs/user-guides/images/asset-detail-desktop.png" alt="Asset detail" width="430"><br>**Inventory** — asset history, assignment and QR label |
+
+More screens: the [user guide](docs/user-guides/README.md) (Turkish, also as PDF).
+
+## Getting started
+
+**Install on a server.** Prepare a Linux host with Docker, a DNS name and a TLS certificate, fill in `deploy/.env` from `deploy/.env.example`, then run `tools/deploy.sh` and create the first admin with `tools/setup-admin.sh`. Step by step, in Turkish: [`docs/installation-guide.md`](docs/installation-guide.md). Updates, backups, restore and rollback: [`docs/operations.md`](docs/operations.md).
+
+**Run it locally (macOS).**
+
+```bash
+brew services start postgresql@17
+tools/db-up.sh          # local role, database and connection string
+tools/migrate.sh        # apply migrations
+tools/setup-admin.sh --email admin@example.com --first-name Ada --last-name Admin
+tools/run.sh            # API :5311, Worker, web http://proteosm.localhost:5310
+```
+
+Needs the .NET 11 SDK (`global.json`) and Node 26. Pilot data for a realistic demo: `tools/seed-pilot.sh --fresh`.
+
+## Built with
+
+.NET 11 modular monolith (ASP.NET Core Minimal APIs, EF Core, a background Worker) · PostgreSQL 17 · React 19, TypeScript and Vite on the Astryx design system · Docker Compose with nginx TLS · GitHub Actions CI with unit, integration and Playwright end-to-end tests. Decisions are recorded as [architecture decision records](docs/adr/README.md).
+
+## Status
+
+Feature-complete for a first pilot; tested with pilot-scale data. Requirements: [`proteosm.md`](proteosm.md). Current state: [`docs/status.md`](docs/status.md). Security policy and reporting: [`SECURITY.md`](SECURITY.md).
+
+## Developer reference
+
+### Architecture
 
 | Layer | Project / folder | Responsibility |
 |---|---|---|
@@ -28,7 +92,7 @@ Requirements: [`proteosm.md`](proteosm.md). Open work: [`docs/status.md`](docs/s
 
 Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-0023, ADR-0029. Login method: ADR-0030. Tasks and the combined work list: ADR-0031. Change management and change approval: ADR-0031, ADR-0032. Ticket-change links and central search (`GET /api/v1/search`): ADR-0033. Problem management: ADR-0034; known-error suggestion ADR-0052, bulk complete ADR-0053. Critical outages: ADR-0054. Change templates and review: ADR-0055. Inbound mail: ADR-0056. Service catalogue and service-asset links: ADR-0036. Knowledge base: ADR-0019. Reports and exports: ADR-0020 — small exports stream from the API; larger ones become `export_jobs` rows that the Worker's `ExportRunner` builds into the file store and the API serves for download. Notification flow: handlers write `notification_outbox` events in the same transaction as the change; the Worker dispatches them into `email_deliveries` and sends them (ADR-0015, ADR-0016). Browser and API are same-origin; Vite proxies `/api` in development (ADR-0003). In production nginx terminates TLS and proxies to the API, which trusts forwarded headers only from `Http:KnownProxyNetworks` (ADR-0024).
 
-## Stack
+### Stack
 
 - Backend: .NET 11 (SDK pinned in `global.json`, ADR-0035), ASP.NET Core Minimal APIs, EF Core 11 + Npgsql 11, FluentValidation 12; `TreatWarningsAsErrors=true`, `Nullable=enable`.
 - Database: PostgreSQL 17 with `pg_trgm` (ADR-0002).
@@ -43,7 +107,7 @@ Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-
 - CI: GitHub Actions (`.github/workflows/ci.yml`), Dependabot weekly for NuGet, npm, Docker and GitHub Actions (`.github/dependabot.yml`).
 - Tests: xUnit v3 on Microsoft.Testing.Platform (`global.json`; run `dotnet test --solution backend/ProteoSM.slnx`), NetArchTest, coverlet.MTP, Vitest + React Testing Library (jsdom 31), Playwright; directory contract tests against OpenLDAP and `mock-oauth2-server` containers (`tools/directory-contract-test.sh`, ADR-0030).
 
-## Commands
+### Commands
 
 | Task | Command |
 |---|---|
@@ -74,14 +138,14 @@ Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-
 
 The launchd services run `tools/dev-api.sh`, `tools/dev-worker.sh` and `tools/dev-web.sh`; API and Worker go through `tools/dev-dotnet-host.sh`, which builds into `tmp/dev-artifacts/` and starts the last good build when the current build fails. Stop the services (`tools/dev-service.sh stop`) before `tools/e2e.sh`, which needs the same ports, and restart them afterwards.
 
-### Deployment (Docker)
+#### Deployment (Docker)
 
 Full procedure, backups, restore, rollback and key handling: [`docs/operations.md`](docs/operations.md).
 
 | Task | Command |
 |---|---|
 | Build images `proteosm-api`, `proteosm-worker` (tags: Git short hash, `latest`) | `tools/docker-build.sh` |
-| Deploy: gates, images, `compose up`, wait for health through nginx; refuses a fresh stack beside data of the former name | `tools/deploy.sh [--skip-gates] [--fresh-install]` |
+| Deploy: gates, images, `compose up`, wait for health through nginx | `tools/deploy.sh [--skip-gates]` |
 | Any compose command on the stack (`deploy/compose.yaml` + `deploy/.env`) | `tools/compose.sh <args>` |
 | Self-signed test certificate in `deploy/certs/` | `tools/gen-self-signed-cert.sh [host-name]` |
 | Backup now (`--nightly`: plus the off-server copy and its status report) | `tools/backup.sh [--nightly]` |
@@ -89,13 +153,12 @@ Full procedure, backups, restore, rollback and key handling: [`docs/operations.m
 | Restore an archive | `tools/restore.sh <archive.tar.gz> [--force]` |
 | Restore drill on throw-away stacks (writes `docs/release/restore-drill.md`) | `tools/restore-drill.sh` |
 | Rollback drill: N-1 images on the N schema, then restore of the pre-update archive (writes `docs/release/rollback-drill.md`) | `tools/rollback-drill.sh [git ref of N-1]` |
-| Move drill: a stack under the former name, with data, moved to ProteoSM by backup and restore (`docs/operations.md`) | `tools/proteosm-move-drill.sh [git ref]` |
 
 On macOS, Docker runs in Colima; Colima shares only the home folder with containers.
 
 Requires a running local PostgreSQL 17 (`brew services start postgresql@17`). Local ports use the block 5310–5313 so they do not collide with other local projects: web 5310 (`http://proteosm.localhost:5310`; macOS resolves `*.localhost` to loopback, no hosts entry), API 5311, E2E and guide preview 5312, guide and performance API 5313. Development in Chrome or Firefox (Secure cookies on `*.localhost`).
 
-## Quality gates
+### Quality gates
 
 - C#: zero warnings (`TreatWarningsAsErrors`), `dotnet format --verify-no-changes`.
 - TypeScript/React: ESLint `--max-warnings=0`, no `eslint-disable`, `tsc -b` clean; `npx astryx doctor` has no failed check and at most 16 purity findings (the budget in `tools/lint.sh` covers known, reasoned exceptions).
