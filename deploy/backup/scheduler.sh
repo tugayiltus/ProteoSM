@@ -8,7 +8,8 @@ readonly DEFAULT_BACKUP_TIME="02:30"
 readonly ARCHIVE_JOB="Backup"
 readonly OFFSITE_JOB="BackupOffsite"
 readonly WRITTEN_PREFIX="Backup written: "
-readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
 
 # next_run_epoch <now-epoch> <HH:MM>: the first moment strictly after now at HH:MM local time (TZ).
 next_run_epoch() {

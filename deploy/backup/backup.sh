@@ -41,7 +41,8 @@ read -r latest_migration <&"${SNAPSHOT[0]}"
 echo "$TABLE_COUNTS_SQL;" >&"${SNAPSHOT[1]}"
 read -r tables <&"${SNAPSHOT[0]}"
 echo "COMMIT;" >&"${SNAPSHOT[1]}"
-exec {SNAPSHOT[1]}>&-
+snapshot_in="${SNAPSHOT[1]}"
+exec {snapshot_in}>&-
 wait "$SNAPSHOT_PID"
 dump_sha256="$(sha256sum "$work/db.dump" | cut -d ' ' -f 1)"
 
