@@ -47,6 +47,8 @@ public sealed class SeedPilotCommandTests(ApiFactory factory) : IAsyncLifetime
 
     // The service catalogue is the same at any scale: eight services, each with an owner team and one to four assets.
     private const int SeededServices = 8;
+    private const int SeededServiceOptions = 4;
+    private const int SeededChangeTemplates = 2;
     private const int MinAssetsPerService = 1;
     private const int MaxAssetsPerService = 4;
 
@@ -292,6 +294,22 @@ public sealed class SeedPilotCommandTests(ApiFactory factory) : IAsyncLifetime
         var closedTasks = await db.WorkTasks.AsNoTracking().Where(t => t.ChangeId != null && closedIds.Contains(t.ChangeId.Value)).ToListAsync(Ct);
         Assert.NotEmpty(closedTasks);
         Assert.All(closedTasks, t => Assert.False(t.IsOpen));
+    }
+
+    [Fact]
+    public async Task Seeds_service_options_change_templates_and_one_ongoing_outage_for_the_guide()
+    {
+        var exit = await SeedPilotCommand.RunAsync(ServicesIn(SeedPilotCommand.PilotEnvironment), [ScaleOption, SmallScale], TextWriter.Null, TextWriter.Null);
+
+        Assert.Equal(CliSuccess, exit);
+        await using var db = factory.Database.CreateDbContext();
+        Assert.Equal(SeededServiceOptions, await db.ServiceOptions.CountAsync(o => o.IsActive, Ct));
+        var templates = await db.ChangeTemplates.AsNoTracking().Include(t => t.Tasks).ToListAsync(Ct);
+        Assert.Equal(SeededChangeTemplates, templates.Count);
+        Assert.All(templates, t => Assert.NotEmpty(t.Tasks));
+        var outage = Assert.Single(await db.Outages.AsNoTracking().ToListAsync(Ct));
+        Assert.Null(outage.EndedAt);
+        Assert.NotNull(outage.PublicText);
     }
 
     [Fact]

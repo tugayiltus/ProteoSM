@@ -159,6 +159,7 @@ internal sealed partial class PilotSeedSession(
         await SeedTasksAsync();
         await SeedReleasesAsync();
         await SeedProblemsAsync();
+        await SeedGuideExamplesAsync();
         return admin;
     }
 
