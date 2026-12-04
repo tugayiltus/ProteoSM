@@ -25,6 +25,8 @@ Her bölüm en fazla 20 satır gösterir; toplam sayı başlığın yanındadır
 
 ![Telefonda hizmet sayfası](images/service-detail-mobile.png)
 
+Aktif bir hizmetin sayfasındaki **Kritik kesinti** kartı hizmette süren kesintiyi gösterir; süren kesinti yoksa **Kesinti ilan et** düğmesi çıkar (bkz. [IT iş listesi](it-workspace.md), Kritik kesinti).
+
 ## Kayda hizmet seçme
 
 Arıza, talep, değişiklik ve problem sayfalarında **Hizmet** alanı vardır. Bir kayda tek hizmet seçilir.

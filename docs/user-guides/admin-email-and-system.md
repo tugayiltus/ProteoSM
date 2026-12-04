@@ -40,6 +40,21 @@ Notlar:
 - **.env ayarlarına dön** gönderimi kurulumda girilen sunucuya geri alır. Panel ayarları silinmez.
 - Bazı kurulumlar e-postaları dosyaya yazar (Pickup). Bu durumda sayfada bir uyarı görünür ve panel ayarları kullanılmaz.
 
+## Gelen posta ayarları
+
+**Gelen posta ayarları** sayfası (menüde **Duyuru ve bildirim** altında) çalışanların bildirim e-postalarına verdiği yanıtların okunduğu ortak posta kutusunu belirler. Doğrulanan yanıt kayda yorum olarak eklenir; diğer e-postalar **Gelen e-postalar** kuyruğuna düşer (bkz. [IT iş listesi](it-workspace.md)).
+
+1. **IMAP sunucusu**, **Port**, **Güvenlik** (**SSL/TLS** veya **STARTTLS**), **Kullanıcı adı**, **Şifre** ve **Klasör** alanlarını doldurun ve **Kaydet**'e basın.
+2. **Bağlantıyı dene** düğmesine basın. Başarılıysa "Bağlantı kuruldu, klasör açıldı." yazar.
+3. **Okumayı aç** düğmesine basın. Yeni e-postalar dakikada bir okunur.
+
+Notlar:
+
+- Şifre gösterilmez; boş bırakırsanız kayıtlı şifre korunur. Sunucu, port, güvenlik veya kullanıcı değişirse şifreyi yeniden yazın.
+- Şifresiz bağlantı seçilemez.
+- Okumayı açmak için kayıtlı ayarlarla başarılı bir deneme gerekir.
+- **Okumayı kapat** okumayı durdurur. Bekleyen e-postalar posta kutusunda kalır ve okuma açılınca alınır.
+
 ## E-posta teslimatları
 
 **E-posta teslimatları** sayfası gönderilen ve gönderilemeyen her e-postayı listeler: alıcı, bildirim, konu, durum, deneme sayısı, son hata ve **Son deneme** zamanı. **Son deneme** gönderimin en son denendiği zamandır (başarılı ya da başarısız); henüz hiç denenmemiş teslimatta boştur. Yeniden denenmek üzere sırada bekleyen teslimatta bir de "Sonraki deneme" zamanı yazar.

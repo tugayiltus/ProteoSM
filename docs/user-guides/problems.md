@@ -106,6 +106,16 @@ Bağlı bir arızayı açınca **Problem** kartı problemi ve geçici çözümü
 
 Açma yetkiniz olmayan bir arıza veya değişiklik listede numarası, başlığı ve durumuyla görünür, ama bağlantı olarak açılmaz (**Açma yetkiniz yok**).
 
+### Bağlı arızaları toplu tamamlama
+
+Problem **Çözüldü** durumundaysa ve bağlı açık arıza varsa, sahip ekip üyeleri ve yöneticiler **İlgili arızalar** bölümünde **Bağlı arızaları tamamla** düğmesini görür.
+
+1. **Bağlı arızaları tamamla** düğmesine basın. Pencere problemin kalıcı çözümünü **Çözüm (arıza sahipleri görür)** alanına yazar; gerekirse değiştirin.
+2. Listede tamamlamak istemediğiniz arızaların işaretini kaldırın. Zaten kapalı, beklemede veya çalışma yetkiniz olmayan arızalar seçilemez; nedeni satırda yazar.
+3. Seçtiğiniz sayıyı gösteren düğmeye basın (örneğin "3 arızayı tamamla").
+
+Çözüm metni seçilen her arızada görünür ve arıza sahiplerine tamamlandı e-postası gider. Bir seferde en fazla 50 arıza tamamlanır. Sonuçta tamamlanan ve atlanan arıza sayısı ile her atlananın nedeni görünür; bu arada değişen bir arızayı açıp tekrar deneyin. Arızaya bağlı açık görevler açık kalır.
+
 ## Bilinen hata makalesi
 
 Problem **Bilinen hata** veya **Çözüldü** durumundayken **Bilinen hata makalesi** kutusunda **Makale oluştur** düğmesine basın. Bilgi bankasında "Bilinen hata: <problem başlığı>" adlı bir taslak açılır. Makalede belirti, kök neden, geçici çözüm (problem çözüldüyse kalıcı çözüm de) ve problem numarası yazar. Makale yalnızca IT personeline görünür ve taslaktır.
@@ -113,6 +123,7 @@ Problem **Bilinen hata** veya **Çözüldü** durumundayken **Bilinen hata makal
 - Her problem için bir makale oluşturulur. Sonra kutuda makalenin bağlantısı çıkar.
 - Problemi sonradan değiştirmek makaleyi değiştirmez; makaleyi bilgi bankasında düzenleyin.
 - Makaleyi çalışanlara açmak için bilgi bankasında görünürlüğünü değiştirip yayımlayın (bkz. [Bilgi bankası](knowledge-base.md)).
+- Bilinen hatanın makalesi çalışanlara açık ve yayımlanmış değilse kutuda bir uyarı çıkar. Arızadaki **Bilinen hatalar** kartında **Yanıta ekle** yalnızca böyle bir makaleyle çalışır.
 
 ## İpuçları
 

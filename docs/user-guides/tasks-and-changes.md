@@ -71,6 +71,7 @@ Değişiklik, sistemlerde planlı bir işlemdir: sunucu güncellemesi, ağ ayar�
 ### Değişiklik oluşturma
 
 1. Menüden **Değişiklikler** sayfasını açın ve **Yeni değişiklik** düğmesine basın.
+   Sık yapılan bir değişiklik için **Şablondan** listesinden bir şablon seçebilirsiniz. Şablon başlık dışındaki plan alanlarını, risk, etki, sahip ekip ve hizmeti doldurur; hepsini değiştirebilirsiniz. Kayıtta şablonun görevleri sahip ekibe açık görev olarak eklenir. Şablonla açılan değişiklik de onaydan geçer.
 2. **Başlık**, **Gerekçe** ve **Etkilenen hizmet** alanlarını doldurun.
 3. **Risk** ve **Etki** seçin.
 4. **Pencere başlangıcı** ve **Pencere bitişi** ile bakım penceresini girin. Bitiş başlangıçtan sonra olmalı.
@@ -120,6 +121,9 @@ Başlık, gerekçe ve kapanış notu değişince onay geçersiz olmaz.
 2. Uygulama görevleri tamamlanınca **Uygulama bitti** düğmesine basın. Değişiklik **Doğrulama** durumuna geçer.
 3. **Doğrulama** görevlerini tamamlayın.
 4. **Kapat** düğmesine basın, sonucu ve notları girin.
+5. **Değerlendirme** bölümünde **Değerlendirme sonucu** seçin: **Plana uygun**, **Sapmalarla** veya **Hedefe ulaşılmadı**. Plana uygun değilse **Beklenmeyen olaylar** alanını doldurun. **Takip eylemi ekle** ile en fazla 10 takip eylemi yazın; **Görev aç** işaretli satır sahip ekipte ayrı bir görev açar.
+
+Kapatılan değişikliğin sayfasında değerlendirme, takip eylemleri (açılan görevlerin numaralarıyla) ve kullanılan şablon görünür.
 
 Sonuçların kuralları:
 

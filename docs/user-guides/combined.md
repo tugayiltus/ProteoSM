@@ -433,9 +433,12 @@ Düğmedeki rozet kayıt sayısını gösterir; sayı alınamazsa "sayı alınam
 | **Beklemede** | Ekiplerinizde beklemeye alınmış kayıtlar. |
 | **Bu hafta uygulanacak** | Ekiplerinizin sahip olduğu, **Planlandı** veya **Uygulanıyor** durumundaki ve bakım penceresi bu hafta (pazartesiden pazara) başlayan değişiklikler. |
 | **Ekibimin problemleri** | Ekiplerinizin sahip olduğu açık problemler (**Açık**, **İnceleniyor**, **Bilinen hata**). Bkz. [Problemler](#problemler). |
+| **Gelen e-postalar** | İnceleme bekleyen e-posta sayısı ("3 e-posta inceleme bekliyor"). Kart yalnızca bu kuyruğu görebilenlere çıkar (aşağıda **Gelen e-postalar**). |
 | **Görevlerim**, **Ekibimin görevleri**, **Geciken görevler**, **Değişikliklerim** | Görev ve değişiklik kuyrukları. Bkz. [Görevler ve değişiklikler](#görevler-ve-değişiklikler). |
 
 Ana sayfadaki **İş kuyruklarım** bölümü de aynı kartlardan üçünü gösterir.
+
+Süren bir kritik kesinti varsa İş listem'de **Süren kesintiler** bölümü görünür; bir kesintiye basınca kesinti sayfası açılır (aşağıda **Kritik kesinti**).
 
 ## Kuyruk
 
@@ -506,8 +509,48 @@ Mesajı **Mesajınız** alanına yazın, gerekirse **Dosya ekle** ile dosya ekle
   ![Arızadaki Problem kartı](images/ticket-problem-desktop.png)
 
 - **İlgili makaleler** kartında **Makale bağla** ile çözümü anlatan makaleyi kayda bağlayın.
+- **Bilinen hatalar** kartı yalnızca arızalarda görünür. Arızanın hizmetindeki bilinen hataları (en fazla 5) gösterir; hizmet seçilmemişse "Bilinen hataları görmek için arızaya bir hizmet seçin." yazar. Her satırda:
+  - **Probleme bağla**: Arızayı bu probleme bağlar. Arıza zaten bir probleme bağlıysa o satırda **Bağlı** yazar.
+  - **Yanıta ekle**: Problemin yayımlanmış, çalışanlara açık makalesinin bağlantısını kullanıcıya yanıt taslağına ekler. Böyle bir makale yoksa düğme kapalıdır ve "Yayımlanmış çalışan makalesi yok" yazar. Geçici çözüm metni yanıta kendiliğinden eklenmez.
+  - Daha fazla bilinen hata varsa **Tümünü göster** problem listesini açar.
+- **Kritik kesinti** kartı arızanın bağlı olduğu kesintiyi gösterir (aşağıda **Kritik kesinti**).
 
 Kaydın bilgilerindeki **Hizmet** alanı, kaydın ilgili olduğu hizmeti gösterir; **Hizmet seç** ile seçin. Kuyruk listesini **Hizmet** filtresiyle daraltabilirsiniz (bkz. [Hizmetler](#hizmetler)).
+
+## Kritik kesinti
+
+Bir hizmet tamamen çöktüğünde aynı nedenle çok sayıda arıza gelir. Kesinti, bu arızaları tek yerde toplar ve kimin koordine ettiğini gösterir.
+
+### Kesinti ilan etme
+
+1. P1 önceliğindeki, hizmeti seçilmiş bir arızada **Kritik kesinti** kartında **Kesinti ilan et** düğmesine basın. Hizmet sayfasındaki **Kritik kesinti** kartından da ilan edebilirsiniz.
+2. **Koordinatör** seçin (siz varsayılansınız), isterseniz **Etkilenen lokasyon**, **İç not (yalnızca IT görür)** ve **Çalışanlara duyuru metni** yazın.
+3. **İlan et** düğmesine basın. Arızadan ilan ettiyseniz o arıza kesintiye bağlanır.
+
+Bir hizmette aynı anda yalnızca bir kesinti sürebilir. Bir arıza yalnızca bir kesintiye bağlanır.
+
+### Kesinti sayfası
+
+- **Düzenle**: koordinatör, lokasyon ve metinleri değiştirir.
+- **Güncelleme ekle**: yalnızca IT'nin gördüğü bir ara not yazar.
+- **Bağlı arızalar** bölümünde **Arıza bağla** ile arıza numarası yazıp bağlayın; **Ayır** bağlantıyı kaldırır.
+- **Duyuru hazırla** (yalnızca yöneticiler): duyuru formunu kesinti metniyle dolu açar. Duyuru kendiliğinden yayımlanmaz; e-posta gitmez.
+- **Kesintiyi bitir**: kesinti biter ve değiştirilemez. Bağlı arızalar değişmez; her birini ayrıca tamamlayın. Duyuru yayımlandıysa onu yönetim panelinden ayrıca bitirin.
+
+Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arızada çalışan kişi de o arızayı bağlayıp ayırabilir. Çalışanlar kesinti sayfasını görmez.
+
+## Gelen e-postalar
+
+Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Diğer kuyruklar** altındaki **Gelen e-postalar** kartına basın.
+
+Listede **Gönderen**, **Konu**, **Neden**, **Kayıt** ve **Geliş zamanı** görünür. Nedenler: Gönderen tanınmıyor, Kayıt bulunamadı, Gönderen, kaydın talep sahibi değil, Kayıt kapalı, Şüpheli ileti, İleti boş, İleti çok büyük, Gönderen doğrulanamadı. "Gönderen doğrulanamadı", konuda kayıt numarası olsa bile e-postanın bir bildirim e-postasına yanıt olarak gelmediği anlamına gelir; gönderene güvenip güvenmeyeceğinize siz karar verin.
+
+Bir e-postayı açın ve:
+
+- **Kayda ekle**: **Kayıt numarası** yazıp **Ekle** düğmesine basın. İleti kayda iç not olarak eklenir; talep sahibi bu notu görmez.
+- **Reddet**: **Neden reddediliyor?** alanını doldurup **Reddet** düğmesine basın.
+
+E-postanın ekleri kayda eklenmez. Hiçbir e-posta yeni kayıt açmaz. Otomatik yanıtlar listeye düşmez.
 
 ## İpuçları
 
@@ -588,6 +631,7 @@ Değişiklik, sistemlerde planlı bir işlemdir: sunucu güncellemesi, ağ ayar�
 ### Değişiklik oluşturma
 
 1. Menüden **Değişiklikler** sayfasını açın ve **Yeni değişiklik** düğmesine basın.
+   Sık yapılan bir değişiklik için **Şablondan** listesinden bir şablon seçebilirsiniz. Şablon başlık dışındaki plan alanlarını, risk, etki, sahip ekip ve hizmeti doldurur; hepsini değiştirebilirsiniz. Kayıtta şablonun görevleri sahip ekibe açık görev olarak eklenir. Şablonla açılan değişiklik de onaydan geçer.
 2. **Başlık**, **Gerekçe** ve **Etkilenen hizmet** alanlarını doldurun.
 3. **Risk** ve **Etki** seçin.
 4. **Pencere başlangıcı** ve **Pencere bitişi** ile bakım penceresini girin. Bitiş başlangıçtan sonra olmalı.
@@ -637,6 +681,9 @@ Başlık, gerekçe ve kapanış notu değişince onay geçersiz olmaz.
 2. Uygulama görevleri tamamlanınca **Uygulama bitti** düğmesine basın. Değişiklik **Doğrulama** durumuna geçer.
 3. **Doğrulama** görevlerini tamamlayın.
 4. **Kapat** düğmesine basın, sonucu ve notları girin.
+5. **Değerlendirme** bölümünde **Değerlendirme sonucu** seçin: **Plana uygun**, **Sapmalarla** veya **Hedefe ulaşılmadı**. Plana uygun değilse **Beklenmeyen olaylar** alanını doldurun. **Takip eylemi ekle** ile en fazla 10 takip eylemi yazın; **Görev aç** işaretli satır sahip ekipte ayrı bir görev açar.
+
+Kapatılan değişikliğin sayfasında değerlendirme, takip eylemleri (açılan görevlerin numaralarıyla) ve kullanılan şablon görünür.
 
 Sonuçların kuralları:
 
@@ -812,6 +859,16 @@ Bağlı bir arızayı açınca **Problem** kartı problemi ve geçici çözümü
 
 Açma yetkiniz olmayan bir arıza veya değişiklik listede numarası, başlığı ve durumuyla görünür, ama bağlantı olarak açılmaz (**Açma yetkiniz yok**).
 
+### Bağlı arızaları toplu tamamlama
+
+Problem **Çözüldü** durumundaysa ve bağlı açık arıza varsa, sahip ekip üyeleri ve yöneticiler **İlgili arızalar** bölümünde **Bağlı arızaları tamamla** düğmesini görür.
+
+1. **Bağlı arızaları tamamla** düğmesine basın. Pencere problemin kalıcı çözümünü **Çözüm (arıza sahipleri görür)** alanına yazar; gerekirse değiştirin.
+2. Listede tamamlamak istemediğiniz arızaların işaretini kaldırın. Zaten kapalı, beklemede veya çalışma yetkiniz olmayan arızalar seçilemez; nedeni satırda yazar.
+3. Seçtiğiniz sayıyı gösteren düğmeye basın (örneğin "3 arızayı tamamla").
+
+Çözüm metni seçilen her arızada görünür ve arıza sahiplerine tamamlandı e-postası gider. Bir seferde en fazla 50 arıza tamamlanır. Sonuçta tamamlanan ve atlanan arıza sayısı ile her atlananın nedeni görünür; bu arada değişen bir arızayı açıp tekrar deneyin. Arızaya bağlı açık görevler açık kalır.
+
 ## Bilinen hata makalesi
 
 Problem **Bilinen hata** veya **Çözüldü** durumundayken **Bilinen hata makalesi** kutusunda **Makale oluştur** düğmesine basın. Bilgi bankasında "Bilinen hata: <problem başlığı>" adlı bir taslak açılır. Makalede belirti, kök neden, geçici çözüm (problem çözüldüyse kalıcı çözüm de) ve problem numarası yazar. Makale yalnızca IT personeline görünür ve taslaktır.
@@ -819,6 +876,7 @@ Problem **Bilinen hata** veya **Çözüldü** durumundayken **Bilinen hata makal
 - Her problem için bir makale oluşturulur. Sonra kutuda makalenin bağlantısı çıkar.
 - Problemi sonradan değiştirmek makaleyi değiştirmez; makaleyi bilgi bankasında düzenleyin.
 - Makaleyi çalışanlara açmak için bilgi bankasında görünürlüğünü değiştirip yayımlayın (bkz. [Bilgi bankası](#bilgi-bankası)).
+- Bilinen hatanın makalesi çalışanlara açık ve yayımlanmış değilse kutuda bir uyarı çıkar. Arızadaki **Bilinen hatalar** kartında **Yanıta ekle** yalnızca böyle bir makaleyle çalışır.
 
 ## İpuçları
 
@@ -894,6 +952,8 @@ Her bölüm en fazla 20 satır gösterir; toplam sayı başlığın yanındadır
 ![Hizmet sayfası](images/service-detail-desktop.png)
 
 ![Telefonda hizmet sayfası](images/service-detail-mobile.png)
+
+Aktif bir hizmetin sayfasındaki **Kritik kesinti** kartı hizmette süren kesintiyi gösterir; süren kesinti yoksa **Kesinti ilan et** düğmesi çıkar (bkz. [IT iş listesi](#it-iş-listesi), Kritik kesinti).
 
 ## Kayda hizmet seçme
 
@@ -1109,7 +1169,7 @@ Bu sayfa IT personeli ve yöneticiler içindir: arıza, talep, operasyon ve enva
    - **Transferler**: Aktarma sayısı ve oranı, yeniden atamalar, arızadan açılan talepler.
    - **Envanter**: Türe ve duruma göre cihazlar, aktif zimmetler, stok.
    - **Garanti**: Garantisi bitmiş, bitecek ve garanti tarihi girilmemiş cihazlar.
-   - **Değişiklikler**: Döneme göre kapanan değişikliklerin sonuç dağılımı, başarı oranı, riske göre değişiklikler ve iptal edilenler. **Sorun çıkaran değişiklikler** kartı, dönemde kapanan ve en az bir arızaya yol açtığı bağlanan değişiklikleri sayar; sayıya basınca bu değişikliklerin listesi açılır.
+   - **Değişiklikler**: Döneme göre kapanan değişikliklerin sonuç dağılımı, başarı oranı, riske göre değişiklikler ve iptal edilenler. **Sorun çıkaran değişiklikler** kartı, dönemde kapanan ve en az bir arızaya yol açtığı bağlanan değişiklikleri sayar; sayıya basınca bu değişikliklerin listesi açılır. **Değerlendirmeye göre kapanan değişiklikler** kartı, dönemde kapanan değişiklikleri değerlendirme sonucuna göre (Plana uygun, Sapmalarla, Hedefe ulaşılmadı) sayar.
    - **Görevler**: Gecikmiş görevler, duruma ve ekibe göre görevler, görevlerin tamamlanma süresi.
    - **Problemler**: Açık bilinen hatalar, dönemde çözülen problemler, çözüm süresi, etkiye göre problemler ve problem başına arıza sayısı, **Bilinen hata SLA uyumu** (süresi içinde bilinen hataya ulaşan problemlerin oranı).
 
@@ -1425,6 +1485,18 @@ Hizmet seçenekleri, çalışanların yeni talep formunda **Ne lazım?** başlı
 
 Çalışan hizmet adını, ekibi ve SLA bilgisini görmez; yalnızca başlığı ve kısa açıklamayı görür. Talep tipi pasif olan seçenek çalışanlara gösterilmez; listede **Talep tipi pasif** yazar. Kullanılmayan seçeneği pasifleştirin; açılmış talepler değişmez.
 
+## Değişiklik şablonları
+
+**Değişiklik şablonları** sayfası (menüde **Hizmet kataloğu** altında) sık yapılan değişiklikler için hazır plan tutar. IT personeli yeni değişiklik formunda **Şablondan** ile bunları seçer (bkz. [Görevler ve değişiklikler](#görevler-ve-değişiklikler)).
+
+1. **Yeni şablon** düğmesine basın.
+2. **Ad** girin (aynı ad iki kez kullanılamaz). İsterseniz **Sorumlu ekip** ve **Hizmet** seçin; **Risk** ve **Etki** seçin.
+3. **Uygulama planı**, **Doğrulama planı** ve **Geri dönüş planı** alanlarını yazın.
+4. **Görevler** bölümünde **Görev ekle** ile her görevin **Aşama**'sını ve adını girin (en fazla 20).
+5. Kaydedin.
+
+Her düzenleme şablonun **Sürüm** numarasını artırır; değişiklik hangi sürümle açıldığını saklar. Kullanılmayan şablonun **Aktif** işaretini kaldırın; formda artık görünmez, açılmış değişiklikler değişmez.
+
 ## İpuçları
 
 - Kategori ve talep tipi adlarını çalışanların anlayacağı dille yazın; teknik kısaltmalardan kaçının.
@@ -1555,6 +1627,21 @@ Notlar:
 - Kullanımdaki ayarları değiştirip kaydettiğinizde sistem önce test maili gönderir. Test başarısızsa kayıt yapılmaz ve eski ayarlar çalışmaya devam eder.
 - **.env ayarlarına dön** gönderimi kurulumda girilen sunucuya geri alır. Panel ayarları silinmez.
 - Bazı kurulumlar e-postaları dosyaya yazar (Pickup). Bu durumda sayfada bir uyarı görünür ve panel ayarları kullanılmaz.
+
+## Gelen posta ayarları
+
+**Gelen posta ayarları** sayfası (menüde **Duyuru ve bildirim** altında) çalışanların bildirim e-postalarına verdiği yanıtların okunduğu ortak posta kutusunu belirler. Doğrulanan yanıt kayda yorum olarak eklenir; diğer e-postalar **Gelen e-postalar** kuyruğuna düşer (bkz. [IT iş listesi](#it-iş-listesi)).
+
+1. **IMAP sunucusu**, **Port**, **Güvenlik** (**SSL/TLS** veya **STARTTLS**), **Kullanıcı adı**, **Şifre** ve **Klasör** alanlarını doldurun ve **Kaydet**'e basın.
+2. **Bağlantıyı dene** düğmesine basın. Başarılıysa "Bağlantı kuruldu, klasör açıldı." yazar.
+3. **Okumayı aç** düğmesine basın. Yeni e-postalar dakikada bir okunur.
+
+Notlar:
+
+- Şifre gösterilmez; boş bırakırsanız kayıtlı şifre korunur. Sunucu, port, güvenlik veya kullanıcı değişirse şifreyi yeniden yazın.
+- Şifresiz bağlantı seçilemez.
+- Okumayı açmak için kayıtlı ayarlarla başarılı bir deneme gerekir.
+- **Okumayı kapat** okumayı durdurur. Bekleyen e-postalar posta kutusunda kalır ve okuma açılınca alınır.
 
 ## E-posta teslimatları
 

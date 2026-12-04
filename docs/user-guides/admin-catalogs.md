@@ -71,6 +71,18 @@ Hizmet seçenekleri, çalışanların yeni talep formunda **Ne lazım?** başlı
 
 Çalışan hizmet adını, ekibi ve SLA bilgisini görmez; yalnızca başlığı ve kısa açıklamayı görür. Talep tipi pasif olan seçenek çalışanlara gösterilmez; listede **Talep tipi pasif** yazar. Kullanılmayan seçeneği pasifleştirin; açılmış talepler değişmez.
 
+## Değişiklik şablonları
+
+**Değişiklik şablonları** sayfası (menüde **Hizmet kataloğu** altında) sık yapılan değişiklikler için hazır plan tutar. IT personeli yeni değişiklik formunda **Şablondan** ile bunları seçer (bkz. [Görevler ve değişiklikler](tasks-and-changes.md)).
+
+1. **Yeni şablon** düğmesine basın.
+2. **Ad** girin (aynı ad iki kez kullanılamaz). İsterseniz **Sorumlu ekip** ve **Hizmet** seçin; **Risk** ve **Etki** seçin.
+3. **Uygulama planı**, **Doğrulama planı** ve **Geri dönüş planı** alanlarını yazın.
+4. **Görevler** bölümünde **Görev ekle** ile her görevin **Aşama**'sını ve adını girin (en fazla 20).
+5. Kaydedin.
+
+Her düzenleme şablonun **Sürüm** numarasını artırır; değişiklik hangi sürümle açıldığını saklar. Kullanılmayan şablonun **Aktif** işaretini kaldırın; formda artık görünmez, açılmış değişiklikler değişmez.
+
 ## İpuçları
 
 - Kategori ve talep tipi adlarını çalışanların anlayacağı dille yazın; teknik kısaltmalardan kaçının.

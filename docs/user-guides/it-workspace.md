@@ -25,9 +25,12 @@ Düğmedeki rozet kayıt sayısını gösterir; sayı alınamazsa "sayı alınam
 | **Beklemede** | Ekiplerinizde beklemeye alınmış kayıtlar. |
 | **Bu hafta uygulanacak** | Ekiplerinizin sahip olduğu, **Planlandı** veya **Uygulanıyor** durumundaki ve bakım penceresi bu hafta (pazartesiden pazara) başlayan değişiklikler. |
 | **Ekibimin problemleri** | Ekiplerinizin sahip olduğu açık problemler (**Açık**, **İnceleniyor**, **Bilinen hata**). Bkz. [Problemler](problems.md). |
+| **Gelen e-postalar** | İnceleme bekleyen e-posta sayısı ("3 e-posta inceleme bekliyor"). Kart yalnızca bu kuyruğu görebilenlere çıkar (aşağıda **Gelen e-postalar**). |
 | **Görevlerim**, **Ekibimin görevleri**, **Geciken görevler**, **Değişikliklerim** | Görev ve değişiklik kuyrukları. Bkz. [Görevler ve değişiklikler](tasks-and-changes.md). |
 
 Ana sayfadaki **İş kuyruklarım** bölümü de aynı kartlardan üçünü gösterir.
+
+Süren bir kritik kesinti varsa İş listem'de **Süren kesintiler** bölümü görünür; bir kesintiye basınca kesinti sayfası açılır (aşağıda **Kritik kesinti**).
 
 ## Kuyruk
 
@@ -98,8 +101,48 @@ Mesajı **Mesajınız** alanına yazın, gerekirse **Dosya ekle** ile dosya ekle
   ![Arızadaki Problem kartı](images/ticket-problem-desktop.png)
 
 - **İlgili makaleler** kartında **Makale bağla** ile çözümü anlatan makaleyi kayda bağlayın.
+- **Bilinen hatalar** kartı yalnızca arızalarda görünür. Arızanın hizmetindeki bilinen hataları (en fazla 5) gösterir; hizmet seçilmemişse "Bilinen hataları görmek için arızaya bir hizmet seçin." yazar. Her satırda:
+  - **Probleme bağla**: Arızayı bu probleme bağlar. Arıza zaten bir probleme bağlıysa o satırda **Bağlı** yazar.
+  - **Yanıta ekle**: Problemin yayımlanmış, çalışanlara açık makalesinin bağlantısını kullanıcıya yanıt taslağına ekler. Böyle bir makale yoksa düğme kapalıdır ve "Yayımlanmış çalışan makalesi yok" yazar. Geçici çözüm metni yanıta kendiliğinden eklenmez.
+  - Daha fazla bilinen hata varsa **Tümünü göster** problem listesini açar.
+- **Kritik kesinti** kartı arızanın bağlı olduğu kesintiyi gösterir (aşağıda **Kritik kesinti**).
 
 Kaydın bilgilerindeki **Hizmet** alanı, kaydın ilgili olduğu hizmeti gösterir; **Hizmet seç** ile seçin. Kuyruk listesini **Hizmet** filtresiyle daraltabilirsiniz (bkz. [Hizmetler](services.md)).
+
+## Kritik kesinti
+
+Bir hizmet tamamen çöktüğünde aynı nedenle çok sayıda arıza gelir. Kesinti, bu arızaları tek yerde toplar ve kimin koordine ettiğini gösterir.
+
+### Kesinti ilan etme
+
+1. P1 önceliğindeki, hizmeti seçilmiş bir arızada **Kritik kesinti** kartında **Kesinti ilan et** düğmesine basın. Hizmet sayfasındaki **Kritik kesinti** kartından da ilan edebilirsiniz.
+2. **Koordinatör** seçin (siz varsayılansınız), isterseniz **Etkilenen lokasyon**, **İç not (yalnızca IT görür)** ve **Çalışanlara duyuru metni** yazın.
+3. **İlan et** düğmesine basın. Arızadan ilan ettiyseniz o arıza kesintiye bağlanır.
+
+Bir hizmette aynı anda yalnızca bir kesinti sürebilir. Bir arıza yalnızca bir kesintiye bağlanır.
+
+### Kesinti sayfası
+
+- **Düzenle**: koordinatör, lokasyon ve metinleri değiştirir.
+- **Güncelleme ekle**: yalnızca IT'nin gördüğü bir ara not yazar.
+- **Bağlı arızalar** bölümünde **Arıza bağla** ile arıza numarası yazıp bağlayın; **Ayır** bağlantıyı kaldırır.
+- **Duyuru hazırla** (yalnızca yöneticiler): duyuru formunu kesinti metniyle dolu açar. Duyuru kendiliğinden yayımlanmaz; e-posta gitmez.
+- **Kesintiyi bitir**: kesinti biter ve değiştirilemez. Bağlı arızalar değişmez; her birini ayrıca tamamlayın. Duyuru yayımlandıysa onu yönetim panelinden ayrıca bitirin.
+
+Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arızada çalışan kişi de o arızayı bağlayıp ayırabilir. Çalışanlar kesinti sayfasını görmez.
+
+## Gelen e-postalar
+
+Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Diğer kuyruklar** altındaki **Gelen e-postalar** kartına basın.
+
+Listede **Gönderen**, **Konu**, **Neden**, **Kayıt** ve **Geliş zamanı** görünür. Nedenler: Gönderen tanınmıyor, Kayıt bulunamadı, Gönderen, kaydın talep sahibi değil, Kayıt kapalı, Şüpheli ileti, İleti boş, İleti çok büyük, Gönderen doğrulanamadı. "Gönderen doğrulanamadı", konuda kayıt numarası olsa bile e-postanın bir bildirim e-postasına yanıt olarak gelmediği anlamına gelir; gönderene güvenip güvenmeyeceğinize siz karar verin.
+
+Bir e-postayı açın ve:
+
+- **Kayda ekle**: **Kayıt numarası** yazıp **Ekle** düğmesine basın. İleti kayda iç not olarak eklenir; talep sahibi bu notu görmez.
+- **Reddet**: **Neden reddediliyor?** alanını doldurup **Reddet** düğmesine basın.
+
+E-postanın ekleri kayda eklenmez. Hiçbir e-posta yeni kayıt açmaz. Otomatik yanıtlar listeye düşmez.
 
 ## İpuçları
 
