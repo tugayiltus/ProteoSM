@@ -27,10 +27,13 @@ test('incident: IT claims, notes, replies and completes; employee sees the resol
   await box.getByRole('tab', { name: 'İç not' }).click();
   await box.getByLabel('Mesajınız').fill('Tedarikçiden toner istendi');
   await box.getByRole('button', { name: 'Gönder' }).click();
+  // The sent text stays in the locked box until the list refetch ends; wait for the box to clear first.
+  await expect(box.getByLabel('Mesajınız')).toHaveValue('');
   await expect(it.page.getByText('Tedarikçiden toner istendi')).toBeVisible();
   await box.getByRole('tab', { name: 'Yanıt' }).click();
   await box.getByLabel('Mesajınız').fill('Toneri değiştiriyoruz');
   await box.getByRole('button', { name: 'Gönder' }).click();
+  await expect(box.getByLabel('Mesajınız')).toHaveValue('');
   await expect(it.page.getByText('Toneri değiştiriyoruz')).toBeVisible();
   await it.page.getByRole('button', { name: 'Tamamla' }).click();
   const dialog = it.page.getByRole('dialog');

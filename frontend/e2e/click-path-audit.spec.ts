@@ -454,10 +454,13 @@ test('role click-path audit', async ({ browser }, info) => {
     await box.getByRole('tab', { name: 'İç not' }).click();
     await box.getByLabel('Mesajınız').fill('Kablo değişecek');
     await box.getByRole('button', { name: 'Gönder' }).click();
+    // The sent text stays in the locked box until the list refetch ends; wait for the box to clear first.
+    await expect(box.getByLabel('Mesajınız')).toHaveValue('');
     await expect(it.getByText('Kablo değişecek')).toBeVisible();
     await box.getByRole('tab', { name: 'Yanıt' }).click();
     await box.getByLabel('Mesajınız').fill('Kabloyu değiştiriyoruz');
     await box.getByRole('button', { name: 'Gönder' }).click();
+    await expect(box.getByLabel('Mesajınız')).toHaveValue('');
     await expect(it.getByText('Kabloyu değiştiriyoruz')).toBeVisible();
     await it.getByRole('button', { name: 'Tamamla' }).click();
     const dialog = it.getByRole('dialog');

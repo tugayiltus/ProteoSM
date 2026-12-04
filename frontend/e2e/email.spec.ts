@@ -26,6 +26,8 @@ test('completing a ticket emails the requester the resolution and never the inte
   await box.getByRole('tab', { name: 'İç not' }).click();
   await box.getByLabel('Mesajınız').fill(INTERNAL_NOTE);
   await box.getByRole('button', { name: 'Gönder' }).click();
+  // The sent text stays in the locked box until the list refetch ends; wait for the box to clear first.
+  await expect(box.getByLabel('Mesajınız')).toHaveValue('');
   await expect(it.page.getByText(INTERNAL_NOTE)).toBeVisible();
   // The note refreshes the ticket version; opening the dialog before that refetch finishes sends a stale version.
   await it.page.waitForLoadState('networkidle');
