@@ -11,7 +11,7 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
 - Sign-in test with a real Entra tenant and a real Active Directory (backlog operations A).
 - Real off-server target (S3 bucket or SFTP host) and the age key pair for the first install (ADR-0057; procedure in `docs/operations.md`).
 - Host sizing after the pilot.
-- Signing off-server copies: `age` does not prove who wrote a copy (ADR-0057 risks). Open decision.
+- Signing off-server copies: decided 2026-12-04 to stay unsigned for now; revisit after the pilot (ADR-0057 amendment).
 
 ## Done on 2026-12-04 (branch `feature/docs-and-speed`)
 

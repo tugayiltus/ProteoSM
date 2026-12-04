@@ -74,3 +74,8 @@ container side and the tools land on branch `feature/offsite-backup` after them.
 - age proves who can read a copy, not who wrote it: the public key is not secret, so someone with write access to
   the target could place a forged copy with a matching `.sha256`. Restore takes a copy the operator names or the
   newest one. Signing copies on the server (for example `ssh-keygen -Y sign`) would close this; not done yet.
+
+## Amendment 2026-12-04
+
+Signing copies stays out for now (owner decision). Keep write access to the target narrow (its own key or account,
+versioning or object lock where offered) and restore a copy by name when in doubt. Revisit after the pilot.
