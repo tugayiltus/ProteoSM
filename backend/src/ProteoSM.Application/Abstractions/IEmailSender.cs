@@ -1,7 +1,10 @@
 namespace ProteoSM.Application.Abstractions;
 
-/// <summary>One rendered email ready to hand to a transport; <see cref="Body"/> is plain text (ADR-0016, no HTML).</summary>
-public sealed record EmailMessage(string To, string ToName, string Subject, string Body);
+/// <summary>
+/// One rendered email ready to hand to a transport; <see cref="Body"/> is plain text (ADR-0016, no HTML).
+/// <paramref name="MessageId"/> is set on notification mail so a reply can be matched (ADR-0056); null lets the transport choose one.
+/// </summary>
+public sealed record EmailMessage(string To, string ToName, string Subject, string Body, string? MessageId = null);
 
 /// <summary>
 /// Sends one already-rendered email (ADR-0015). Two adapters exist: MailKit SMTP in production, a pickup folder

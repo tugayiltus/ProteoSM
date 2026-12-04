@@ -49,5 +49,7 @@ internal static class ApiRoutes
     public const string System = "/system";
     public const string AuthSettings = "/auth-settings";
     public const string EmailSettings = "/email-settings";
+    public const string InboundMailSettings = "/inbound-mail-settings";
+    public const string InboundMail = "/inbound-mail";
     public const string Health = "/health";
 }

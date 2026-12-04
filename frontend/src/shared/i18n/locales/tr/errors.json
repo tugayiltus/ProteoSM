@@ -262,5 +262,17 @@
     "timeout": "Sunucu zamanında yanıt vermedi. Daha sonra tekrar deneyin.",
     "send_failed": "Test maili gönderilemedi. Ayrıntıya bakın.",
     "host_not_allowed": "Bu sunucu adresine bağlantıya izin verilmez."
+  },
+  "inbound_mail": {
+    "plain_text": "Gelen posta için güvenli bağlantı gerekir. SSL/TLS veya STARTTLS seçin.",
+    "not_tested": "Bu ayarlar henüz denenmedi. Önce bağlantıyı deneyin, başarılı olursa kullanıma alın.",
+    "not_configured": "Önce sunucu, kullanıcı adı ve şifreyi girin.",
+    "password_missing": "Şifreyi yazın. Kayıtlı şifre yok, okunamıyor ya da sunucu, port veya kullanıcı değişti; kayıtlı şifre başka bir sunucuya gönderilmez.",
+    "connect_failed": "Posta sunucusuna bağlanılamadı. Sunucu adını, portu ve güvenlik seçeneğini kontrol edin.",
+    "auth_failed": "Sunucu kullanıcı adını veya şifreyi kabul etmedi.",
+    "folder_not_found": "Bu klasör posta kutusunda yok. Klasör adını kontrol edin.",
+    "timeout": "Posta sunucusu zamanında yanıt vermedi. Daha sonra tekrar deneyin.",
+    "host_not_allowed": "Bu sunucu adresine bağlantıya izin verilmez.",
+    "message_handled": "Bu e-posta zaten işlendi."
   }
 }

@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.SectionName);
         services.AddSingleton<IEmailEnvironment, EmailEnvironment>();
         services.AddScoped<IEmailTestSender, MailKitEmailTestSender>();
+        services.AddScoped<IInboundMailbox, ImapInboundMailbox>();
         // One cache of the active panel settings for the whole process; only Email:Mode=Smtp ever resolves it.
         services.AddSingleton<ActiveSmtpEndpointProvider>();
         services.AddScoped(CreateEmailSender);

@@ -99,6 +99,17 @@ public static class ErrorCodes
     public const string EmailSettingsSendFailed = "email_settings.send_failed";
     public const string EmailSettingsHostNotAllowed = "email_settings.host_not_allowed";
 
+    public const string InboundMailPlainText = "inbound_mail.plain_text";
+    public const string InboundMailNotTested = "inbound_mail.not_tested";
+    public const string InboundMailNotConfigured = "inbound_mail.not_configured";
+    public const string InboundMailPasswordMissing = "inbound_mail.password_missing";
+    public const string InboundMailConnectFailed = "inbound_mail.connect_failed";
+    public const string InboundMailAuthFailed = "inbound_mail.auth_failed";
+    public const string InboundMailFolderNotFound = "inbound_mail.folder_not_found";
+    public const string InboundMailTimeout = "inbound_mail.timeout";
+    public const string InboundMailHostNotAllowed = "inbound_mail.host_not_allowed";
+    public const string InboundMessageHandled = "inbound_mail.message_handled";
+
     public const string ImportInvalidHeader = "imports.invalid_header";
     public const string ImportEncoding = "imports.encoding";
     public const string ImportFileTooLarge = "imports.file_too_large";

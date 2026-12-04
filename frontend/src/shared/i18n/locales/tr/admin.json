@@ -224,7 +224,9 @@
     "system_settings": "Genel ayarlar",
     "announcement": "Duyuru",
     "outage": "Kesinti",
-    "change_template": "Değişiklik şablonu"
+    "change_template": "Değişiklik şablonu",
+    "inbound_mail_settings": "Gelen posta ayarları",
+    "inbound_message": "Gelen e-posta"
   },
   "auditActions": {
     "setup": {
@@ -467,6 +469,16 @@
     "announcements": {
       "created": "Duyuru oluşturuldu",
       "updated": "Duyuru güncellendi"
+    },
+    "inbound_mail_settings": {
+      "updated": "Gelen posta ayarları değiştirildi",
+      "tested": "Gelen posta bağlantısı denendi",
+      "enabled": "Gelen posta okuma kullanıma alındı",
+      "disabled": "Gelen posta okuma durduruldu"
+    },
+    "inbound_message": {
+      "attached": "Gelen e-posta kayda eklendi",
+      "discarded": "Gelen e-posta reddedildi"
     }
   },
   "emailEvents": {

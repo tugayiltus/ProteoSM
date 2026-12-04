@@ -8,6 +8,7 @@ using ProteoSM.Api.IntegrationTests.Tickets;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Application.Notifications;
+using ProteoSM.Domain.Email;
 using ProteoSM.Domain.Notifications;
 using ProteoSM.Infrastructure.Email;
 
@@ -240,12 +241,15 @@ public sealed class EmailSenderTests(ApiFactory factory) : IAsyncLifetime
             var sender = new PickupFolderEmailSender(provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<EmailOptions>>());
             const string turkishSubject = "[TGY-000123] Yazıcı arızası şöyle çözüldü";
 
-            await sender.SendAsync(new EmailMessage("user@example.com", "Ayşe Yılmaz", turkishSubject, "Gövde metni"), Ct);
+            var messageId = OutgoingMessageId.For(Guid.CreateVersion7());
+
+            await sender.SendAsync(new EmailMessage("user@example.com", "Ayşe Yılmaz", turkishSubject, "Gövde metni", messageId), Ct);
 
             var files = Directory.GetFiles(folder, "*.eml");
             var single = Assert.Single(files);
             var loaded = await MimeMessage.LoadAsync(single, Ct);
             Assert.Equal(turkishSubject, loaded.Subject);
+            Assert.Equal(messageId, loaded.MessageId);
         }
         finally
         {

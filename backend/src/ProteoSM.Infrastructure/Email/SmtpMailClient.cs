@@ -88,8 +88,11 @@ internal static class SmtpMailClient
         }
     }
 
-    /// <summary>Resolves the host, refuses it when any address fails the check, and connects to the first address that answers.</summary>
-    private static async Task<Socket> ConnectCheckedAsync(string host, int port, Func<IPAddress, bool> isAllowedTarget, CancellationToken cancellationToken)
+    /// <summary>
+    /// Resolves the host, refuses it when any address fails the check, and connects to the first address that answers.
+    /// The IMAP reader uses it too (ADR-0056).
+    /// </summary>
+    internal static async Task<Socket> ConnectCheckedAsync(string host, int port, Func<IPAddress, bool> isAllowedTarget, CancellationToken cancellationToken)
     {
         var addresses = IPAddress.TryParse(host, out var literal) ? [literal] : await Dns.GetHostAddressesAsync(host, cancellationToken);
         if (addresses.Length == 0)

@@ -38,6 +38,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Replaces the real test sender of the outgoing mail settings: no network, programmable results.</summary>
     public FakeEmailTestSender EmailTestSender { get; } = new();
 
+    /// <summary>Replaces the IMAP reader of inbound mail: no network, messages programmed by the test (ADR-0056).</summary>
+    public FakeInboundMailbox InboundMailbox { get; } = new();
+
     /// <summary>Replaces the real LDAP client: tests program users and outages on it (ADR-0030).</summary>
     public FakeLdapDirectory LdapDirectory { get; } = new();
 
@@ -100,6 +103,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.AddScoped<IEmailSender>(_ => EmailSender);
             services.AddScoped<IEmailTestSender>(_ => EmailTestSender);
+            services.AddScoped<IInboundMailbox>(_ => InboundMailbox);
             services.AddSingleton<ILdapDirectory>(LdapDirectory);
             // No network in tests: Microsoft's metadata is replaced by endpoints derived from the configured authority,
             // so the tenant in the redirect still comes from the login settings (ADR-0030).

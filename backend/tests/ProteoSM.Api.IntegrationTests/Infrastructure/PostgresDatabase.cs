@@ -18,7 +18,7 @@ public sealed class PostgresDatabase : IAsyncLifetime
     // replica mode skips the append-only triggers; only the test fixture may wipe audit rows.
     private const string TruncateAllSql =
         "SET session_replication_role = replica; "
-        + "TRUNCATE announcements, monitoring_alerts, monitoring_events, monitoring_source_statuses, monitoring_sources, release_events, releases, licence_assignments, licences, software, export_jobs, sla_events, sla_pauses, sla_instances, sla_pause_rules, sla_targets, sla_policy_versions, holidays, business_hours, business_calendar, worker_heartbeats, password_tokens, email_deliveries, notification_outbox, ticket_assets, ticket_relations, ticket_events, ticket_attachments, ticket_comments, ticket_assignments, approvals, task_events, task_assignments, work_tasks, tickets, ticket_counters, asset_tag_counters, ldap_sign_in_failures, request_types, categories, import_jobs, asset_movements, asset_assignments, assets, asset_models, brands, team_memberships, teams, audit_events, users, departments, locations RESTART IDENTITY CASCADE; "
+        + "TRUNCATE inbound_messages, announcements, monitoring_alerts, monitoring_events, monitoring_source_statuses, monitoring_sources, release_events, releases, licence_assignments, licences, software, export_jobs, sla_events, sla_pauses, sla_instances, sla_pause_rules, sla_targets, sla_policy_versions, holidays, business_hours, business_calendar, worker_heartbeats, password_tokens, email_deliveries, notification_outbox, ticket_assets, ticket_relations, ticket_events, ticket_attachments, ticket_comments, ticket_assignments, approvals, task_events, task_assignments, work_tasks, tickets, ticket_counters, asset_tag_counters, ldap_sign_in_failures, request_types, categories, import_jobs, asset_movements, asset_assignments, assets, asset_models, brands, team_memberships, teams, audit_events, users, departments, locations RESTART IDENTITY CASCADE; "
         // The single login settings row goes back to its migration default: method local, nothing configured (ADR-0030).
         + "TRUNCATE auth_settings; "
         + "INSERT INTO auth_settings (id, method, entra_tenant_id, entra_client_id, entra_allowed_domains, ldap_host, ldap_port, ldap_security, ldap_base_dn, ldap_bind_dn, updated_at) "
@@ -27,6 +27,10 @@ public sealed class PostgresDatabase : IAsyncLifetime
         + "TRUNCATE email_settings; "
         + "INSERT INTO email_settings (id, provider, sender_address, host, port, security, is_active, updated_at) "
         + "VALUES ('00000000-0000-7000-8000-00000000e3a1', 'google', '', 'smtp.gmail.com', 587, 'start_tls', false, now()); "
+        // The single inbound mailbox row goes back to its migration default: nothing configured, off (ADR-0056).
+        + "TRUNCATE inbound_mail_settings; "
+        + "INSERT INTO inbound_mail_settings (id, host, port, security, user_name, folder, is_enabled, updated_at) "
+        + "VALUES ('00000000-0000-7000-8000-00000000e3a2', '', 993, 'ssl_tls', '', 'INBOX', false, now()); "
         // The single system settings row goes back to its migration default; TRUNCATE users CASCADE also reaches it (escalation contact FK).
         + "TRUNCATE system_settings; "
         + "INSERT INTO system_settings (id, licence_notice_days, warranty_window_days, updated_at) "

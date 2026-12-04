@@ -95,6 +95,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<AssetTagCounter> AssetTagCounters => Set<AssetTagCounter>();
     public DbSet<AuthSettings> AuthSettings => Set<AuthSettings>();
     public DbSet<EmailSettings> EmailSettings => Set<EmailSettings>();
+    public DbSet<InboundMailSettings> InboundMailSettings => Set<InboundMailSettings>();
+    public DbSet<InboundMessage> InboundMessages => Set<InboundMessage>();
     public DbSet<LdapSignInFailure> LdapSignInFailures => Set<LdapSignInFailure>();
     public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
     public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
@@ -172,6 +174,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         Entry(settings).Property(s => s.Version).OriginalValue = expectedVersion;
 
     public void SetExpectedVersion(EmailSettings settings, uint expectedVersion) =>
+        Entry(settings).Property(s => s.Version).OriginalValue = expectedVersion;
+
+    public void SetExpectedVersion(InboundMailSettings settings, uint expectedVersion) =>
         Entry(settings).Property(s => s.Version).OriginalValue = expectedVersion;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

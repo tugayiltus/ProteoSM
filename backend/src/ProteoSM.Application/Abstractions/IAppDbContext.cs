@@ -31,6 +31,8 @@ public interface IAppDbContext
     DbSet<User> Users { get; }
     DbSet<AuthSettings> AuthSettings { get; }
     DbSet<EmailSettings> EmailSettings { get; }
+    DbSet<InboundMailSettings> InboundMailSettings { get; }
+    DbSet<InboundMessage> InboundMessages { get; }
     DbSet<Department> Departments { get; }
     DbSet<Location> Locations { get; }
     DbSet<Team> Teams { get; }
@@ -121,6 +123,9 @@ public interface IAppDbContext
 
     /// <summary>The same check for the outgoing mail settings row (fixed singleton id).</summary>
     void SetExpectedVersion(EmailSettings settings, uint expectedVersion);
+
+    /// <summary>The same check for the inbound mail settings row (fixed singleton id).</summary>
+    void SetExpectedVersion(InboundMailSettings settings, uint expectedVersion);
 
     /// <summary>Stops tracking every loaded entity, so a failed save leaves nothing behind for the next save of the same run.</summary>
     void ClearTracked();

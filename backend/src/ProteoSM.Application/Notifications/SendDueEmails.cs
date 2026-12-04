@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
+using ProteoSM.Domain.Email;
 using ProteoSM.Domain.Notifications;
 using ProteoSM.Domain.Users;
 
@@ -140,7 +141,7 @@ public sealed class SendDueEmailsHandler(
             ? await RenderAccountBodyAsync(scoped, db, delivery, outboxEvent!, recipient, cancellationToken)
             : delivery.Body ?? string.Empty;
 
-        await sender.SendAsync(new EmailMessage(delivery.RecipientEmail, FullNameOf(recipient), delivery.Subject, body), cancellationToken);
+        await sender.SendAsync(new EmailMessage(delivery.RecipientEmail, FullNameOf(recipient), delivery.Subject, body, OutgoingMessageId.For(delivery.Id)), cancellationToken);
 
         delivery.MarkSent(clock.GetUtcNow());
         if (isAccountEvent)

@@ -39,6 +39,9 @@ public static class DependencyInjection
         services.AddScoped<PasswordTokenIssuer>();
         services.AddScoped<Features.Auth.Settings.LoginProviderTester>();
         services.AddScoped<Features.Email.Settings.EmailSettingsTester>();
+        services.AddScoped<Features.Email.Inbound.InboundMailConnectionFactory>();
+        services.AddScoped<Features.Email.Inbound.InboundReviewAccess>();
+        services.AddScoped<Features.Email.Inbound.InboundReviewQueries>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<OrganizationReferences>();
         services.AddScoped<LastAdminGuard>();

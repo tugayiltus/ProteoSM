@@ -147,6 +147,12 @@ public static class AuditActions
     public const string EmailSettingsTested = "email_settings.tested";
     public const string EmailSettingsActivated = "email_settings.activated";
     public const string EmailSettingsEnvironmentRestored = "email_settings.environment_restored";
+    public const string InboundMailSettingsUpdated = "inbound_mail_settings.updated";
+    public const string InboundMailSettingsTested = "inbound_mail_settings.tested";
+    public const string InboundMailEnabled = "inbound_mail_settings.enabled";
+    public const string InboundMailDisabled = "inbound_mail_settings.disabled";
+    public const string InboundMessageAttached = "inbound_message.attached";
+    public const string InboundMessageDiscarded = "inbound_message.discarded";
 
     public const string EmailDeliveryRetried = "email_delivery.retried";
 

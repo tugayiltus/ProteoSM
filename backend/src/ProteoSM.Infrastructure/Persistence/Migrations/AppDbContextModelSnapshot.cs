@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203235335_ChangeTemplatesAndReview";
+    public override string LastMigrationId => "20261204035827_InboundMail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1527,6 +1527,204 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("ck_email_settings_port", "port BETWEEN 1 AND 65535");
                     });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Email.InboundMailSettings", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Folder")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("folder");
+
+                b.Property<string>("Host")
+                    .IsRequired()
+                    .HasMaxLength(253)
+                    .HasColumnType("character varying(253)")
+                    .HasColumnName("host");
+
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_enabled");
+
+                b.Property<string>("LastTestErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("last_test_error_code");
+
+                b.Property<bool?>("LastTestSucceeded")
+                    .HasColumnType("boolean")
+                    .HasColumnName("last_test_succeeded");
+
+                b.Property<DateTimeOffset?>("LastTestedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_tested_at");
+
+                b.Property<string>("PasswordProtected")
+                    .HasColumnType("text")
+                    .HasColumnName("password_protected");
+
+                b.Property<int>("Port")
+                    .HasColumnType("integer")
+                    .HasColumnName("port");
+
+                b.Property<string>("Security")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("security");
+
+                b.Property<string>("TestedFingerprint")
+                    .HasColumnType("text")
+                    .HasColumnName("tested_fingerprint");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<string>("UserName")
+                    .IsRequired()
+                    .HasMaxLength(254)
+                    .HasColumnType("character varying(254)")
+                    .HasColumnName("user_name");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_inbound_mail_settings");
+
+                b.ToTable("inbound_mail_settings", t =>
+                    {
+                        t.HasCheckConstraint("ck_inbound_mail_settings_port", "port BETWEEN 1 AND 65535");
+
+                        t.HasCheckConstraint("ck_inbound_mail_settings_security", "security <> 'none'");
+                    });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Email.InboundMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("AttachmentCount")
+                    .HasColumnType("integer")
+                    .HasColumnName("attachment_count");
+
+                b.Property<string>("Body")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("body");
+
+                b.Property<Guid?>("CommentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("comment_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("DiscardNote")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("discard_note");
+
+                b.Property<string>("FromAddress")
+                    .IsRequired()
+                    .HasMaxLength(254)
+                    .HasColumnType("character varying(254)")
+                    .HasColumnName("from_address");
+
+                b.Property<string>("FromName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("from_name");
+
+                b.Property<DateTimeOffset?>("HandledAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("handled_at");
+
+                b.Property<Guid?>("HandledById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("handled_by_id");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("key");
+
+                b.Property<string>("OriginalText")
+                    .HasMaxLength(100000)
+                    .HasColumnType("character varying(100000)")
+                    .HasColumnName("original_text");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("reason");
+
+                b.Property<DateTimeOffset>("ReceivedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("received_at");
+
+                b.Property<Guid?>("SenderUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("sender_user_id");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("status");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)")
+                    .HasColumnName("subject");
+
+                b.Property<Guid?>("TicketId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("ticket_id");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_inbound_messages");
+
+                b.HasIndex("CommentId")
+                    .HasDatabaseName("ix_inbound_messages_comment_id");
+
+                b.HasIndex("HandledById")
+                    .HasDatabaseName("ix_inbound_messages_handled_by_id");
+
+                b.HasIndex("Key")
+                    .IsUnique()
+                    .HasDatabaseName("ix_inbound_messages_key");
+
+                b.HasIndex("SenderUserId")
+                    .HasDatabaseName("ix_inbound_messages_sender_user_id");
+
+                b.HasIndex("TicketId")
+                    .HasDatabaseName("ix_inbound_messages_ticket_id");
+
+                b.HasIndex("Status", "ReceivedAt")
+                    .HasDatabaseName("ix_inbound_messages_status_received_at");
+
+                b.ToTable("inbound_messages");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Knowledge.ArticleRevision", b =>
@@ -5497,6 +5695,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_change_ticket_links_tickets_ticket_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Email.InboundMessage", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Tickets.TicketComment", null)
+                    .WithMany()
+                    .HasForeignKey("CommentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_inbound_messages_ticket_comments_comment_id");
+
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("HandledById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_inbound_messages_users_handled_by_id");
+
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("SenderUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_inbound_messages_users_sender_user_id");
+
+                b.HasOne("ProteoSM.Domain.Tickets.Ticket", null)
+                    .WithMany()
+                    .HasForeignKey("TicketId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_inbound_messages_tickets_ticket_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Knowledge.ArticleRevision", b =>

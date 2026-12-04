@@ -15,6 +15,11 @@ internal static class EmailMimeMessageFactory
         mime.To.Add(new MailboxAddress(message.ToName, message.To));
         mime.Subject = message.Subject;
         mime.Body = new TextPart(MimeKit.Text.TextFormat.Plain) { Text = message.Body };
+        if (message.MessageId is not null)
+        {
+            mime.MessageId = message.MessageId;
+        }
+
         return mime;
     }
 }

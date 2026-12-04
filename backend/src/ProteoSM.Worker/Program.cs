@@ -46,6 +46,7 @@ internal static class Program
         builder.Services.AddHostedService<CleanupJob>();
         builder.Services.AddHostedService<LicenceMonitorJob>();
         builder.Services.AddHostedService<ExportRunnerJob>();
+        builder.Services.AddHostedService<InboundMailReaderJob>();
 
         var app = builder.Build();
         await app.RunAsync();
