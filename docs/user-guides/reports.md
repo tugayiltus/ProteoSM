@@ -30,10 +30,6 @@ Filtrelerin altında **Kapsam: tüm kayıtlar** veya **Kapsam: yalnızca ekipler
 - **Öncelik**, **Kategori**, **Ekip**, **Atanan kişi**, **Departman**, **Lokasyon**, **Durum**, **SLA durumu** gibi filtrelerle daraltın. Hangi filtrelerin çıktığı rapora göre değişir.
 - Tüm filtreleri kaldırmak için **Temizle** düğmesine basın.
 
-Telefonda filtreler gizlidir: **Filtreler (0)** düğmesine basın, seçimleri yapın ve **Uygula** ile kapatın. Parantez içindeki sayı seçili filtre sayısıdır.
-
-![Olaylar raporu (telefon)](images/reports-incidents-mobile.png)
-
 **Değişiklikler**, **Görevler** ve **Problemler** sekmelerinde yalnızca dönem ve **Ekip** filtresi vardır. IT personeli yalnızca ekiplerinin değişiklik ve görevlerini görür; yöneticiler hepsini görür. **Problemler** sekmesinde herkes bütün problemleri görür; **Ekip** filtresi problemin sahip ekibine göre daraltır.
 
 - **Başarı oranı**: Dönemde kapanan değişiklikler içinde **Başarılı** olanların oranı. **Geri alındı** ve **Başarısız** sonuçlar yalnızca paydaya girer. İptal edilen değişiklikler ayrı sayılır, orana girmez.

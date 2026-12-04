@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# User-guide screenshots (docs/user-guides/images/<id>-<view>.png) from the seeded local pilot database.
+# User-guide screenshots (docs/user-guides/images/<id>-desktop.png, desktop only) from the seeded local pilot database.
 # Starts a Release API, the Worker (so Yönetim > Sistem lists real jobs) and the Vite preview, takes the shots listed in
 # frontend/guide/manifest.ts, stops all three. The Worker writes its email into a temporary pickup folder (never sent).
 #

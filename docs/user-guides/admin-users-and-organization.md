@@ -85,6 +85,8 @@ Var olan bir ekibi düzenlerken **SLA eskalasyon alıcısı** seçebilirsiniz. B
 
 **Yerel yönetici girişi** notu, yöneticilerin yöntem ne olursa olsun yerel ProteoSM şifresiyle girebildiğini söyler; dizin veya Microsoft hesabı çalışmazsa bu yol açık kalır. Hesabınızın yerel şifresi yoksa sayfa bunu uyarır.
 
+![Giriş yöntemi](images/admin-login-method-desktop.png)
+
 ## Denetim kayıtları
 
 **Denetim kayıtları** sayfası sistemde kimin neyi ne zaman yaptığını gösterir: girişler, kullanıcı değişiklikleri, kayıt işlemleri, cihaz hareketleri ve daha fazlası.

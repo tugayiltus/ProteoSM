@@ -55,6 +55,8 @@ Notlar:
 - Okumayı açmak için kayıtlı ayarlarla başarılı bir deneme gerekir.
 - **Okumayı kapat** okumayı durdurur. Bekleyen e-postalar posta kutusunda kalır ve okuma açılınca alınır.
 
+![Gelen posta ayarları](images/admin-inbound-mail-desktop.png)
+
 ## E-posta teslimatları
 
 **E-posta teslimatları** sayfası gönderilen ve gönderilemeyen her e-postayı listeler: alıcı, bildirim, konu, durum, deneme sayısı, son hata ve **Son deneme** zamanı. **Son deneme** gönderimin en son denendiği zamandır (başarılı ya da başarısız); henüz hiç denenmemiş teslimatta boştur. Yeniden denenmek üzere sırada bekleyen teslimatta bir de "Sonraki deneme" zamanı yazar.

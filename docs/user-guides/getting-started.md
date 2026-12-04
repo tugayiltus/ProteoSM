@@ -57,7 +57,7 @@ Ekranda her zaman aynı mesaj görünür; bu, adresin kayıtlı olup olmadığı
 
 Giriş yaptıktan sonra **Ana sayfa** açılır.
 
-![Çalışan ana sayfası (masaüstü)](images/home-desktop.png)
+![Çalışan ana sayfası](images/home-desktop.png)
 
 - **Bir şey çalışmıyor**: Arıza bildirmek için.
 - **Bir şey istiyorum**: Cihaz, yazılım veya erişim talep etmek için.
@@ -78,12 +78,6 @@ Masaüstünde menü ekranın solunda her zaman açıktır. Menü rolünüze gör
 - **Analiz** (IT personeli ve yönetici): **Raporlar**. **Dışa aktarımlarım** rapor sayfasının sağ üstündedir.
 
 Menünün altındaki düğmeyle (**Menüyü daralt**) menüyü yalnızca simgelere indirebilirsiniz.
-
-Telefonda menü gizlidir. Sol üstteki **Menüyü aç** düğmesine basın; menü soldan açılır. Bir sayfa seçince menü kendiliğinden kapanır.
-
-![Telefonda açılan menü](images/home-menu-mobile.png)
-
-![Telefonda ana sayfa](images/home-mobile.png)
 
 Yöneticiler üst çubukta **Yönetim** bağlantısını görür. Yönetim ayrı bir sayfa olarak açılır; kaydetmediğiniz bir form varsa tarayıcı çıkmadan önce sorar. Yönetim ekranlarından uygulamaya **Uygulamaya dön** bağlantısıyla geri dönülür.
 
@@ -106,7 +100,7 @@ Her sonucun numarası başlığından ayrı yazılır. Pencereyi kapatınca klav
 
 ## Hesap menüsü ve görünüm
 
-Sağ üstteki adınıza (telefonda baş harflerinize) basınca hesap menüsü açılır:
+Sağ üstteki adınıza basınca hesap menüsü açılır:
 
 - **Profilim**: Ad soyad, e-posta, rol, departman ve lokasyon bilgileriniz.
 - **Şifre değiştir**: Şifrenizi istediğiniz zaman değiştirin.

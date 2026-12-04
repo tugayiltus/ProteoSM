@@ -57,7 +57,7 @@ Ekranda her zaman aynı mesaj görünür; bu, adresin kayıtlı olup olmadığı
 
 Giriş yaptıktan sonra **Ana sayfa** açılır.
 
-![Çalışan ana sayfası (masaüstü)](images/home-desktop.png)
+![Çalışan ana sayfası](images/home-desktop.png)
 
 - **Bir şey çalışmıyor**: Arıza bildirmek için.
 - **Bir şey istiyorum**: Cihaz, yazılım veya erişim talep etmek için.
@@ -78,12 +78,6 @@ Masaüstünde menü ekranın solunda her zaman açıktır. Menü rolünüze gör
 - **Analiz** (IT personeli ve yönetici): **Raporlar**. **Dışa aktarımlarım** rapor sayfasının sağ üstündedir.
 
 Menünün altındaki düğmeyle (**Menüyü daralt**) menüyü yalnızca simgelere indirebilirsiniz.
-
-Telefonda menü gizlidir. Sol üstteki **Menüyü aç** düğmesine basın; menü soldan açılır. Bir sayfa seçince menü kendiliğinden kapanır.
-
-![Telefonda açılan menü](images/home-menu-mobile.png)
-
-![Telefonda ana sayfa](images/home-mobile.png)
 
 Yöneticiler üst çubukta **Yönetim** bağlantısını görür. Yönetim ayrı bir sayfa olarak açılır; kaydetmediğiniz bir form varsa tarayıcı çıkmadan önce sorar. Yönetim ekranlarından uygulamaya **Uygulamaya dön** bağlantısıyla geri dönülür.
 
@@ -106,7 +100,7 @@ Her sonucun numarası başlığından ayrı yazılır. Pencereyi kapatınca klav
 
 ## Hesap menüsü ve görünüm
 
-Sağ üstteki adınıza (telefonda baş harflerinize) basınca hesap menüsü açılır:
+Sağ üstteki adınıza basınca hesap menüsü açılır:
 
 - **Profilim**: Ad soyad, e-posta, rol, departman ve lokasyon bilgileriniz.
 - **Şifre değiştir**: Şifrenizi istediğiniz zaman değiştirin.
@@ -160,7 +154,7 @@ Kayıt oluşunca kaydın sayfası açılır. Kayıt önce IT'nin kayıt alan eki
 3. **Konu**, **Açıklama**, **Kategori** ve **Lokasyon** alanlarını doldurun.
 4. Gerekirse dosya ekleyin ve **Talep oluştur** düğmesine basın. Aslında bir şey bozuksa **Bunun yerine arıza bildir** bağlantısı aynı metni arıza formuna taşır.
 
-![Onay gerektiren bir talep tipi seçildiğinde (telefon)](images/tickets-new-request-mobile.png)
+![Ne lazım? listesinden "Yeni bilgisayar istiyorum" seçildiğinde](images/tickets-new-request-desktop.png)
 
 Bazı talep tipleri yönetici onayı ister. Böyle bir tip seçtiğinizde formda sarı bir uyarı çıkar: **Bu talep yöneticinizin onayından sonra işleme alınır.**
 
@@ -233,6 +227,8 @@ Arızanız çözüldüğünde veya talebiniz karşılandığında kaydı 14 gün
 
 Puanınızı süre dolana kadar **Değiştir** ile değiştirebilirsiniz. Yalnızca çözülen arızalar ve karşılanan talepler puanlanır; iptal edilen veya reddedilen kayıtlar puanlanmaz. Puanınızı ve yorumunuzu IT ekibi görür; yorum e-postayla gönderilmez.
 
+![Puan bekleyen bir kayıt](images/ticket-rating-desktop.png)
+
 ## IT ekibine yanıt yazma
 
 1. Kayıt sayfasında **Yanıtla** düğmesine basın (ya da **Yazışmalar** bölümüne inin).
@@ -269,7 +265,7 @@ Bu sayfa herkes içindir: üzerinize kayıtlı (zimmetli) cihazları görmek.
 1. Menüden **Zimmetlerim** sayfasını açın. Ana sayfadaki **Zimmetlerim** kartı da aynı sayfayı açar.
 2. Her cihaz için şunlar görünür: demirbaş numarası (`DMR-` ile başlar), marka ve model, tür, seri numarası ve teslim tarihi.
 
-![Zimmetlerim (telefon)](images/my-assets-mobile.png)
+![Zimmetlerim](images/my-assets-desktop.png)
 
 Listede cihaz yoksa **Üzerinize kayıtlı cihaz yok.** yazar.
 
@@ -306,7 +302,7 @@ Bilgi bankası, sık karşılaşılan sorunların çözümlerini anlatan makalel
 
 Makale sayfasında kategori, yazar, yayın tarihi ve son güncelleme görünür. Listeye **Makalelere dön** düğmesiyle dönersiniz; arama ve filtreleriniz korunur.
 
-![Bir makale (telefon)](images/kb-article-mobile.png)
+![Bir makale](images/kb-article-desktop.png)
 
 Arama ipuçları:
 
@@ -539,6 +535,8 @@ Bir hizmette aynı anda yalnızca bir kesinti sürebilir. Bir arıza yalnızca b
 
 Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arızada çalışan kişi de o arızayı bağlayıp ayırabilir. Çalışanlar kesinti sayfasını görmez.
 
+![Süren bir kesinti](images/outage-detail-desktop.png)
+
 ## Gelen e-postalar
 
 Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Diğer kuyruklar** altındaki **Gelen e-postalar** kartına basın.
@@ -640,6 +638,8 @@ Değişiklik, sistemlerde planlı bir işlemdir: sunucu güncellemesi, ağ ayar�
 7. **Etkilenen varlıklar** bölümünde **Varlık ara** ile etkilenen cihazları ekleyin.
 8. **Değişikliği oluştur** düğmesine basın. Değişiklik **Taslak** olarak açılır.
 
+![Şablondan açılan yeni değişiklik formu](images/change-new-template-desktop.png)
+
 ### Aşama görevleri
 
 Değişikliğin işleri görevlerle yürür. Değişiklik sayfasındaki **Görevler** bölümünde her aşamanın kendi listesi vardır. **Görev ekle** ile aşamaya görev açın. Görevi herhangi bir ekibe verebilirsiniz.
@@ -705,21 +705,17 @@ Geri dönüş başlayınca geri dönüş görevlerinin atananlarına e-posta gid
 
 ![Çakışma uyarısı olan planlanmış değişiklik](images/change-detail-desktop.png)
 
-![Telefonda değişiklik](images/change-detail-mobile.png)
-
 ### Bakım takvimi
 
 Değişiklik listesindeki **Bakım takvimi** düğmesi takvimi açar.
 
-1. **Ay** veya **Hafta** görünümünü seçin. Telefonda takvim yerine gün gün bir liste gösterilir.
+1. **Ay** veya **Hafta** görünümünü seçin.
 2. **Önceki**, **Sonraki** ve **Bugün** düğmeleriyle gezinin.
 3. Bir değişikliğe basarak sayfasını açın.
 
 Takvimde yetkinizin olduğu değişiklikler gösterilir; **Taslak** ve **İptal edildi** durumundakiler gösterilmez. Penceresi başka bir değişiklikle çakışan değişikliğin yanında **Çakışma** işareti olur. İşaret yalnızca ayrıntısını tam gördüğünüz değişikliklerde çıkar. Seçilen aralıktaki değişiklikler yüklenirken bir yükleniyor göstergesi görünür. Takvim en fazla 62 günlük aralık gösterir.
 
 ![Bakım takvimi](images/change-calendar-desktop.png)
-
-![Telefonda bakım takvimi](images/change-calendar-mobile.png)
 
 ### İlgili kayıtlar
 
@@ -808,10 +804,6 @@ Her IT personeli bütün problemleri okuyabilir. Problemi düzenlemek, durumunu 
 5. Kalıcı çözüm uygulanınca **Çözüldü olarak kapat** düğmesine basın ve **Kalıcı çözüm** alanını doldurun.
 
 ![Bilinen hata durumundaki problem](images/problem-detail-desktop.png)
-
-Telefonda **İşlemler** kartı en üstte, problem bilgileri altında görünür.
-
-![Telefonda problem](images/problem-detail-mobile.png)
 
 Diğer işlemler:
 
@@ -950,8 +942,6 @@ Menüde **Hizmetler** sayfasını açın. Liste sahip ekibi, bağlı varlık say
 Her bölüm en fazla 20 satır gösterir; toplam sayı başlığın yanındadır. Daha çok kayıt varsa **Tümünü göster** bağlantısı, hizmete göre süzülmüş listeyi açar. Görme yetkiniz olmayan kaydın yalnızca numarası, başlığı ve durumu çıkar; yanında **Açma yetkiniz yok** yazar.
 
 ![Hizmet sayfası](images/service-detail-desktop.png)
-
-![Telefonda hizmet sayfası](images/service-detail-mobile.png)
 
 Aktif bir hizmetin sayfasındaki **Kritik kesinti** kartı hizmette süren kesintiyi gösterir; süren kesinti yoksa **Kesinti ilan et** düğmesi çıkar (bkz. [IT iş listesi](#it-iş-listesi), Kritik kesinti).
 
@@ -1186,10 +1176,6 @@ Filtrelerin altında **Kapsam: tüm kayıtlar** veya **Kapsam: yalnızca ekipler
 - **Öncelik**, **Kategori**, **Ekip**, **Atanan kişi**, **Departman**, **Lokasyon**, **Durum**, **SLA durumu** gibi filtrelerle daraltın. Hangi filtrelerin çıktığı rapora göre değişir.
 - Tüm filtreleri kaldırmak için **Temizle** düğmesine basın.
 
-Telefonda filtreler gizlidir: **Filtreler (0)** düğmesine basın, seçimleri yapın ve **Uygula** ile kapatın. Parantez içindeki sayı seçili filtre sayısıdır.
-
-![Olaylar raporu (telefon)](images/reports-incidents-mobile.png)
-
 **Değişiklikler**, **Görevler** ve **Problemler** sekmelerinde yalnızca dönem ve **Ekip** filtresi vardır. IT personeli yalnızca ekiplerinin değişiklik ve görevlerini görür; yöneticiler hepsini görür. **Problemler** sekmesinde herkes bütün problemleri görür; **Ekip** filtresi problemin sahip ekibine göre daraltır.
 
 - **Başarı oranı**: Dönemde kapanan değişiklikler içinde **Başarılı** olanların oranı. **Geri alındı** ve **Başarısız** sonuçlar yalnızca paydaya girer. İptal edilen değişiklikler ayrı sayılır, orana girmez.
@@ -1398,6 +1384,8 @@ Var olan bir ekibi düzenlerken **SLA eskalasyon alıcısı** seçebilirsiniz. B
 
 **Yerel yönetici girişi** notu, yöneticilerin yöntem ne olursa olsun yerel ProteoSM şifresiyle girebildiğini söyler; dizin veya Microsoft hesabı çalışmazsa bu yol açık kalır. Hesabınızın yerel şifresi yoksa sayfa bunu uyarır.
 
+![Giriş yöntemi](images/admin-login-method-desktop.png)
+
 ## Denetim kayıtları
 
 **Denetim kayıtları** sayfası sistemde kimin neyi ne zaman yaptığını gösterir: girişler, kullanıcı değişiklikleri, kayıt işlemleri, cihaz hareketleri ve daha fazlası.
@@ -1485,6 +1473,8 @@ Hizmet seçenekleri, çalışanların yeni talep formunda **Ne lazım?** başlı
 
 Çalışan hizmet adını, ekibi ve SLA bilgisini görmez; yalnızca başlığı ve kısa açıklamayı görür. Talep tipi pasif olan seçenek çalışanlara gösterilmez; listede **Talep tipi pasif** yazar. Kullanılmayan seçeneği pasifleştirin; açılmış talepler değişmez.
 
+![Hizmet seçenekleri](images/admin-service-options-desktop.png)
+
 ## Değişiklik şablonları
 
 **Değişiklik şablonları** sayfası (menüde **Hizmet kataloğu** altında) sık yapılan değişiklikler için hazır plan tutar. IT personeli yeni değişiklik formunda **Şablondan** ile bunları seçer (bkz. [Görevler ve değişiklikler](#görevler-ve-değişiklikler)).
@@ -1496,6 +1486,8 @@ Hizmet seçenekleri, çalışanların yeni talep formunda **Ne lazım?** başlı
 5. Kaydedin.
 
 Her düzenleme şablonun **Sürüm** numarasını artırır; değişiklik hangi sürümle açıldığını saklar. Kullanılmayan şablonun **Aktif** işaretini kaldırın; formda artık görünmez, açılmış değişiklikler değişmez.
+
+![Değişiklik şablonları](images/admin-change-templates-desktop.png)
 
 ## İpuçları
 
@@ -1643,6 +1635,8 @@ Notlar:
 - Okumayı açmak için kayıtlı ayarlarla başarılı bir deneme gerekir.
 - **Okumayı kapat** okumayı durdurur. Bekleyen e-postalar posta kutusunda kalır ve okuma açılınca alınır.
 
+![Gelen posta ayarları](images/admin-inbound-mail-desktop.png)
+
 ## E-posta teslimatları
 
 **E-posta teslimatları** sayfası gönderilen ve gönderilemeyen her e-postayı listeler: alıcı, bildirim, konu, durum, deneme sayısı, son hata ve **Son deneme** zamanı. **Son deneme** gönderimin en son denendiği zamandır (başarılı ya da başarısız); henüz hiç denenmemiş teslimatta boştur. Yeniden denenmek üzere sırada bekleyen teslimatta bir de "Sonraki deneme" zamanı yazar.
@@ -1743,7 +1737,7 @@ Bilgisayarınız, yazıcınız veya e-postanız gibi normal IT sorunlarını her
 6. Mümkünse ekran görüntüsünü **Dosya ekle (en fazla 5, her biri en fazla 10 MB)** alanından ekleyin.
 7. **Gönder** düğmesine basın.
 
-![ProteoSM Pilot kategorisiyle sorun bildirme (telefon)](images/feedback-incident-mobile.png)
+![ProteoSM Pilot kategorisiyle sorun bildirme](images/feedback-incident-desktop.png)
 
 ## Sonra ne olur
 
@@ -1826,9 +1820,3 @@ CSV dosyasını Excel'de "CSV UTF-8 (virgülle ayrılmış)" biçiminde kaydedin
 ### "Sayfa açılamadı" veya "Uygulama güncellenmiş olabilir"
 
 **Yeniden dene**'ye basın. Yeni bir sürüm yayınlandıysa sayfayı yeniden yüklemek yeterlidir. Sürüyorsa **Uygulamaya dön** ile ana sayfaya gidin; sorun kalıcıysa yöneticinize bildirin.
-
-## Telefonda kullanım
-
-- Menü sol üstteki **Menüyü aç** düğmesindedir.
-- Raporlarda filtreler **Filtreler (0)** düğmesinin içindedir.
-- Listelerde kaydı açmak için her satırdaki **Aç** düğmesini kullanın.

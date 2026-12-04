@@ -29,7 +29,7 @@ Kayıt oluşunca kaydın sayfası açılır. Kayıt önce IT'nin kayıt alan eki
 3. **Konu**, **Açıklama**, **Kategori** ve **Lokasyon** alanlarını doldurun.
 4. Gerekirse dosya ekleyin ve **Talep oluştur** düğmesine basın. Aslında bir şey bozuksa **Bunun yerine arıza bildir** bağlantısı aynı metni arıza formuna taşır.
 
-![Onay gerektiren bir talep tipi seçildiğinde (telefon)](images/tickets-new-request-mobile.png)
+![Ne lazım? listesinden "Yeni bilgisayar istiyorum" seçildiğinde](images/tickets-new-request-desktop.png)
 
 Bazı talep tipleri yönetici onayı ister. Böyle bir tip seçtiğinizde formda sarı bir uyarı çıkar: **Bu talep yöneticinizin onayından sonra işleme alınır.**
 

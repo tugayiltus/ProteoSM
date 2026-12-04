@@ -56,10 +56,6 @@ Her IT personeli bütün problemleri okuyabilir. Problemi düzenlemek, durumunu 
 
 ![Bilinen hata durumundaki problem](images/problem-detail-desktop.png)
 
-Telefonda **İşlemler** kartı en üstte, problem bilgileri altında görünür.
-
-![Telefonda problem](images/problem-detail-mobile.png)
-
 Diğer işlemler:
 
 | İşlem | Ne yapar |

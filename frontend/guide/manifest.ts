@@ -1,12 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
 
 /**
- * Screenshots of the user guide (docs/user-guides/images/<id>-<view>.png), driven by guide/screenshots.ts against the
- * seeded pilot database (tools/seed-pilot.sh). Ids are grouped by the guide page that shows them.
+ * Screenshots of the user guide (docs/user-guides/images/<id>-desktop.png), driven by guide/screenshots.ts against the
+ * seeded pilot database (tools/seed-pilot.sh). Ids are grouped by the guide page that shows them. The guide shows the
+ * desktop screen only.
  */
 
 export type GuideRole = 'employee' | 'it' | 'approver' | 'admin';
-export type GuideView = 'mobile' | 'desktop';
 
 /** Seed accounts (backend Features/Pilot): the first account of each role. */
 export const ROLE_EMAILS: Record<GuideRole, string> = {
@@ -16,24 +16,19 @@ export const ROLE_EMAILS: Record<GuideRole, string> = {
   admin: 'admin@pilot.example.com',
 };
 
-export const VIEW_VIEWPORTS: Record<GuideView, { width: number; height: number }> = {
-  mobile: { width: 390, height: 844 },
-  desktop: { width: 1280, height: 800 },
-};
+export const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
+
+/** File name suffix of every guide image. */
+export const IMAGE_SUFFIX = '-desktop.png';
 
 export interface GuideShot {
-  /** File stem; the images are `<id>-mobile.png` and `<id>-desktop.png`. */
+  /** File stem; the image is `<id>-desktop.png`. */
   id: string;
   role: GuideRole;
   path: string;
   /** Optional step run after the page loaded and before the picture is taken (open a dialog, switch a tab). */
   setup?: (page: Page) => Promise<void>;
-  views: readonly GuideView[];
 }
-
-const ALL_VIEWS: readonly GuideView[] = ['mobile', 'desktop'];
-const MOBILE: readonly GuideView[] = ['mobile'];
-const DESKTOP: readonly GuideView[] = ['desktop'];
 
 /** Visible "Aç" (open) links of a list; tables and phone cards both render one, only one of them is visible. */
 const OPEN_LINK = /^Aç /;
@@ -93,12 +88,22 @@ const openWorkActions = async (page: Page): Promise<void> => {
   await page.getByRole('heading', { name: 'İşlemler' }).scrollIntoViewIfNeeded();
 };
 
-/** Opens the phone menu and waits until its slide-in animation is over. */
-const openMobileMenu = async (page: Page): Promise<void> => {
-  await page.getByRole('button', { name: 'Menüyü aç' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'Kayıtlarım' }).waitFor();
-  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'));
+/** Home card links of tickets waiting for a rating; they carry `?rate=1` (frontend/src/shared/routes.ts). */
+const RATE_LINK = 'a[href*="rate=1"]';
+const RATING_QUESTION = 'Bu kayıt nasıl çözüldü?';
+
+/** Opens the first ticket that waits for a rating and scrolls its rating form into view. */
+const openRating = async (page: Page): Promise<void> => {
+  await openFirst((p) => p.locator(RATE_LINK))(page);
+  await page.getByText(RATING_QUESTION, { exact: true }).scrollIntoViewIfNeeded();
 };
+
+/** Links of the "Süren kesintiler" section of the workspace; the pilot seed declares one outage on the VPN service. */
+const openFirstOutage = openFirst((page) => page.locator('a[href^="/outages/"]'));
+const SERVICE_OPTION = 'Yeni bilgisayar istiyorum';
+const NEW_CHANGE = 'Yeni değişiklik';
+const CHANGE_TEMPLATE_LABEL = 'Şablondan';
+const CHANGE_TEMPLATE = 'Aylık işletim sistemi güncellemesi';
 
 /** Picks an option of an Astryx select: a combobox, or a button named "label value" when it has a search box. */
 const chooseOption = async (page: Page, label: string, option: string): Promise<void> => {
@@ -138,23 +143,20 @@ const SERVICE_ASSETS_BUTTON = /^Varlıklar /;
 
 /** Seed names the guide shows in its examples (backend Features/Pilot). */
 const PILOT_CATEGORY = 'ProteoSM Pilot';
-const APPROVAL_REQUEST_TYPE = 'Yeni bilgisayar';
 
 export const MANIFEST: readonly GuideShot[] = [
   // getting-started
-  { id: 'home', role: 'employee', path: '/', views: ALL_VIEWS },
-  { id: 'home-menu', role: 'employee', path: '/', setup: openMobileMenu, views: MOBILE },
-  { id: 'search', role: 'admin', path: '/workspace', setup: openSearch, views: DESKTOP },
+  { id: 'home', role: 'employee', path: '/' },
+  { id: 'search', role: 'admin', path: '/workspace', setup: openSearch },
   // incidents-and-requests, feedback
-  { id: 'tickets-new-incident', role: 'employee', path: '/tickets/new/incident', views: DESKTOP },
+  { id: 'tickets-new-incident', role: 'employee', path: '/tickets/new/incident' },
   {
     id: 'tickets-new-request',
     role: 'employee',
     path: '/tickets/new/request',
     setup: async (page) => {
-      await chooseOption(page, 'Talep tipi', APPROVAL_REQUEST_TYPE);
+      await chooseOption(page, 'Ne lazım?', SERVICE_OPTION);
     },
-    views: MOBILE,
   },
   {
     id: 'feedback-incident',
@@ -164,21 +166,23 @@ export const MANIFEST: readonly GuideShot[] = [
       await page.getByLabel(/^Konu/).fill('Rapor sayfası açılmıyor');
       await chooseOption(page, 'Kategori', PILOT_CATEGORY);
     },
-    views: MOBILE,
   },
   // my-tickets
-  { id: 'tickets-list', role: 'employee', path: '/tickets', views: DESKTOP },
-  { id: 'ticket-detail', role: 'employee', path: '/tickets', setup: openFirstRecord, views: DESKTOP },
+  { id: 'tickets-list', role: 'employee', path: '/tickets' },
+  { id: 'ticket-detail', role: 'employee', path: '/tickets', setup: openFirstRecord },
+  { id: 'ticket-rating', role: 'employee', path: '/', setup: openRating },
   // my-assets
-  { id: 'my-assets', role: 'employee', path: '/assets/mine', views: MOBILE },
+  { id: 'my-assets', role: 'employee', path: '/assets/mine' },
   // knowledge-base
-  { id: 'knowledge-base', role: 'employee', path: '/kb', views: DESKTOP },
-  { id: 'kb-article', role: 'employee', path: '/kb', setup: openFirstArticle, views: MOBILE },
-  { id: 'kb-new', role: 'it', path: '/kb/new', views: DESKTOP },
+  { id: 'knowledge-base', role: 'employee', path: '/kb' },
+  { id: 'kb-article', role: 'employee', path: '/kb', setup: openFirstArticle },
+  { id: 'kb-new', role: 'it', path: '/kb/new' },
   // it-workspace
-  { id: 'workspace', role: 'it', path: '/workspace', views: DESKTOP },
-  { id: 'workspace-queue', role: 'it', path: '/workspace/queue?queue=team', views: DESKTOP },
-  { id: 'ticket-work', role: 'it', path: MY_WORK_QUEUE, setup: openWorkActions, views: DESKTOP },
+  { id: 'workspace', role: 'it', path: '/workspace' },
+  { id: 'workspace-queue', role: 'it', path: '/workspace/queue?queue=team' },
+  { id: 'ticket-work', role: 'it', path: MY_WORK_QUEUE, setup: openWorkActions },
+  { id: 'outage-detail', role: 'it', path: '/workspace', setup: openFirstOutage },
+  { id: 'admin-inbound-mail', role: 'admin', path: '/admin/inbound-mail' },
   {
     id: 'ticket-complete',
     role: 'it',
@@ -187,11 +191,10 @@ export const MANIFEST: readonly GuideShot[] = [
       await openFirstRecord(page);
       await clickButton('Tamamla')(page);
     },
-    views: DESKTOP,
   },
   // problems
-  { id: 'problems-list', role: 'it', path: '/problems?queue=open', views: DESKTOP },
-  { id: 'problem-detail', role: 'it', path: '/problems?status=known_error', setup: openFirstRecord, views: ALL_VIEWS },
+  { id: 'problems-list', role: 'it', path: '/problems?queue=open' },
+  { id: 'problem-detail', role: 'it', path: '/problems?status=known_error', setup: openFirstRecord },
   {
     id: 'ticket-problem',
     role: 'it',
@@ -201,24 +204,33 @@ export const MANIFEST: readonly GuideShot[] = [
       await openFirstIncident(page);
       await page.getByRole('heading', { name: 'Problem', exact: true }).scrollIntoViewIfNeeded();
     },
-    views: DESKTOP,
   },
   // tasks-and-changes
-  { id: 'tasks-list', role: 'it', path: '/tasks?queue=team', views: DESKTOP },
-  { id: 'task-detail', role: 'admin', path: '/tasks?status=in_progress', setup: openFirstRecord, views: DESKTOP },
-  { id: 'changes-list', role: 'admin', path: '/changes?queue=open', views: DESKTOP },
-  { id: 'change-detail', role: 'admin', path: '/changes?status=scheduled', setup: openConflictingChange, views: ALL_VIEWS },
-  { id: 'change-calendar', role: 'admin', path: '/changes/calendar', views: ALL_VIEWS },
+  { id: 'tasks-list', role: 'it', path: '/tasks?queue=team' },
+  { id: 'task-detail', role: 'admin', path: '/tasks?status=in_progress', setup: openFirstRecord },
+  { id: 'changes-list', role: 'admin', path: '/changes?queue=open' },
+  { id: 'change-detail', role: 'admin', path: '/changes?status=scheduled', setup: openConflictingChange },
+  { id: 'change-calendar', role: 'admin', path: '/changes/calendar' },
+  {
+    id: 'change-new-template',
+    role: 'admin',
+    path: '/changes',
+    setup: async (page) => {
+      await clickButton(NEW_CHANGE)(page);
+      await chooseOption(page, CHANGE_TEMPLATE_LABEL, CHANGE_TEMPLATE);
+    },
+  },
+  { id: 'admin-change-templates', role: 'admin', path: '/admin/change-templates' },
   // releases
-  { id: 'releases-list', role: 'it', path: '/releases', views: DESKTOP },
-  { id: 'release-detail', role: 'admin', path: '/releases?status=in_progress', setup: openFirstRecord, views: DESKTOP },
+  { id: 'releases-list', role: 'it', path: '/releases' },
+  { id: 'release-detail', role: 'admin', path: '/releases?status=in_progress', setup: openFirstRecord },
   // licences
-  { id: 'licences-list', role: 'it', path: '/licences', views: DESKTOP },
-  { id: 'licence-detail', role: 'admin', path: '/licences', setup: openFirstRecord, views: DESKTOP },
+  { id: 'licences-list', role: 'it', path: '/licences' },
+  { id: 'licence-detail', role: 'admin', path: '/licences', setup: openFirstRecord },
   // services
-  { id: 'services-list', role: 'it', path: '/services', views: DESKTOP },
-  { id: 'service-detail', role: 'it', path: '/services', setup: openFirstRecord, views: ALL_VIEWS },
-  { id: 'ticket-service', role: 'it', path: MY_WORK_QUEUE, setup: openServicePicker, views: DESKTOP },
+  { id: 'services-list', role: 'it', path: '/services' },
+  { id: 'service-detail', role: 'it', path: '/services', setup: openFirstRecord },
+  { id: 'ticket-service', role: 'it', path: MY_WORK_QUEUE, setup: openServicePicker },
   {
     id: 'reports-service',
     role: 'it',
@@ -226,9 +238,8 @@ export const MANIFEST: readonly GuideShot[] = [
     setup: async (page) => {
       await page.getByText(SERVICE_REPORT_CARD, { exact: true }).first().scrollIntoViewIfNeeded();
     },
-    views: DESKTOP,
   },
-  { id: 'admin-services', role: 'admin', path: '/admin/services', views: DESKTOP },
+  { id: 'admin-services', role: 'admin', path: '/admin/services' },
   {
     id: 'admin-service-assets',
     role: 'admin',
@@ -237,16 +248,15 @@ export const MANIFEST: readonly GuideShot[] = [
       await page.getByRole('button', { name: SERVICE_ASSETS_BUTTON }).filter({ visible: true }).first().click();
       await page.getByRole('dialog').waitFor();
     },
-    views: DESKTOP,
   },
   // inventory
-  { id: 'assets-list', role: 'it', path: '/assets', views: DESKTOP },
-  { id: 'asset-detail', role: 'it', path: '/assets?status=assigned', setup: openFirstRecord, views: DESKTOP },
-  { id: 'asset-new', role: 'it', path: '/assets', setup: clickButton('Yeni cihaz'), views: DESKTOP },
-  { id: 'assets-import', role: 'it', path: '/assets/import', views: DESKTOP },
+  { id: 'assets-list', role: 'it', path: '/assets' },
+  { id: 'asset-detail', role: 'it', path: '/assets?status=assigned', setup: openFirstRecord },
+  { id: 'asset-new', role: 'it', path: '/assets', setup: clickButton('Yeni cihaz') },
+  { id: 'assets-import', role: 'it', path: '/assets/import' },
   // reports
-  { id: 'reports-incidents', role: 'it', path: '/reports/incidents', views: ALL_VIEWS },
-  { id: 'reports-changes', role: 'admin', path: '/reports/changes', views: DESKTOP },
+  { id: 'reports-incidents', role: 'it', path: '/reports/incidents' },
+  { id: 'reports-changes', role: 'admin', path: '/reports/changes' },
   {
     id: 'reports-changes-caused',
     role: 'admin',
@@ -254,35 +264,36 @@ export const MANIFEST: readonly GuideShot[] = [
     setup: async (page) => {
       await page.getByText(CAUSED_INCIDENTS_CARD, { exact: true }).scrollIntoViewIfNeeded();
     },
-    views: DESKTOP,
   },
-  { id: 'reports-tasks', role: 'admin', path: '/reports/tasks', views: DESKTOP },
-  { id: 'reports-problems', role: 'admin', path: '/reports/problems', views: DESKTOP },
-  { id: 'reports-exports', role: 'it', path: '/reports/exports', views: DESKTOP },
+  { id: 'reports-tasks', role: 'admin', path: '/reports/tasks' },
+  { id: 'reports-problems', role: 'admin', path: '/reports/problems' },
+  { id: 'reports-exports', role: 'it', path: '/reports/exports' },
   // approvals
-  { id: 'approvals', role: 'approver', path: '/approvals', views: DESKTOP },
+  { id: 'approvals', role: 'approver', path: '/approvals' },
   // admin-users-and-organization, first-setup
-  { id: 'admin-overview', role: 'admin', path: '/admin', views: DESKTOP },
-  { id: 'admin-users', role: 'admin', path: '/admin/users', views: DESKTOP },
-  { id: 'admin-user-new', role: 'admin', path: '/admin/users', setup: clickButton('Yeni kullanıcı'), views: DESKTOP },
-  { id: 'admin-departments', role: 'admin', path: '/admin/departments', views: DESKTOP },
-  { id: 'admin-locations', role: 'admin', path: '/admin/locations', views: DESKTOP },
-  { id: 'admin-teams', role: 'admin', path: '/admin/teams', views: DESKTOP },
-  { id: 'admin-audit', role: 'admin', path: '/admin/audit', views: DESKTOP },
+  { id: 'admin-overview', role: 'admin', path: '/admin' },
+  { id: 'admin-users', role: 'admin', path: '/admin/users' },
+  { id: 'admin-user-new', role: 'admin', path: '/admin/users', setup: clickButton('Yeni kullanıcı') },
+  { id: 'admin-departments', role: 'admin', path: '/admin/departments' },
+  { id: 'admin-locations', role: 'admin', path: '/admin/locations' },
+  { id: 'admin-teams', role: 'admin', path: '/admin/teams' },
+  { id: 'admin-audit', role: 'admin', path: '/admin/audit' },
   // admin-catalogs
-  { id: 'admin-categories', role: 'admin', path: '/admin/categories', views: DESKTOP },
-  { id: 'admin-request-types', role: 'admin', path: '/admin/request-types', views: DESKTOP },
-  { id: 'admin-brands', role: 'admin', path: '/admin/brands', views: DESKTOP },
-  { id: 'admin-models', role: 'admin', path: '/admin/models', views: DESKTOP },
+  { id: 'admin-categories', role: 'admin', path: '/admin/categories' },
+  { id: 'admin-request-types', role: 'admin', path: '/admin/request-types' },
+  { id: 'admin-service-options', role: 'admin', path: '/admin/service-options' },
+  { id: 'admin-brands', role: 'admin', path: '/admin/brands' },
+  { id: 'admin-models', role: 'admin', path: '/admin/models' },
   // admin-sla
-  { id: 'admin-sla-calendar', role: 'admin', path: '/admin/sla/calendar', views: DESKTOP },
-  { id: 'admin-sla-policy', role: 'admin', path: '/admin/sla/policy', views: DESKTOP },
+  { id: 'admin-sla-calendar', role: 'admin', path: '/admin/sla/calendar' },
+  { id: 'admin-sla-policy', role: 'admin', path: '/admin/sla/policy' },
   // admin-email-and-system
-  { id: 'admin-email-templates', role: 'admin', path: '/admin/email-templates', views: DESKTOP },
-  { id: 'admin-email-sending', role: 'admin', path: '/admin/email-sending', views: DESKTOP },
-  { id: 'admin-email-deliveries', role: 'admin', path: '/admin/email-deliveries', views: DESKTOP },
-  { id: 'admin-monitoring', role: 'admin', path: '/admin/monitoring', views: DESKTOP },
-  { id: 'admin-announcements', role: 'admin', path: '/admin/announcements', views: DESKTOP },
-  { id: 'admin-settings', role: 'admin', path: '/admin/settings', views: DESKTOP },
-  { id: 'admin-system', role: 'admin', path: '/admin/system', views: DESKTOP },
+  { id: 'admin-email-templates', role: 'admin', path: '/admin/email-templates' },
+  { id: 'admin-email-sending', role: 'admin', path: '/admin/email-sending' },
+  { id: 'admin-email-deliveries', role: 'admin', path: '/admin/email-deliveries' },
+  { id: 'admin-monitoring', role: 'admin', path: '/admin/monitoring' },
+  { id: 'admin-announcements', role: 'admin', path: '/admin/announcements' },
+  { id: 'admin-settings', role: 'admin', path: '/admin/settings' },
+  { id: 'admin-system', role: 'admin', path: '/admin/system' },
+  { id: 'admin-login-method', role: 'admin', path: '/admin/login-method' },
 ];

@@ -71,9 +71,3 @@ CSV dosyasını Excel'de "CSV UTF-8 (virgülle ayrılmış)" biçiminde kaydedin
 ### "Sayfa açılamadı" veya "Uygulama güncellenmiş olabilir"
 
 **Yeniden dene**'ye basın. Yeni bir sürüm yayınlandıysa sayfayı yeniden yüklemek yeterlidir. Sürüyorsa **Uygulamaya dön** ile ana sayfaya gidin; sorun kalıcıysa yöneticinize bildirin.
-
-## Telefonda kullanım
-
-- Menü sol üstteki **Menüyü aç** düğmesindedir.
-- Raporlarda filtreler **Filtreler (0)** düğmesinin içindedir.
-- Listelerde kaydı açmak için her satırdaki **Aç** düğmesini kullanın.

@@ -26,7 +26,7 @@ Bilgisayarınız, yazıcınız veya e-postanız gibi normal IT sorunlarını her
 6. Mümkünse ekran görüntüsünü **Dosya ekle (en fazla 5, her biri en fazla 10 MB)** alanından ekleyin.
 7. **Gönder** düğmesine basın.
 
-![ProteoSM Pilot kategorisiyle sorun bildirme (telefon)](images/feedback-incident-mobile.png)
+![ProteoSM Pilot kategorisiyle sorun bildirme](images/feedback-incident-desktop.png)
 
 ## Sonra ne olur
 

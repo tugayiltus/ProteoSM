@@ -80,6 +80,8 @@ Değişiklik, sistemlerde planlı bir işlemdir: sunucu güncellemesi, ağ ayar�
 7. **Etkilenen varlıklar** bölümünde **Varlık ara** ile etkilenen cihazları ekleyin.
 8. **Değişikliği oluştur** düğmesine basın. Değişiklik **Taslak** olarak açılır.
 
+![Şablondan açılan yeni değişiklik formu](images/change-new-template-desktop.png)
+
 ### Aşama görevleri
 
 Değişikliğin işleri görevlerle yürür. Değişiklik sayfasındaki **Görevler** bölümünde her aşamanın kendi listesi vardır. **Görev ekle** ile aşamaya görev açın. Görevi herhangi bir ekibe verebilirsiniz.
@@ -145,21 +147,17 @@ Geri dönüş başlayınca geri dönüş görevlerinin atananlarına e-posta gid
 
 ![Çakışma uyarısı olan planlanmış değişiklik](images/change-detail-desktop.png)
 
-![Telefonda değişiklik](images/change-detail-mobile.png)
-
 ### Bakım takvimi
 
 Değişiklik listesindeki **Bakım takvimi** düğmesi takvimi açar.
 
-1. **Ay** veya **Hafta** görünümünü seçin. Telefonda takvim yerine gün gün bir liste gösterilir.
+1. **Ay** veya **Hafta** görünümünü seçin.
 2. **Önceki**, **Sonraki** ve **Bugün** düğmeleriyle gezinin.
 3. Bir değişikliğe basarak sayfasını açın.
 
 Takvimde yetkinizin olduğu değişiklikler gösterilir; **Taslak** ve **İptal edildi** durumundakiler gösterilmez. Penceresi başka bir değişiklikle çakışan değişikliğin yanında **Çakışma** işareti olur. İşaret yalnızca ayrıntısını tam gördüğünüz değişikliklerde çıkar. Seçilen aralıktaki değişiklikler yüklenirken bir yükleniyor göstergesi görünür. Takvim en fazla 62 günlük aralık gösterir.
 
 ![Bakım takvimi](images/change-calendar-desktop.png)
-
-![Telefonda bakım takvimi](images/change-calendar-mobile.png)
 
 ### İlgili kayıtlar
 

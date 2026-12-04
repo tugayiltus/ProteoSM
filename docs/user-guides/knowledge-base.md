@@ -13,7 +13,7 @@ Bilgi bankası, sık karşılaşılan sorunların çözümlerini anlatan makalel
 
 Makale sayfasında kategori, yazar, yayın tarihi ve son güncelleme görünür. Listeye **Makalelere dön** düğmesiyle dönersiniz; arama ve filtreleriniz korunur.
 
-![Bir makale (telefon)](images/kb-article-mobile.png)
+![Bir makale](images/kb-article-desktop.png)
 
 Arama ipuçları:
 

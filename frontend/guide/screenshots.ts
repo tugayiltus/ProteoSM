@@ -3,11 +3,11 @@ import { join } from 'node:path';
 
 import { chromium } from '@playwright/test';
 
-import { MANIFEST, ROLE_EMAILS, VIEW_VIEWPORTS, type GuideRole, type GuideShot, type GuideView } from './manifest.ts';
+import { DESKTOP_VIEWPORT, IMAGE_SUFFIX, MANIFEST, ROLE_EMAILS, type GuideRole, type GuideShot } from './manifest.ts';
 
 /**
  * Takes the user-guide screenshots listed in guide/manifest.ts, started by tools/guide-screenshots.sh against a seeded
- * stack. One browser context per role and view; each role signs in once. Any page that does not load aborts the run.
+ * stack. One browser context per role; each role signs in once. Any page that does not load aborts the run.
  */
 
 const LOCALE = 'tr-TR';
@@ -39,14 +39,10 @@ async function main(): Promise<void> {
   const browser = await chromium.launch();
   try {
     const roles = [...new Set(shots.map((shot) => shot.role))];
-    const views = [...new Set(shots.flatMap((shot) => shot.views))];
     let taken = 0;
-    for (const view of views) {
-      for (const role of roles) {
-        const wanted = shots.filter((shot) => shot.role === role && shot.views.includes(view));
-        if (wanted.length === 0) continue;
-        taken += await shootRole(browser, baseURL, password, outDir, role, view, wanted);
-      }
+    for (const role of roles) {
+      const wanted = shots.filter((shot) => shot.role === role);
+      taken += await shootRole(browser, baseURL, password, outDir, role, wanted);
     }
     console.log(`Took ${taken} screenshots into ${outDir}`);
   } finally {
@@ -60,15 +56,13 @@ async function shootRole(
   password: string,
   outDir: string,
   role: GuideRole,
-  view: GuideView,
   wanted: readonly GuideShot[],
 ): Promise<number> {
   const context = await browser.newContext({
     baseURL,
     locale: LOCALE,
     timezoneId: TIMEZONE,
-    viewport: VIEW_VIEWPORTS[view],
-    hasTouch: view === 'mobile',
+    viewport: DESKTOP_VIEWPORT,
   });
   try {
     const page = await context.newPage();
@@ -88,7 +82,7 @@ async function shootRole(
         await page.waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS });
       }
       await page.waitForTimeout(ANIMATION_SETTLE_MS);
-      await page.screenshot({ path: join(outDir, `${shot.id}-${view}.png`) });
+      await page.screenshot({ path: join(outDir, `${shot.id}${IMAGE_SUFFIX}`) });
     }
     return wanted.length;
   } finally {

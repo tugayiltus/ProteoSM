@@ -131,6 +131,8 @@ Bir hizmette aynı anda yalnızca bir kesinti sürebilir. Bir arıza yalnızca b
 
 Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arızada çalışan kişi de o arızayı bağlayıp ayırabilir. Çalışanlar kesinti sayfasını görmez.
 
+![Süren bir kesinti](images/outage-detail-desktop.png)
+
 ## Gelen e-postalar
 
 Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Diğer kuyruklar** altındaki **Gelen e-postalar** kartına basın.

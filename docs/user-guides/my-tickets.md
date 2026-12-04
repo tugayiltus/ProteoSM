@@ -48,6 +48,8 @@ Arızanız çözüldüğünde veya talebiniz karşılandığında kaydı 14 gün
 
 Puanınızı süre dolana kadar **Değiştir** ile değiştirebilirsiniz. Yalnızca çözülen arızalar ve karşılanan talepler puanlanır; iptal edilen veya reddedilen kayıtlar puanlanmaz. Puanınızı ve yorumunuzu IT ekibi görür; yorum e-postayla gönderilmez.
 
+![Puan bekleyen bir kayıt](images/ticket-rating-desktop.png)
+
 ## IT ekibine yanıt yazma
 
 1. Kayıt sayfasında **Yanıtla** düğmesine basın (ya da **Yazışmalar** bölümüne inin).

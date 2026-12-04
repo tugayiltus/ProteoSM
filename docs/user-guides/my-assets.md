@@ -7,7 +7,7 @@ Bu sayfa herkes içindir: üzerinize kayıtlı (zimmetli) cihazları görmek.
 1. Menüden **Zimmetlerim** sayfasını açın. Ana sayfadaki **Zimmetlerim** kartı da aynı sayfayı açar.
 2. Her cihaz için şunlar görünür: demirbaş numarası (`DMR-` ile başlar), marka ve model, tür, seri numarası ve teslim tarihi.
 
-![Zimmetlerim (telefon)](images/my-assets-mobile.png)
+![Zimmetlerim](images/my-assets-desktop.png)
 
 Listede cihaz yoksa **Üzerinize kayıtlı cihaz yok.** yazar.
 

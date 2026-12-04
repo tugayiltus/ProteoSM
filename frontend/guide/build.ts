@@ -37,12 +37,10 @@ const INTERPOLATION = /\{\{\s*\w+\s*\}\}/;
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 /** What a placeholder may stand for in a bold label: a number ("Filtreler (2)", "1.250 kayıt"), never words. */
 const PLACEHOLDER_VALUE = String.raw`\d[\d.,]*`;
-const MOBILE_IMAGE_WIDTH = '62mm';
 const PRINT_CSS = `
 @page { size: A4; margin: ${PAGE_MARGIN}; }
 body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1b1b1b; }
 img { max-width: 100%; }
-img[src$="-mobile.png"] { width: ${MOBILE_IMAGE_WIDTH}; border: 1px solid #ccc; }
 pre, code { font-family: Menlo, monospace; font-size: 9.5pt; }
 pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; }
 table { border-collapse: collapse; }
