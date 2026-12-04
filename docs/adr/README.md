@@ -58,3 +58,4 @@ Template: `~/.claude/templates/adr-template.md`. File names: `NNNN-kebab-case-ti
 | [0052](0052-known-error-suggestion.md) | Known Error Suggestion on the Incident | accepted | 2026-12-04 |
 | [0053](0053-bulk-complete-incidents.md) | Bulk Completion of Incidents from a Resolved Problem | accepted | 2026-12-04 |
 | [0054](0054-critical-outage.md) | Critical Outage per Service | accepted | 2026-12-04 |
+| [0055](0055-change-template-review.md) | Change Templates and Closing Review | accepted | 2026-12-04 |
