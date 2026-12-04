@@ -30,7 +30,7 @@ public sealed class ExportHeadersCoverageTests
     private static IEnumerable<string> FixedBucketKeys() =>
         ReportBuckets.AgeingDays.Select(b => b.Key)
             .Concat([OperationsMetrics.None, OperationsMetrics.Unassigned, MetricKeys.Cancelled, MetricKeys.Median, ProblemMetrics.OneIncident, ProblemMetrics.TwoToFiveIncidents, ProblemMetrics.SixPlusIncidents, IncidentMetrics.ServiceRequestRequired, RequestMetrics.ApprovalRejected])
-            .Concat(new[] { typeof(HoldReason), typeof(AssetType), typeof(AssetStatus), typeof(ChangeOutcome), typeof(Level), typeof(WorkTaskStatus) }.SelectMany(t => Enum.GetNames(t)).Select(JsonNamingPolicy.SnakeCaseLower.ConvertName))
+            .Concat(new[] { typeof(HoldReason), typeof(AssetType), typeof(AssetStatus), typeof(ChangeOutcome), typeof(ChangeResult), typeof(Level), typeof(WorkTaskStatus) }.SelectMany(t => Enum.GetNames(t)).Select(JsonNamingPolicy.SnakeCaseLower.ConvertName))
             .Distinct();
 
     [Fact]

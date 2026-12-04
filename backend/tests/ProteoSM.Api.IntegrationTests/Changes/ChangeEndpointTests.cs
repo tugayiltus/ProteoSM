@@ -74,7 +74,9 @@ public sealed class ChangeEndpointTests(ApiFactory factory) : IAsyncLifetime
 
         foreach (var action in WorkActions)
         {
-            using var response = await world.Employee.PostAsync($"{path}/{action}", new { version = ChangeWorld.VersionOf(change), reason = "x" });
+            // A valid closing review, so close reaches the scope check instead of the validator.
+            using var response = await world.Employee.PostAsync(
+                $"{path}/{action}", new { version = ChangeWorld.VersionOf(change), reason = "x", outcome = "successful", result = "as_planned" });
             statuses.Add(response.StatusCode);
         }
 
