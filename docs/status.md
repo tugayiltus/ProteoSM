@@ -1,27 +1,27 @@
 # ProteoSM — durum özeti
 
-Güncel: 2026-11-28. Dal: `feature/proteosm` (henüz `master`'a alınmadı, sahip onayı bekliyor). Depo: `tugayiltus/ProteoSM` (eski adres yönlendirilir).
+Güncel: 2026-12-04. Ana dal: `master`. Depo: `tugayiltus/ProteoSM`.
+
+**Hedef:** küçük ve orta ekipler için kolay, kullanışlı, sonuç odaklı bir ITSM aracı. Eğitim ya da iş akışı motoru isteyen özellik alınmaz; yeni modül yalnızca sahip isterse eklenir.
 
 ## Ürün
 
 | Alan | Kapsam | ADR |
 |---|---|---|
-| Destek | Arıza, talep, onay, SLA, e-posta, ekler, bilgi bankası | 0009, 0011–0019 |
-| Varlık | Envanter, zimmet, içe aktarma, cihaz kataloğu, QR etiket | 0010, 0023, 0028, 0029 |
-| Operasyon | Görev, değişiklik, bakım takvimi, problem, sürüm | 0031–0034, 0040 |
-| Hizmet ve lisans | Hizmet kataloğu, hafif CMDB, yazılım ve lisans | 0036, 0039 |
+| Destek | Arıza, talep, onay, SLA ve eskalasyon, e-posta (giden ve gelen yanıtlar), ekler, bilgi bankası, memnuniyet puanı | 0009, 0011–0019, 0044, 0050, 0051, 0056 |
+| Hizmet | Hizmet kataloğu, çalışan hizmet seçenekleri, hizmete göre yönlendirme, kritik kesinti | 0036, 0048, 0049, 0054 |
+| Varlık ve lisans | Envanter, zimmet, içe aktarma, cihaz kataloğu, QR etiket, yazılım ve lisans | 0010, 0023, 0028, 0029, 0039 |
+| Operasyon | Görev, değişiklik (şablon, kapanış değerlendirmesi), bakım takvimi, problem (SLA, bilinen hata önerisi, toplu tamamlama), sürüm | 0031–0034, 0040, 0046, 0052, 0053, 0055 |
 | İzleme | İmzalı webhook ile arıza açma | 0041 |
 | Rapor | Raporlar, drill-down, Excel | 0020, 0022 |
-| Yönetim | `/admin`, giriş yöntemi, denetim, genel ayarlar, duyurular | 0030, 0038, 0042 |
-| Dağıtım | Docker Compose, yedek, geri yükleme | 0024, 0025 |
-| İsim | ProteoSM adı, ProteONE çatı markası, eski adlı kurulumdan yedek ve geri yükleme ile taşıma | 0047 |
+| Yönetim | `/admin`, giriş yöntemi, denetim, genel ayarlar, duyurular, giden posta ayarları | 0030, 0038, 0042, 0045 |
+| Dağıtım | Docker Compose, gecelik yedek, geri yükleme, geri alma tatbikatı, şifreli sunucu dışı kopya ve uyarı | 0024, 0025, 0057 |
+| İsim | ProteoSM adı, ProteONE çatı markası | 0047 |
 
-## ProteoSM çalışması (dal `feature/proteosm`)
+## Kanıt
 
-- Ad ve taşıma: ProteoSM adı, eski ortam değişkeni adları yedek olarak okunur, dağıtım koruması, taşıma adımları `docs/operations.md`, tatbikat `tools/proteosm-move-drill.sh` (ADR-0047).
-- Ekranlar: rota hata ekranı, İş listem görünümleri ve sayaçlar, arıza başlığı ve ana eylem ("Üzerime al" / "Yanıtla"), ana sayfada yanıt bekleyenler önde, form etiketleri ve tür değiştirme, liste durumları, admin etki sayımları, SLA özeti, önizlemeler, giriş yöntemi adayları, denetim süzgeçleri, e-posta teslimatında son deneme.
-- Kanıt: `docs/release/proteosm-audit.md`, tıklama yolu E2E denetimi `frontend/e2e/click-path-audit.spec.ts`.
+`docs/release/`: kabul, performans, kapasite, geri yükleme, geri alma ve sunucu dışı yedek tatbikatları.
 
-## Planlanan ve açık işler
+## Açık işler
 
 Tek iş listesi: `docs/superpowers/plans/2026-11-25-proteone-next.md`. Gereksinimler: `proteosm.md`.

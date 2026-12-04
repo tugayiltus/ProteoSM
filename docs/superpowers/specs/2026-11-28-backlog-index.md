@@ -1,5 +1,7 @@
 # Backlog index (2026-11-28)
 
+**Status 2026-12-04:** items 1–9 and operations B, C, D are done (ADR-0048 to ADR-0057, capacity run in `docs/release/capacity.md`). Only operations A (real Entra/AD pilot) is open; it waits for the owner's tenant access.
+
 Ten designs. Design only; none is approved for code. Each needs an owner decision on its "Open decisions" and, where noted, an ADR. Kept decisions: P1-P4 matrix, satisfaction rating, no reopen of closed tickets; full CMDB and an extra portal are separate scope decisions. Workflow ideas compared with the Odoo Helpdesk ITSM Pack; no screens or texts copied.
 
 | # | File | One line |
