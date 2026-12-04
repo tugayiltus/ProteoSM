@@ -32,7 +32,7 @@ Run through `tools/` scripts.
 - `tools/compose.sh <args>` — `docker compose` with `deploy/compose.yaml` + `deploy/.env`.
 - `tools/gen-self-signed-cert.sh [host]` — test certificate in `deploy/certs/`.
 - `tools/backup.sh [--nightly]`, `tools/restore.sh <archive> [--force]`, `tools/restore-drill.sh` — backup now (`--nightly`: plus off-server copy and status report), restore, drill on throw-away stacks (writes `docs/release/restore-drill.md`).
-- `tools/backup-key.sh <file>`, `tools/restore-offsite.sh --list|<copy|latest> --identity <file>`, `tools/offsite-drill.sh` — off-server copies (ADR-0057; settings `deploy/.env.offsite`, image `proteosm-backup`): age key pair, restore from a copy, MinIO/SFTP drill before a release (Docker; writes `docs/release/offsite-drill.md`).
+- `tools/backup-key.sh <file>`, `tools/restore-offsite.sh --list|<copy|latest> --identity <file>`, `tools/offsite-drill.sh` — off-server copies (ADR-0057; settings `deploy/.env.offsite`, image `proteosm-backup`): age key pair, restore from a copy, S3/SFTP drill before a release (Docker; writes `docs/release/offsite-drill.md`).
 - `tools/rollback-drill.sh [git ref of N-1]` — before a release with migrations: N-1 images on the N schema + restore of the pre-update archive (Docker; writes `docs/release/rollback-drill.md`).
 - `tools/ci-image-smoke.sh` — CI step "Image smoke": starts the built images, migrate + health, prints timings and image sizes.
 - `tools/seed-pilot.sh [--fresh|--drop|--compose] [--scale <f>]` — pilot data (local `proteosm_pilot*` DB or deployed stack).

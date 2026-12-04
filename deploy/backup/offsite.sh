@@ -32,7 +32,8 @@ if [[ "${RCLONE_CONFIG_OFFSITE_TYPE:-}" == sftp ]]; then
     echo "BACKUP_OFFSITE_KNOWN_HOSTS is not set: an SFTP target is used only with its host key." >&2
     exit 1
   fi
-  printf '%s\n' "$BACKUP_OFFSITE_KNOWN_HOSTS" > "$work/known_hosts"
+  # One line per host key; several keys are joined with a literal \n (an env file holds one line).
+  printf '%b\n' "$BACKUP_OFFSITE_KNOWN_HOSTS" > "$work/known_hosts"
   export RCLONE_CONFIG_OFFSITE_KNOWN_HOSTS_FILE="$work/known_hosts"
 fi
 name="$(basename "$ARCHIVE")$ENCRYPTED_SUFFIX"

@@ -21,7 +21,8 @@ if [[ "${RCLONE_CONFIG_OFFSITE_TYPE:-}" == sftp ]]; then
     exit 1
   fi
   known_hosts="$(mktemp)"
-  printf '%s\n' "$BACKUP_OFFSITE_KNOWN_HOSTS" > "$known_hosts"
+  # One line per host key; several keys are joined with a literal \n (an env file holds one line).
+  printf '%b\n' "$BACKUP_OFFSITE_KNOWN_HOSTS" > "$known_hosts"
   export RCLONE_CONFIG_OFFSITE_KNOWN_HOSTS_FILE="$known_hosts"
 fi
 

@@ -187,8 +187,9 @@ night (24 hours at most).
    set `BACKUP_AGE_RECIPIENT`, `BACKUP_OFFSITE_PATH` (bucket/folder or SFTP path) and one target block:
    - S3: `RCLONE_CONFIG_OFFSITE_TYPE=s3`, provider, endpoint, region, access key id and secret.
    - SFTP: host, port, user, the private key in `RCLONE_CONFIG_OFFSITE_KEY_PEM` (one line, `\n` for line breaks)
-     and the server's host key line in `BACKUP_OFFSITE_KNOWN_HOSTS` (`ssh-keyscan -p <port> <host>`, checked
-     against the server's own fingerprint). Without the host key line the copy is refused.
+     and every host key of the server in `BACKUP_OFFSITE_KNOWN_HOSTS` (`ssh-keyscan -p <port> <host>` lines,
+     joined with `\n`, checked against the server's own fingerprints; the server may offer any key type). Without
+     it the copy is refused.
 3. **Apply:** `tools/compose.sh up -d backup`, then `tools/backup.sh --nightly`. `/admin/system` shows `Backup` and
    `BackupOffsite` without an error.
 
@@ -246,13 +247,13 @@ other options and deletes the decrypted archive at the end. Delete the key file 
 
 `tools/offsite-drill.sh` proves the off-server path before a release, without touching the production stack or
 `deploy/.env.offsite`. It needs the images (`tools/docker-build.sh`) and starts one throw-away compose project
-(`proteosm-offsite-drill`, ports 9086/9449, subnet `172.29.7.0/24`) with a MinIO (S3) and an SFTP container beside
-it. For each target it runs `tools/backup.sh --nightly` and checks the status rows, that an expired copy is
+(`proteosm-offsite-drill`, ports 9086/9449, subnet `172.29.7.0/24`) with an S3 server (`versity/versitygw`) and an SFTP
+container beside it. For each target it runs `tools/backup.sh --nightly` and checks the status rows, that an expired copy is
 deleted, that the copy is age-encrypted and that it decrypts to the archive's SHA-256. On S3 it also restores the
 stack from the copy with `tools/restore-offsite.sh` (a row written before the backup must be back) and refuses
 another key and a changed copy. Wrong S3 secret, wrong SFTP host key, no recipient and no host key must each fail
 the night and show the error on `/admin/system`. Writes `docs/release/offsite-drill.md` with the restore time. Not
-part of CI (Docker images of MinIO and SFTP).
+part of CI (third-party S3 and SFTP images).
 
 ### Restore drill
 

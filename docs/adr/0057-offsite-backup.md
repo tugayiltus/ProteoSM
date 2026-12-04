@@ -35,7 +35,7 @@ container side and the tools land on branch `feature/offsite-backup` after them.
   announced. Recipients are the active admins; the template is seeded and editable like the others.
 - **Restore and drill.** `tools/restore-offsite.sh <copy|latest> --identity <key>` downloads the copy in the backup
   image, checks the SHA-256, decrypts it and runs the normal `tools/restore.sh`. `tools/offsite-drill.sh` runs the
-  whole path against local MinIO and SFTP containers before a release and writes `docs/release/offsite-drill.md`.
+  whole path against local S3 (Versity S3 Gateway) and SFTP containers before a release and writes `docs/release/offsite-drill.md`.
 
 ## Alternatives Considered
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Off-server backup drill (ADR-0057), run before a release. Self-contained: a throw-away Compose project with a MinIO
-# (S3) and an SFTP container beside it; never touches the production stack, its volumes or deploy/.env.offsite.
+# Off-server backup drill (ADR-0057), run before a release. Self-contained: a throw-away Compose project with an S3
+# server (Versity S3 Gateway) and an SFTP container beside it; never touches the production stack, its volumes or deploy/.env.offsite.
 # Per target: the nightly run (tools/backup.sh --nightly) encrypts and uploads the archive, reports both jobs to
 # worker_heartbeats, deletes an expired copy; the copy on the target is age-encrypted and decrypts to the same bytes.
 # S3 also restores the stack from the copy (tools/restore-offsite.sh) and refuses another key and a changed copy.
@@ -15,11 +15,12 @@ readonly HTTP_PORT=9086
 readonly SUBNET="172.29.7.0/24"
 readonly REPORT="docs/release/offsite-drill.md"
 readonly IMAGES=(proteosm-api proteosm-worker proteosm-backup)
-readonly MINIO_IMAGE="minio/minio:latest"
+# MinIO no longer publishes public images; the Versity gateway checks keys like S3 does.
+readonly S3_IMAGE="versity/versitygw:latest"
 readonly SFTP_IMAGE="atmoz/sftp:latest"
-readonly MINIO_NAME="$PROJECT-minio"
+readonly S3_NAME="$PROJECT-s3"
 readonly SFTP_NAME="$PROJECT-sftp"
-readonly MINIO_PORT=9000
+readonly S3_PORT=7070
 readonly DRILL_USER="drill"
 readonly SFTP_UID=1001
 readonly S3_PATH="proteosm-drill/nightly"
@@ -33,7 +34,7 @@ readonly READY_TIMEOUT_SECONDS=120
 readonly RECIPIENT_PREFIX="BACKUP_AGE_RECIPIENT="
 # Inside the backup container: the SFTP host key for rclone calls made outside offsite.sh and fetch-offsite.sh.
 # Variables written \$NAME below expand in the container, not here.
-readonly RCLONE_SETUP="if [[ -n \"\${BACKUP_OFFSITE_KNOWN_HOSTS:-}\" ]]; then printf '%s\\n' \"\$BACKUP_OFFSITE_KNOWN_HOSTS\" > /tmp/known_hosts; export RCLONE_CONFIG_OFFSITE_KNOWN_HOSTS_FILE=/tmp/known_hosts; fi; "
+readonly RCLONE_SETUP="if [[ -n \"\${BACKUP_OFFSITE_KNOWN_HOSTS:-}\" ]]; then printf '%b\\n' \"\$BACKUP_OFFSITE_KNOWN_HOSTS\" > /tmp/known_hosts; export RCLONE_CONFIG_OFFSITE_KNOWN_HOSTS_FILE=/tmp/known_hosts; fi; "
 
 for image in "${IMAGES[@]}"; do
   if ! docker image inspect "$image:latest" >/dev/null 2>&1; then echo "Missing $image:latest: run tools/docker-build.sh first." >&2; exit 1; fi
@@ -62,7 +63,7 @@ fetch() {
 }
 
 teardown() {
-  docker rm -f "$MINIO_NAME" "$SFTP_NAME" >/dev/null 2>&1 || true
+  docker rm -f "$S3_NAME" "$SFTP_NAME" >/dev/null 2>&1 || true
   stack --profile restore down -v --remove-orphans >/dev/null 2>&1 || true
   rm -rf "$work"
 }
@@ -85,7 +86,7 @@ use_target() {
 }
 wait_remote() {
   for ((second = 0; second < READY_TIMEOUT_SECONDS; second++)); do
-    if remote "rclone mkdir \"offsite:\$BACKUP_OFFSITE_PATH\"" >/dev/null 2>&1; then return 0; fi
+    if remote "rclone mkdir --contimeout 5s --low-level-retries 1 \"offsite:\$BACKUP_OFFSITE_PATH\"" >/dev/null 2>&1; then return 0; fi
     sleep 1
   done
   echo "The target did not answer within $READY_TIMEOUT_SECONDS s." >&2
@@ -133,16 +134,18 @@ tools/backup-key.sh "$work/wrong.key" >/dev/null
 record "tools/backup-key.sh writes an owner-only key file" "600" "$(stat -c '%a' "$work/age.key" 2>/dev/null || stat -f '%Lp' "$work/age.key")"
 ssh-keygen -q -t ed25519 -N '' -C drill -f "$work/sftp_key"
 ssh-keygen -q -t ed25519 -N '' -C other-host -f "$work/other_host_key"
-minio_secret="$(openssl rand -hex 16)"
+s3_secret="$(openssl rand -hex 16)"
 
 echo "== Targets"
-docker run -d --name "$MINIO_NAME" --network "$network" -e "MINIO_ROOT_USER=$DRILL_USER" -e "MINIO_ROOT_PASSWORD=$minio_secret" \
-  "$MINIO_IMAGE" server /data >/dev/null
+docker run -d --name "$S3_NAME" --network "$network" --tmpfs /data -e "ROOT_ACCESS_KEY=$DRILL_USER" -e "ROOT_SECRET_KEY=$s3_secret" \
+  "$S3_IMAGE" posix /data >/dev/null
 docker run -d --name "$SFTP_NAME" --network "$network" -v "$work/sftp_key.pub:/home/$DRILL_USER/.ssh/keys/drill.pub:ro" \
   "$SFTP_IMAGE" "$DRILL_USER::$SFTP_UID:$SFTP_UID:upload" >/dev/null
 host_key=""
 for ((second = 0; second < READY_TIMEOUT_SECONDS; second++)); do
-  host_key="$(docker exec "$SFTP_NAME" cat /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null | cut -d ' ' -f 1,2 || true)"
+  # Every host key: the server may offer any of them, and rclone does not prefer the one it knows.
+  host_key="$(docker exec "$SFTP_NAME" sh -c 'cat /etc/ssh/ssh_host_ed25519_key.pub /etc/ssh/ssh_host_rsa_key.pub' 2>/dev/null | awk -v host="$SFTP_NAME" '{ printf "%s%s %s %s", (NR > 1 ? "\\n" : ""), host, $1, $2 }' || true)"
+  if [[ "$host_key" != *'\n'* ]]; then host_key=""; fi
   if [[ -n "$host_key" ]]; then break; fi
   sleep 1
 done
@@ -154,10 +157,10 @@ BACKUP_AGE_RECIPIENT=$recipient
 BACKUP_OFFSITE_PATH=$S3_PATH
 BACKUP_OFFSITE_RETENTION_DAYS=$RETENTION_DAYS
 RCLONE_CONFIG_OFFSITE_TYPE=s3
-RCLONE_CONFIG_OFFSITE_PROVIDER=Minio
-RCLONE_CONFIG_OFFSITE_ENDPOINT=http://$MINIO_NAME:$MINIO_PORT
+RCLONE_CONFIG_OFFSITE_PROVIDER=Other
+RCLONE_CONFIG_OFFSITE_ENDPOINT=http://$S3_NAME:$S3_PORT
 RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID=$DRILL_USER
-RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY=$minio_secret
+RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY=$s3_secret
 EOF
 cat > "$work/sftp.env" <<EOF
 BACKUP_AGE_RECIPIENT=$recipient
@@ -168,10 +171,10 @@ RCLONE_CONFIG_OFFSITE_HOST=$SFTP_NAME
 RCLONE_CONFIG_OFFSITE_USER=$DRILL_USER
 RCLONE_CONFIG_OFFSITE_SHELL_TYPE=none
 RCLONE_CONFIG_OFFSITE_KEY_PEM=$(pem "$work/sftp_key")
-BACKUP_OFFSITE_KNOWN_HOSTS=$SFTP_NAME $host_key
+BACKUP_OFFSITE_KNOWN_HOSTS=$host_key
 EOF
 
-echo "== S3 (MinIO)"
+echo "== S3"
 use_target "$work/s3.env"
 sql "INSERT INTO worker_heartbeats (id, job, instance, last_run_at) VALUES (gen_random_uuid(), '$MARKER_JOB', 'drill', now())" >/dev/null
 check_target "S3"
@@ -211,7 +214,7 @@ mkdir -p "$(dirname "$REPORT")"
 {
   echo "# Off-server backup drill"
   echo
-  echo "Run by \`tools/offsite-drill.sh\` on $(date -u +%Y-%m-%dT%H:%M:%SZ) at commit \`$(git rev-parse --short HEAD)\` (images \`proteosm-*:latest\`). ADR-0057; procedure: \`docs/operations.md\`. Throw-away Compose project \`$PROJECT\` with \`$MINIO_IMAGE\` (S3) and \`$SFTP_IMAGE\` (SFTP), removed at the end."
+  echo "Run by \`tools/offsite-drill.sh\` on $(date -u +%Y-%m-%dT%H:%M:%SZ) at commit \`$(git rev-parse --short HEAD)\` (images \`proteosm-*:latest\`). ADR-0057; procedure: \`docs/operations.md\`. Throw-away Compose project \`$PROJECT\` with \`$S3_IMAGE\` (S3) and \`$SFTP_IMAGE\` (SFTP), removed at the end."
   echo
   echo "Restore from the S3 copy (download, SHA-256 check, decryption, \`tools/restore.sh --force\` with migrate and health wait): ${restore_seconds} s on this machine, with an almost empty database."
   echo
