@@ -186,6 +186,16 @@ describe('EmailSendingPage', () => {
     await waitFor(() => expect(within(form).queryByText(message)).not.toBeInTheDocument());
   });
 
+  it('empties the password and allows a test send after a save with a new password', async () => {
+    const saved = { ...SETTINGS, version: 5 };
+    const { user, form } = await openPage(SETTINGS, { [`PUT ${PATH}`]: { status: 200, body: saved } });
+    await user.type(within(form).getByLabelText(/^Şifre/), 'yeni-sifre-2026');
+    await user.click(within(form).getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(within(form).getByLabelText(/^Şifre/)).toHaveValue(''));
+    expect(within(form).getByRole('button', { name: 'Test maili gönder' })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(within(form).queryByText('Test maili kayıtlı ayarlarla gider. Önce değişiklikleri kaydedin.')).not.toBeInTheDocument();
+  });
+
   it('test_button_is_disabled_while_the_form_has_unsaved_changes', async () => {
     const { user, form } = await openPage();
     expect(within(form).getByRole('button', { name: 'Test maili gönder' })).not.toHaveAttribute('aria-disabled', 'true');

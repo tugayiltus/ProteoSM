@@ -68,6 +68,17 @@ describe('InboundMailSettingsPage', () => {
     );
   });
 
+  it('empties the password and allows a test after a save with a new password', async () => {
+    setup(SETTINGS, { [`PUT ${PATH}`]: { status: 200, body: { ...SETTINGS, version: 3 } } });
+    const { user } = renderRoute(PAGE);
+
+    await user.type(await screen.findByLabelText(/^Şifre/), 'yeni-sifre-2026');
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+
+    await waitFor(() => expect(screen.getByLabelText(/^Şifre/)).toHaveValue(''));
+    expect(screen.getByRole('button', { name: 'Bağlantıyı dene' })).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('asks before it stops the reader', async () => {
     const running = { ...SETTINGS, isTested: true, isEnabled: true };
     const api = setup(running, { [`POST ${PATH}/disable`]: { status: 200, body: { ...running, isEnabled: false, version: 3 } } });

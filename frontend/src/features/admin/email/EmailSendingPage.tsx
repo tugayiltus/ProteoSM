@@ -221,7 +221,8 @@ function SettingsForm({ settings }: { settings: EmailSettings }) {
       {
         onSuccess: (saved) => {
           test.reset();
-          reset(valuesOf(saved));
+          // A manual reset also takes resetOptions; without this override the typed password stays and blocks the test send.
+          reset(valuesOf(saved), { keepDirtyValues: false });
           showToast({ body: t('emailSending.saved') });
         },
         onError: (error) => applyServerErrors(error, setError, SERVER_FIELDS),
