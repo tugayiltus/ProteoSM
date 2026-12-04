@@ -20,6 +20,7 @@ internal sealed class ChangeRequestConfiguration : IEntityTypeConfiguration<Chan
             table.HasCheckConstraint("ck_change_requests_outcome", SnakeCaseEnumConversion<ChangeOutcome>.CheckSql("outcome"));
             table.HasCheckConstraint("ck_change_requests_risk", SnakeCaseEnumConversion<Level>.CheckSql("risk"));
             table.HasCheckConstraint("ck_change_requests_impact", SnakeCaseEnumConversion<Level>.CheckSql("impact"));
+            table.HasCheckConstraint("ck_change_requests_result", SnakeCaseEnumConversion<ChangeResult>.CheckSql("result"));
         });
         builder.ConfigureEntityBase();
         builder.Property(c => c.Number).HasMaxLength(TicketNumber.MaxLength).IsRequired();
@@ -38,6 +39,10 @@ internal sealed class ChangeRequestConfiguration : IEntityTypeConfiguration<Chan
         builder.Property(c => c.Outcome).HasEnumName();
         builder.Property(c => c.Risk).HasEnumName();
         builder.Property(c => c.Impact).HasEnumName();
+        builder.Property(c => c.Result).HasEnumName();
+        builder.Property(c => c.UnplannedEvents).HasMaxLength(ChangeRequest.TextMaxLength);
+        builder.HasIndex(c => c.TemplateId).HasDatabaseName("ix_change_requests_template_id");
+        builder.HasOne<ChangeTemplate>().WithMany().HasForeignKey(c => c.TemplateId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(c => c.Number).IsUnique();
         builder.HasIndex(c => new { c.OwnerTeamId, c.Status });
         builder.HasIndex(c => new { c.OwnerId, c.Status });

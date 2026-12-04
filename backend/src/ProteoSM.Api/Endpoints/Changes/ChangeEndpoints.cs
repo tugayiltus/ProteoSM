@@ -16,7 +16,10 @@ public sealed record ChangeVersionRequest(uint Version);
 public sealed record DecideChangeApprovalRequest(uint ApprovalVersion, string? Reason);
 
 public sealed record CloseChangeRequest(
-    uint Version, ChangeOutcome Outcome, string? VerificationNote, string? BackoutNote, string? ClosingNote, DateTimeOffset? ActualEnd);
+    uint Version, ChangeOutcome Outcome, string? VerificationNote, string? BackoutNote, string? ClosingNote, DateTimeOffset? ActualEnd,
+    ChangeResult? Result, string? UnplannedEvents, IReadOnlyList<ChangeFollowUpInput>? FollowUps);
+
+public sealed record ChangeTemplateRequest(uint Version, ChangeTemplateDraft Draft, bool IsActive);
 
 public sealed record CancelChangeRequest(uint Version, string Reason);
 
@@ -27,6 +30,8 @@ internal static class ChangeEndpoints
     private const string Tag = "Changes";
     private const string NumberRoute = "/{number}";
     private const string CalendarRoute = "/calendar";
+    private const string TemplatesRoute = "/templates";
+    private const string AdminTemplatesTag = "Admin: Change templates";
     private const string DateFormat = "yyyy-MM-dd";
     private const string QueueParameter = "queue";
     private const string StatusParameter = "status";
@@ -38,11 +43,30 @@ internal static class ChangeEndpoints
     private const string TicketNumberRoute = "{ticketNumber}";
     private const string ProblemsSegment = "problems";
 
+    /// <summary>Only admins edit change templates (owner decision 2026-12-04; ADR-0055).</summary>
+    public static RouteGroupBuilder MapChangeTemplateAdminEndpoints(this RouteGroupBuilder admin)
+    {
+        var group = admin.MapGroup(ApiRoutes.ChangeTemplates).WithTags(AdminTemplatesTag);
+        group.MapGet("", async (ListChangeTemplatesHandler h, CancellationToken ct) => TypedResults.Ok(await h.HandleAsync(ct)));
+        group.MapPost("", async (ChangeTemplateDraft draft, CreateChangeTemplateHandler h, CancellationToken ct) =>
+            {
+                var item = await h.HandleAsync(new CreateChangeTemplateCommand(draft), ct);
+                return TypedResults.Created($"{ApiRoutes.Admin}{ApiRoutes.ChangeTemplates}/{item.Id}", item);
+            })
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        group.MapPut("/{id:guid}", async (Guid id, ChangeTemplateRequest r, UpdateChangeTemplateHandler h, CancellationToken ct) =>
+                TypedResults.Ok(await h.HandleAsync(new UpdateChangeTemplateCommand(id, r.Version, r.Draft, r.IsActive), ct)))
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        return admin;
+    }
+
     public static RouteGroupBuilder MapChangeEndpoints(this RouteGroupBuilder api)
     {
         var changes = api.MapGroup(ApiRoutes.Changes).WithTags(Tag).RequireAuthorization();
         changes.MapPost("", async (CreateChangeCommand command, CreateChangeHandler handler, CancellationToken ct) => Created(await handler.HandleAsync(command, ct)))
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        changes.MapGet(TemplatesRoute, async (ListActiveChangeTemplatesHandler handler, CancellationToken ct) => TypedResults.Ok(await handler.HandleAsync(ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound);
         changes.MapGet(CalendarRoute, CalendarAsync).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound);
         changes.MapGet("", ListAsync).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound);
         changes.MapGet(NumberRoute, async (string number, GetChangeHandler handler, CancellationToken ct) =>
@@ -72,7 +96,9 @@ internal static class ChangeEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         changes.MapPost($"{NumberRoute}/close", async (string number, CloseChangeRequest r, CloseChangeHandler handler, CancellationToken ct) =>
                 TypedResults.Ok(await handler.HandleAsync(
-                    new CloseChangeCommand(number, r.Version, r.Outcome, r.VerificationNote, r.BackoutNote, r.ClosingNote, r.ActualEnd), ct)))
+                    new CloseChangeCommand(
+                        number, r.Version, r.Outcome, r.VerificationNote, r.BackoutNote, r.ClosingNote, r.ActualEnd, r.Result, r.UnplannedEvents, r.FollowUps ?? []),
+                    ct)))
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         changes.MapPost($"{NumberRoute}/cancel", async (string number, CancelChangeRequest r, CancelChangeHandler handler, CancellationToken ct) =>
                 TypedResults.Ok(await handler.HandleAsync(new CancelChangeCommand(number, r.Version, r.Reason), ct)))

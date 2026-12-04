@@ -226,7 +226,11 @@ internal sealed partial class PilotSeedSession
         var backoutNote = successful ? null : PilotSeedChangeData.BackoutNote;
         var closingNote = successful ? PilotSeedChangeData.ClosingNote : PilotSeedChangeData.FailureClosingNote;
         await ChangeStepAsync<CloseChangeHandler>(number, owner, at, (h, version, ct) =>
-            h.HandleAsync(new CloseChangeCommand(number, version, outcome, verificationNote, backoutNote, closingNote, null), ct));
+            h.HandleAsync(
+                new CloseChangeCommand(
+                    number, version, outcome, verificationNote, backoutNote, closingNote, null,
+                    successful ? ChangeResult.AsPlanned : ChangeResult.NotAchieved, successful ? null : closingNote, []),
+                ct));
     }
 
     /// <summary>One change action on a fresh version: a task step touches the change, so it is read right before.</summary>

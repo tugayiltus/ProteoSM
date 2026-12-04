@@ -60,7 +60,18 @@ public sealed record ChangeDetail(
     bool CanWork,
     uint Version,
     ServiceRef? Service,
-    ReleaseRef? Release);
+    ReleaseRef? Release,
+    ChangeReviewInfo? Review,
+    ChangeTemplateRef? Template);
+
+/// <summary>A follow-up action of the closing review; <paramref name="TaskNumber"/> when a task carries it out.</summary>
+public sealed record ChangeFollowUpItem(string Text, string? TaskNumber);
+
+/// <summary>The closing review (ADR-0055); null on changes closed before it existed and on open changes.</summary>
+public sealed record ChangeReviewInfo(ChangeResult Result, string? UnplannedEvents, IReadOnlyList<ChangeFollowUpItem> FollowUps);
+
+/// <summary>The template a change was made from and the revision it copied.</summary>
+public sealed record ChangeTemplateRef(Guid Id, string Name, int Revision);
 
 /// <summary>
 /// Working summary for people who only have a task on the change: the plan of their phase, never approvals, history,

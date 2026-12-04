@@ -36,6 +36,7 @@ public static class AuditEntityTypes
     public const string Audit = "audit";
     public const string SystemSettings = "system_settings";
     public const string Announcement = "announcement";
+    public const string ChangeTemplate = "change_template";
     public const string MonitoringSource = "monitoring_source";
     public const string Release = "release";
     public const string Software = "software";

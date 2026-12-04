@@ -1,3 +1,4 @@
+using ProteoSM.Api.Endpoints.Changes;
 using ProteoSM.Api.Http;
 using ProteoSM.Api.Security;
 
@@ -16,6 +17,7 @@ internal static class AdminEndpoints
         admin.MapMonitoringSourceEndpoints();
         admin.MapSystemSettingsEndpoints();
         admin.MapAnnouncementAdminEndpoints();
+        admin.MapChangeTemplateAdminEndpoints();
         admin.MapCatalogEndpoints();
         admin.MapAuditEndpoints();
         admin.MapEmailTemplateEndpoints();

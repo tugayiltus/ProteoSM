@@ -2536,6 +2536,155 @@
         }
       }
     },
+    "/api/v1/admin/change-templates": {
+      "get": {
+        "tags": [
+          "Admin: Change templates"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChangeTemplateItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin: Change templates"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTemplateDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeTemplateItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/change-templates/{id}": {
+      "put": {
+        "tags": [
+          "Admin: Change templates"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeTemplateItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/categories/{id}/deactivation-impact": {
       "get": {
         "tags": [
@@ -12592,6 +12741,38 @@
         }
       }
     },
+    "/api/v1/changes/templates": {
+      "get": {
+        "tags": [
+          "Changes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChangeTemplateItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/changes/calendar": {
       "get": {
         "tags": [
@@ -16617,7 +16798,9 @@
           "canWork",
           "version",
           "service",
-          "release"
+          "release",
+          "review",
+          "template"
         ],
         "type": "object",
         "properties": {
@@ -16832,6 +17015,26 @@
                 "$ref": "#/components/schemas/ReleaseRef"
               }
             ]
+          },
+          "review": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChangeReviewInfo"
+              }
+            ]
+          },
+          "template": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChangeTemplateRef"
+              }
+            ]
           }
         }
       },
@@ -16930,6 +17133,39 @@
           "release_set",
           "release_cleared"
         ]
+      },
+      "ChangeFollowUpInput": {
+        "required": [
+          "text",
+          "createTask"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "createTask": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ChangeFollowUpItem": {
+        "required": [
+          "text",
+          "taskNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "taskNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "ChangeListItem": {
         "required": [
@@ -17092,6 +17328,38 @@
           }
         }
       },
+      "ChangeResult": {
+        "enum": [
+          "as_planned",
+          "with_deviations",
+          "not_achieved"
+        ]
+      },
+      "ChangeReviewInfo": {
+        "required": [
+          "result",
+          "unplannedEvents",
+          "followUps"
+        ],
+        "type": "object",
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/ChangeResult"
+          },
+          "unplannedEvents": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "followUps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeFollowUpItem"
+            }
+          }
+        }
+      },
       "ChangeStatus": {
         "enum": [
           "draft",
@@ -17209,6 +17477,241 @@
           }
         }
       },
+      "ChangeTemplateDraft": {
+        "required": [
+          "name",
+          "ownerTeamId",
+          "risk",
+          "impact",
+          "serviceId",
+          "implementationPlan",
+          "verificationPlan",
+          "backoutPlan",
+          "tasks"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ownerTeamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "serviceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "implementationPlan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verificationPlan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "backoutPlan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeTemplateTaskDraft"
+            }
+          }
+        }
+      },
+      "ChangeTemplateItem": {
+        "required": [
+          "id",
+          "name",
+          "ownerTeamId",
+          "ownerTeamName",
+          "risk",
+          "impact",
+          "serviceId",
+          "serviceName",
+          "implementationPlan",
+          "verificationPlan",
+          "backoutPlan",
+          "tasks",
+          "isActive",
+          "revision",
+          "updatedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownerTeamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "ownerTeamName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "risk": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "serviceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "serviceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "implementationPlan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verificationPlan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "backoutPlan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeTemplateTaskItem"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
+      "ChangeTemplateRef": {
+        "required": [
+          "id",
+          "name",
+          "revision"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ChangeTemplateRequest": {
+        "required": [
+          "version",
+          "draft",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/ChangeTemplateDraft"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ChangeTemplateTaskDraft": {
+        "required": [
+          "phase",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "phase": {
+            "$ref": "#/components/schemas/ChangePhase"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangeTemplateTaskItem": {
+        "required": [
+          "phase",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "phase": {
+            "$ref": "#/components/schemas/ChangePhase"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "ChangeTicketLinkKind": {
         "enum": [
           "prompted",
@@ -17299,7 +17802,10 @@
           "verificationNote",
           "backoutNote",
           "closingNote",
-          "actualEnd"
+          "actualEnd",
+          "result",
+          "unplannedEvents",
+          "followUps"
         ],
         "type": "object",
         "properties": {
@@ -17334,6 +17840,31 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChangeResult"
+              }
+            ]
+          },
+          "unplannedEvents": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "followUps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChangeFollowUpInput"
+            }
           }
         }
       },
@@ -17626,6 +18157,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "templateId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -25705,6 +26243,9 @@
     },
     {
       "name": "Admin: Categories"
+    },
+    {
+      "name": "Admin: Change templates"
     },
     {
       "name": "Admin: Departments"

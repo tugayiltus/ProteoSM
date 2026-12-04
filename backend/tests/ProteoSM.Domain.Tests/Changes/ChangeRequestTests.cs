@@ -11,6 +11,43 @@ public sealed class ChangeRequestTests
     private static readonly Guid Author = Guid.NewGuid();
     private static readonly ChangePhaseTally None = new(0, 0, 0);
     private static readonly ChangeClosing Done = new("Doğrulandı", null, null, null);
+    private static readonly ChangeReview AsPlanned = new(ChangeResult.AsPlanned, null);
+
+    [Fact]
+    public void Close_keeps_the_review_and_requires_unplanned_events_unless_as_planned()
+    {
+        foreach (var result in new[] { ChangeResult.WithDeviations, ChangeResult.NotAchieved })
+        {
+            AssertCode(ErrorCodes.ChangeUnplannedEventsRequired, () => InStatus(ChangeStatus.Verifying).Close(ChangeOutcome.Successful, Done, new ChangeReview(result, " "), Tally(), Now.AddDays(2)));
+        }
+
+        var change = InStatus(ChangeStatus.Verifying);
+        change.Close(ChangeOutcome.Successful, Done, new ChangeReview(ChangeResult.WithDeviations, " Disk doldu "), Tally(), Now.AddDays(2));
+
+        Assert.Equal(ChangeResult.WithDeviations, change.Result);
+        Assert.Equal("Disk doldu", change.UnplannedEvents);
+    }
+
+    [Fact]
+    public void Close_as_planned_needs_no_unplanned_events()
+    {
+        var change = InStatus(ChangeStatus.Verifying);
+        change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(), Now.AddDays(2));
+
+        Assert.Equal(ChangeResult.AsPlanned, change.Result);
+        Assert.Null(change.UnplannedEvents);
+    }
+
+    [Fact]
+    public void A_change_remembers_its_template_revision()
+    {
+        var change = NewChange();
+        var template = Guid.NewGuid();
+        change.MarkFromTemplate(template, 3);
+
+        Assert.Equal(template, change.TemplateId);
+        Assert.Equal(3, change.TemplateRevision);
+    }
 
     private static ChangeDraft Draft(string title = " Sunucu güncelle ", DateTimeOffset? end = null, string? impl = "Uygula") =>
         new(title, " Gerekçe ", null, Level.Medium, Level.Low, Now.AddDays(1), end ?? Now.AddDays(1).AddHours(2), impl, "Doğrula", "Geri al");
@@ -73,7 +110,7 @@ public sealed class ChangeRequestTests
     public void Normal_path_runs_to_closed()
     {
         var change = InStatus(ChangeStatus.Verifying);
-        change.Close(ChangeOutcome.Successful, Done, Tally(), Now.AddDays(2));
+        change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(), Now.AddDays(2));
 
         Assert.Equal((ChangeStatus.Closed, ChangeOutcome.Successful), (change.Status, change.Outcome));
         Assert.Equal(Now.AddDays(1), change.ActualStart);
@@ -108,7 +145,7 @@ public sealed class ChangeRequestTests
         AssertInvalid(() => InStatus(ChangeStatus.Implementing).Cancel("x", Now));
         AssertInvalid(() => InStatus(ChangeStatus.Implementing).StartImplementation(Now));
         AssertInvalid(() => InStatus(ChangeStatus.Verifying).FinishImplementation(Now));
-        AssertInvalid(() => InStatus(ChangeStatus.Implementing).Close(ChangeOutcome.Successful, Done, Tally(), Now));
+        AssertInvalid(() => InStatus(ChangeStatus.Implementing).Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(), Now));
     }
 
     [Fact]
@@ -165,13 +202,13 @@ public sealed class ChangeRequestTests
     {
         var change = InStatus(ChangeStatus.Verifying);
 
-        AssertCode(ErrorCodes.ChangeOpenTasks, () => change.Close(ChangeOutcome.Successful, Done, Tally(impl: new(1, 0, 0)), Now));
-        AssertCode(ErrorCodes.ChangeOpenTasks, () => change.Close(ChangeOutcome.Successful, Done, Tally(verify: new(1, 0, 0)), Now));
-        AssertCode(ErrorCodes.ChangeOpenTasks, () => change.Close(ChangeOutcome.Successful, Done, Tally(prep: new(1, 0, 0)), Now));
-        AssertCode(ErrorCodes.ChangeVerificationRequired, () => change.Close(ChangeOutcome.Successful, Done with { VerificationNote = " " }, Tally(), Now));
+        AssertCode(ErrorCodes.ChangeOpenTasks, () => change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(impl: new(1, 0, 0)), Now));
+        AssertCode(ErrorCodes.ChangeOpenTasks, () => change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(verify: new(1, 0, 0)), Now));
+        AssertCode(ErrorCodes.ChangeOpenTasks, () => change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(prep: new(1, 0, 0)), Now));
+        AssertCode(ErrorCodes.ChangeVerificationRequired, () => change.Close(ChangeOutcome.Successful, Done with { VerificationNote = " " }, AsPlanned, Tally(), Now));
         Assert.Equal(ChangeStatus.Verifying, change.Status);
 
-        change.Close(ChangeOutcome.Successful, Done, Tally(prep: new(0, 1, 1), backout: new(1, 0, 0)), Now.AddDays(2));
+        change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(prep: new(0, 1, 1), backout: new(1, 0, 0)), Now.AddDays(2));
         Assert.Equal(ChangeStatus.Closed, change.Status);
     }
 
@@ -179,11 +216,11 @@ public sealed class ChangeRequestTests
     public void Close_successful_ignores_cancelled_implementation_tasks_but_needs_one_completed()
     {
         // A cancelled Uygulama task cannot be reopened once the plan is locked, so it must not block the close.
-        AssertCode(ErrorCodes.ChangeOpenTasks, () => InStatus(ChangeStatus.Verifying).Close(ChangeOutcome.Successful, Done, Tally(impl: new(0, 0, 1)), Now.AddDays(2)));
-        AssertCode(ErrorCodes.ChangeOpenTasks, () => InStatus(ChangeStatus.Verifying).Close(ChangeOutcome.Successful, Done, Tally(impl: new(1, 1, 1)), Now.AddDays(2)));
+        AssertCode(ErrorCodes.ChangeOpenTasks, () => InStatus(ChangeStatus.Verifying).Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(impl: new(0, 0, 1)), Now.AddDays(2)));
+        AssertCode(ErrorCodes.ChangeOpenTasks, () => InStatus(ChangeStatus.Verifying).Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(impl: new(1, 1, 1)), Now.AddDays(2)));
 
         var change = InStatus(ChangeStatus.Verifying);
-        change.Close(ChangeOutcome.Successful, Done, Tally(impl: new(0, 1, 1)), Now.AddDays(2));
+        change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(impl: new(0, 1, 1)), Now.AddDays(2));
 
         Assert.Equal((ChangeStatus.Closed, ChangeOutcome.Successful), (change.Status, change.Outcome));
     }
@@ -194,7 +231,7 @@ public sealed class ChangeRequestTests
         var change = InStatus(ChangeStatus.Verifying);
         change.StartBackout(Now.AddDays(1));
 
-        change.Close(ChangeOutcome.Successful, Done, Tally(backout: new(1, 0, 0)), Now.AddDays(2));
+        change.Close(ChangeOutcome.Successful, Done, AsPlanned, Tally(backout: new(1, 0, 0)), Now.AddDays(2));
 
         Assert.Equal((ChangeStatus.Closed, ChangeOutcome.Successful), (change.Status, change.Outcome));
     }
@@ -212,7 +249,7 @@ public sealed class ChangeRequestTests
     public void Close_rejects_an_end_before_the_start()
     {
         var change = InStatus(ChangeStatus.Verifying);
-        AssertCode(ErrorCodes.ChangeEndBeforeStart, () => change.Close(ChangeOutcome.Successful, Done with { ActualEnd = Now }, Tally(), Now));
+        AssertCode(ErrorCodes.ChangeEndBeforeStart, () => change.Close(ChangeOutcome.Successful, Done with { ActualEnd = Now }, AsPlanned, Tally(), Now));
     }
 
     [Fact]
@@ -226,7 +263,7 @@ public sealed class ChangeRequestTests
         change.FinishImplementation(start);
         var minuteStart = Now.AddDays(1);
 
-        change.Close(ChangeOutcome.Successful, Done with { ActualEnd = minuteStart }, Tally(), start);
+        change.Close(ChangeOutcome.Successful, Done with { ActualEnd = minuteStart }, AsPlanned, Tally(), start);
 
         Assert.Equal(minuteStart, change.ActualEnd);
     }
@@ -235,7 +272,7 @@ public sealed class ChangeRequestTests
     public void Close_uses_the_given_actual_end()
     {
         var change = InStatus(ChangeStatus.Verifying);
-        change.Close(ChangeOutcome.Successful, Done with { ActualEnd = Now.AddDays(1).AddHours(3) }, Tally(), Now.AddDays(5));
+        change.Close(ChangeOutcome.Successful, Done with { ActualEnd = Now.AddDays(1).AddHours(3) }, AsPlanned, Tally(), Now.AddDays(5));
 
         Assert.Equal(Now.AddDays(1).AddHours(3), change.ActualEnd);
     }
@@ -249,14 +286,14 @@ public sealed class ChangeRequestTests
         var change = InStatus(ChangeStatus.Implementing);
         var done = Tally(backout: new(0, 1, 0));
 
-        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing, done, Now.AddDays(2)));
+        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing, AsPlanned, done, Now.AddDays(2)));
         change.StartBackout(Now.AddDays(1));
         Assert.Equal(Now.AddDays(1), change.BackoutStartedAt);
-        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing, Tally(), Now.AddDays(2)));
-        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing, Tally(backout: new(1, 1, 0)), Now.AddDays(2)));
-        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing with { BackoutNote = null }, done, Now.AddDays(2)));
+        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing, AsPlanned, Tally(), Now.AddDays(2)));
+        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing, AsPlanned, Tally(backout: new(1, 1, 0)), Now.AddDays(2)));
+        AssertCode(ErrorCodes.ChangeBackoutRequired, () => change.Close(outcome, closing with { BackoutNote = null }, AsPlanned, done, Now.AddDays(2)));
 
-        change.Close(outcome, closing, Tally(impl: new(2, 0, 0), backout: new(0, 1, 1)), Now.AddDays(2));
+        change.Close(outcome, closing, AsPlanned, Tally(impl: new(2, 0, 0), backout: new(0, 1, 1)), Now.AddDays(2));
         Assert.Equal((ChangeStatus.Closed, outcome, "Geri alındı"), (change.Status, change.Outcome, change.BackoutNote));
     }
 

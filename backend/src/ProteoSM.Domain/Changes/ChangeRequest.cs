@@ -11,6 +11,9 @@ public sealed record ChangeDraft(
 /// <summary>Closing details; <see cref="ActualEnd"/> defaults to the closing time when null.</summary>
 public sealed record ChangeClosing(string? VerificationNote, string? BackoutNote, string? ClosingNote, DateTimeOffset? ActualEnd);
 
+/// <summary>The closing review (ADR-0055). <see cref="UnplannedEvents"/> is required unless the result is as planned.</summary>
+public sealed record ChangeReview(ChangeResult Result, string? UnplannedEvents);
+
 /// <summary>Task counts of one phase. Open means not completed and not cancelled.</summary>
 public sealed record ChangePhaseTally(int Open, int Completed, int Cancelled)
 {
@@ -61,6 +64,14 @@ public sealed class ChangeRequest : Entity
     public string? BackoutNote { get; private set; }
     public string? ClosingNote { get; private set; }
     public string? CancelReason { get; private set; }
+
+    /// <summary>Closing review (ADR-0055); null on changes closed before it existed and on open or cancelled changes.</summary>
+    public ChangeResult? Result { get; private set; }
+    public string? UnplannedEvents { get; private set; }
+
+    /// <summary>The template the change started from and its revision then; for reporting only (ADR-0055).</summary>
+    public Guid? TemplateId { get; private set; }
+    public int? TemplateRevision { get; private set; }
     public Guid CreatedById { get; private init; }
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -195,8 +206,13 @@ public sealed class ChangeRequest : Entity
     /// failed: backout started, at least one Geri dönüş task, all closed, a backout note. Open Geri dönüş tasks of a
     /// successful change are cancelled by the caller. Actual end defaults to <paramref name="now"/> when not given.
     /// </summary>
-    public void Close(ChangeOutcome outcome, ChangeClosing closing, ChangeTaskTally tasks, DateTimeOffset now)
+    public void Close(ChangeOutcome outcome, ChangeClosing closing, ChangeReview review, ChangeTaskTally tasks, DateTimeOffset now)
     {
+        if (review.Result != ChangeResult.AsPlanned && string.IsNullOrWhiteSpace(review.UnplannedEvents))
+        {
+            throw new DomainException(ErrorCodes.ChangeUnplannedEventsRequired, "Describe the unplanned events when the result is not as planned.");
+        }
+
         if (outcome == ChangeOutcome.Successful)
         {
             RequireSuccessful(closing, tasks);
@@ -218,6 +234,8 @@ public sealed class ChangeRequest : Entity
         VerificationNote = Clean(closing.VerificationNote);
         BackoutNote = Clean(closing.BackoutNote);
         ClosingNote = Clean(closing.ClosingNote);
+        Result = review.Result;
+        UnplannedEvents = Clean(review.UnplannedEvents);
         ClosedAt = now;
         Move(ChangeStatus.Closed, now);
     }
@@ -236,6 +254,13 @@ public sealed class ChangeRequest : Entity
     }
 
     public void Touch(DateTimeOffset now) => UpdatedAt = now;
+
+    /// <summary>Records the template a new change was made from; template edits never reach the change later.</summary>
+    public void MarkFromTemplate(Guid templateId, int revision)
+    {
+        TemplateId = templateId;
+        TemplateRevision = revision;
+    }
 
     /// <summary>Sets or clears the service in any state; touches <c>UpdatedAt</c> only when the value changes.</summary>
     public bool SetService(Guid? serviceId, DateTimeOffset now)

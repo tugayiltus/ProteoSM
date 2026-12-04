@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203232747_Outages";
+    public override string LastMigrationId => "20261203235335_ChangeTemplatesAndReview";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -981,6 +981,47 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeFollowUp", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("ChangeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("change_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer")
+                    .HasColumnName("position");
+
+                b.Property<Guid?>("TaskId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("task_id");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("text");
+
+                b.HasKey("Id")
+                    .HasName("pk_change_follow_ups");
+
+                b.HasIndex("TaskId")
+                    .HasDatabaseName("ix_change_follow_ups_task_id");
+
+                b.HasIndex("ChangeId", "Position")
+                    .IsUnique()
+                    .HasDatabaseName("ux_change_follow_ups_change_id_position");
+
+                b.ToTable("change_follow_ups");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Changes.ChangePlanEditor", b =>
             {
                 b.Property<Guid>("Id")
@@ -1102,6 +1143,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("release_id");
 
+                b.Property<string>("Result")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("result");
+
                 b.Property<string>("Risk")
                     .IsRequired()
                     .HasMaxLength(40)
@@ -1124,11 +1170,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(40)")
                     .HasColumnName("status");
 
+                b.Property<Guid?>("TemplateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("template_id");
+
+                b.Property<int?>("TemplateRevision")
+                    .HasColumnType("integer")
+                    .HasColumnName("template_revision");
+
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)")
                     .HasColumnName("title");
+
+                b.Property<string>("UnplannedEvents")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("unplanned_events");
 
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
@@ -1174,6 +1233,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ServiceId")
                     .HasDatabaseName("ix_change_requests_service_id");
 
+                b.HasIndex("TemplateId")
+                    .HasDatabaseName("ix_change_requests_template_id");
+
                 b.HasIndex("OwnerId", "Status")
                     .HasDatabaseName("ix_change_requests_owner_id_status");
 
@@ -1196,9 +1258,139 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                         t.HasCheckConstraint("ck_change_requests_outcome", "outcome IN ('successful', 'rolled_back', 'failed')");
 
+                        t.HasCheckConstraint("ck_change_requests_result", "result IN ('as_planned', 'with_deviations', 'not_achieved')");
+
                         t.HasCheckConstraint("ck_change_requests_risk", "risk IN ('high', 'medium', 'low')");
 
                         t.HasCheckConstraint("ck_change_requests_status", "status IN ('draft', 'pending_approval', 'scheduled', 'implementing', 'verifying', 'closed', 'cancelled')");
+                    });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTemplate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("BackoutPlan")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("backout_plan");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("Impact")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("impact");
+
+                b.Property<string>("ImplementationPlan")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("implementation_plan");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("name");
+
+                b.Property<Guid?>("OwnerTeamId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("owner_team_id");
+
+                b.Property<int>("Revision")
+                    .HasColumnType("integer")
+                    .HasColumnName("revision");
+
+                b.Property<string>("Risk")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("risk");
+
+                b.Property<Guid?>("ServiceId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("service_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<string>("VerificationPlan")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
+                    .HasColumnName("verification_plan");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_change_templates");
+
+                b.HasIndex("Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_change_templates_name");
+
+                b.HasIndex("OwnerTeamId")
+                    .HasDatabaseName("ix_change_templates_owner_team_id");
+
+                b.HasIndex("ServiceId")
+                    .HasDatabaseName("ix_change_templates_service_id");
+
+                b.ToTable("change_templates", t =>
+                    {
+                        t.HasCheckConstraint("ck_change_templates_impact", "impact IN ('high', 'medium', 'low')");
+
+                        t.HasCheckConstraint("ck_change_templates_risk", "risk IN ('high', 'medium', 'low')");
+                    });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTemplateTask", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Phase")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("phase");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer")
+                    .HasColumnName("position");
+
+                b.Property<Guid?>("TemplateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("template_id");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("title");
+
+                b.HasKey("Id")
+                    .HasName("pk_change_template_tasks");
+
+                b.HasIndex("TemplateId")
+                    .HasDatabaseName("ix_change_template_tasks_template_id");
+
+                b.ToTable("change_template_tasks", t =>
+                    {
+                        t.HasCheckConstraint("ck_change_template_tasks_phase", "phase IN ('preparation', 'implementation', 'verification', 'backout')");
                     });
             });
 
@@ -5184,6 +5376,22 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_change_events_change_requests_change_id");
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeFollowUp", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Changes.ChangeRequest", null)
+                    .WithMany()
+                    .HasForeignKey("ChangeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_change_follow_ups_change_requests_change_id");
+
+                b.HasOne("ProteoSM.Domain.Tasks.WorkTask", null)
+                    .WithMany()
+                    .HasForeignKey("TaskId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_change_follow_ups_work_tasks_task_id");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Changes.ChangePlanEditor", b =>
             {
                 b.HasOne("ProteoSM.Domain.Changes.ChangeRequest", null)
@@ -5235,6 +5443,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ServiceId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("fk_change_requests_services_service_id");
+
+                b.HasOne("ProteoSM.Domain.Changes.ChangeTemplate", null)
+                    .WithMany()
+                    .HasForeignKey("TemplateId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_change_requests_change_templates_template_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTemplate", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Organization.Team", null)
+                    .WithMany()
+                    .HasForeignKey("OwnerTeamId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_change_templates_teams_owner_team_id");
+
+                b.HasOne("ProteoSM.Domain.Services.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_change_templates_services_service_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTemplateTask", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Changes.ChangeTemplate", null)
+                    .WithMany("Tasks")
+                    .HasForeignKey("TemplateId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("fk_change_template_tasks_change_templates_template_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTicketLink", b =>
@@ -6193,6 +6431,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("LocationId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("fk_users_locations_location_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTemplate", b =>
+            {
+                b.Navigation("Tasks");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Sla.SlaInstance", b =>

@@ -129,6 +129,8 @@ public static class AuditActions
     public const string ChangeApprovalDecided = "changes.approval_decided";
     public const string ChangeApprovalVoided = "changes.approval_voided";
     public const string ChangeClosed = "changes.closed";
+    public const string ChangeTemplateCreated = "change_templates.created";
+    public const string ChangeTemplateUpdated = "change_templates.updated";
     public const string ChangeTicketLinked = "changes.ticket_linked";
     public const string ChangeTicketUnlinked = "changes.ticket_unlinked";
     public const string TicketChangeLinked = "tickets.change_linked";

@@ -24,7 +24,17 @@ public sealed class ChangeClosingTests(ApiFactory factory) : IAsyncLifetime
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private static object CloseBody(JsonElement change, string outcome, string? verificationNote = VerificationNote, string? backoutNote = null) =>
-        new { version = ChangeWorld.VersionOf(change), outcome, verificationNote, backoutNote, closingNote = "Tamam", actualEnd = (string?)null };
+        new
+        {
+            version = ChangeWorld.VersionOf(change),
+            outcome,
+            verificationNote,
+            backoutNote,
+            closingNote = "Tamam",
+            actualEnd = (string?)null,
+            result = outcome == "successful" ? "as_planned" : "not_achieved",
+            unplannedEvents = outcome == "successful" ? null : "Beklenmeyen hata",
+        };
 
     private static async Task<HttpResponseMessage> CloseAsync(ApiClient client, JsonElement change, object body) =>
         await client.PostAsync(ChangeWorld.PathOf(change, "close"), body);
@@ -162,6 +172,7 @@ public sealed class ChangeClosingTests(ApiFactory factory) : IAsyncLifetime
             backoutNote = (string?)null,
             closingNote = "Tamam",
             actualEnd = DateTimeOffset.UtcNow.AddDays(-1),
+            result = "as_planned",
         };
 
         using var response = await CloseAsync(world.Desk, verifying, body);
@@ -348,5 +359,69 @@ public sealed class ChangeClosingTests(ApiFactory factory) : IAsyncLifetime
         var openImplementation = await db.WorkTasks.AnyAsync(
             t => t.ChangeId == id && t.Phase == ChangePhase.Implementation && t.Status != WorkTaskStatus.Completed && t.Status != WorkTaskStatus.Cancelled, Ct);
         Assert.False(status == ChangeStatus.Closed && openImplementation);
+    }
+
+    [Fact]
+    public async Task Close_needs_a_result_and_unplanned_events_unless_as_planned()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var (verifying, _) = await VerifyingAsync(world);
+        var version = ChangeWorld.VersionOf(verifying);
+
+        using var noResult = await CloseAsync(world.Desk, verifying, new { version, outcome = "successful", verificationNote = VerificationNote });
+        using var noEvents = await CloseAsync(world.Desk, verifying, new { version, outcome = "successful", verificationNote = VerificationNote, result = "with_deviations" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, noResult.StatusCode);
+        Assert.Equal("changes.unplanned_events_required", await ApiClient.ReadCodeAsync(noEvents));
+    }
+
+    [Fact]
+    public async Task Close_records_follow_ups_and_creates_a_task_for_the_owner_team()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var (verifying, _) = await VerifyingAsync(world);
+
+        var closed = await ChangeWorld.ActAsync(world.Desk, verifying, "close", new
+        {
+            version = ChangeWorld.VersionOf(verifying),
+            outcome = "successful",
+            verificationNote = VerificationNote,
+            result = "with_deviations",
+            unplannedEvents = "Disk doldu",
+            followUps = new object[] { new { text = "İzlemeyi ekle", createTask = true }, new { text = "Belgeyi düzelt", createTask = false } },
+        });
+
+        var review = closed.GetProperty("review");
+        Assert.Equal(("with_deviations", "Disk doldu"), (review.GetProperty("result").GetString(), review.GetProperty("unplannedEvents").GetString()));
+        var followUps = review.GetProperty("followUps").EnumerateArray().ToList();
+        Assert.Equal(["İzlemeyi ekle", "Belgeyi düzelt"], followUps.Select(f => f.GetProperty("text").GetString()));
+        Assert.Equal(JsonValueKind.Null, followUps[1].GetProperty("taskNumber").ValueKind);
+        var number = followUps[0].GetProperty("taskNumber").GetString();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var task = await db.WorkTasks.AsNoTracking().SingleAsync(t => t.Number == number, Ct);
+        Assert.Equal((world.ServiceDesk.Id, (Guid?)null, (Guid?)null, "İzlemeyi ekle"), (task.TeamId, task.ChangeId, task.AssigneeId, task.Title));
+    }
+
+    [Fact]
+    public async Task A_refused_close_leaves_no_follow_up_task()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var (verifying, _) = await VerifyingAsync(world, completeImplementation: false);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var before = await db.WorkTasks.CountAsync(Ct);
+
+        using var response = await CloseAsync(world.Desk, verifying, new
+        {
+            version = ChangeWorld.VersionOf(verifying),
+            outcome = "successful",
+            verificationNote = VerificationNote,
+            result = "as_planned",
+            followUps = new object[] { new { text = "İzlemeyi ekle", createTask = true } },
+        });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(before, await db.WorkTasks.CountAsync(Ct));
     }
 }

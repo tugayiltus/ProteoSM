@@ -16,8 +16,12 @@ public sealed record FinishImplementationCommand(string Number, uint Version);
 public sealed record StartBackoutCommand(string Number, uint Version);
 
 /// <param name="ActualEnd">When the work ended; the closing time when null.</param>
+/// <summary>A follow-up action of the closing review; <paramref name="CreateTask"/> asks for a task in the owner team.</summary>
+public sealed record ChangeFollowUpInput(string Text, bool CreateTask);
+
 public sealed record CloseChangeCommand(
-    string Number, uint Version, ChangeOutcome Outcome, string? VerificationNote, string? BackoutNote, string? ClosingNote, DateTimeOffset? ActualEnd);
+    string Number, uint Version, ChangeOutcome Outcome, string? VerificationNote, string? BackoutNote, string? ClosingNote, DateTimeOffset? ActualEnd,
+    ChangeResult? Result, string? UnplannedEvents, IReadOnlyList<ChangeFollowUpInput> FollowUps);
 
 public sealed record CancelChangeCommand(string Number, uint Version, string Reason);
 
@@ -30,6 +34,11 @@ internal sealed class CloseChangeValidator : AbstractValidator<CloseChangeComman
         RuleFor(c => c.VerificationNote).MaximumLength(ChangeRequest.TextMaxLength);
         RuleFor(c => c.BackoutNote).MaximumLength(ChangeRequest.TextMaxLength);
         RuleFor(c => c.ClosingNote).MaximumLength(ChangeRequest.TextMaxLength);
+        RuleFor(c => c.Result).NotNull().IsInEnum();
+        RuleFor(c => c.UnplannedEvents).MaximumLength(ChangeRequest.TextMaxLength);
+        RuleFor(c => c.FollowUps).NotNull().Must(f => f.Count <= ChangeFollowUp.MaxPerChange)
+            .WithMessage($"At most {ChangeFollowUp.MaxPerChange} follow-up actions.");
+        RuleForEach(c => c.FollowUps).ChildRules(f => f.RuleFor(x => x.Text).NotEmpty().MaximumLength(ChangeFollowUp.TextMaxLength));
     }
 }
 
@@ -126,7 +135,12 @@ public sealed class StartBackoutHandler(IAppDbContext db, ChangeWork work, IAudi
 /// Closes the change with an outcome; the domain checks the task tally and notes. A successful change cancels its open
 /// Geri dönüş tasks as not needed. Runs in the change lock, so no task of the change moves while the tally is read.
 /// </summary>
-public sealed class CloseChangeHandler(IAppDbContext db, IValidator<CloseChangeCommand> validator, ChangeWork work, IAuditLog audit)
+/// <summary>
+/// Closes a change with its review (ADR-0055). Follow-up tasks are created in the owner team in the same save, so a
+/// refused close leaves no task behind.
+/// </summary>
+public sealed class CloseChangeHandler(
+    IAppDbContext db, IValidator<CloseChangeCommand> validator, ChangeWork work, ChangeTaskFactory taskFactory, IAuditLog audit)
 {
     public async Task<ChangeDetail> HandleAsync(CloseChangeCommand command, CancellationToken cancellationToken)
     {
@@ -135,14 +149,30 @@ public sealed class CloseChangeHandler(IAppDbContext db, IValidator<CloseChangeC
         {
             var tasks = await ChangeTasks.LoadAsync(db, change.Id, ct);
             var before = change.Status;
-            change.Close(command.Outcome, new ChangeClosing(command.VerificationNote, command.BackoutNote, command.ClosingNote, command.ActualEnd), ChangeTasks.Tally(tasks), now);
+            change.Close(
+                command.Outcome, new ChangeClosing(command.VerificationNote, command.BackoutNote, command.ClosingNote, command.ActualEnd),
+                new ChangeReview(command.Result!.Value, command.UnplannedEvents), ChangeTasks.Tally(tasks), now);
             if (command.Outcome == ChangeOutcome.Successful)
             {
                 ChangeTasks.CancelOpen(db, audit, tasks.Where(t => t.Phase == ChangePhase.Backout), ChangeReasonCodes.NotNeeded, viewer.UserId, now);
             }
 
-            ChangeHistory.Record(db, change, ChangeEventKind.Closed, viewer.UserId, now, new { change.Outcome });
-            audit.Record(AuditActions.ChangeClosed, AuditEntityTypes.Change, change.Id, new { Status = before }, new { change.Number, change.Status, change.Outcome });
+            if (command.FollowUps.Any(f => f.CreateTask))
+            {
+                await TaskRules.EnsureActiveTeamAsync(db, change.OwnerTeamId, ct);
+            }
+
+            for (var position = 0; position < command.FollowUps.Count; position++)
+            {
+                var followUp = command.FollowUps[position];
+                var task = followUp.CreateTask ? await taskFactory.AddAsync(followUp.Text.Trim(), change.OwnerTeamId, null, null, viewer.UserId, now, ct) : null;
+                db.ChangeFollowUps.Add(ChangeFollowUp.Create(change.Id, followUp.Text, task?.Id, position, now));
+            }
+
+            ChangeHistory.Record(db, change, ChangeEventKind.Closed, viewer.UserId, now, new { change.Outcome, change.Result });
+            audit.Record(
+                AuditActions.ChangeClosed, AuditEntityTypes.Change, change.Id, new { Status = before },
+                new { change.Number, change.Status, change.Outcome, change.Result, FollowUps = command.FollowUps.Count });
         }, cancellationToken);
     }
 }

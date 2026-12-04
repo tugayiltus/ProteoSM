@@ -175,7 +175,12 @@
     "calendar_range": "Takvim aralığı gerekli, bitiş başlangıçtan önce olamaz ve en çok 62 gün olabilir.",
     "ticket_link_exists": "Bu kayıt zaten bu değişikliğe bağlı.",
     "ticket_link_kind_invalid": "Talep kayıtları yalnızca \"Değişikliğe yol açtı\" türüyle bağlanabilir.",
-    "ticket_link_cancelled": "İptal edilmiş değişikliğe bağlantı eklenemez."
+    "ticket_link_cancelled": "İptal edilmiş değişikliğe bağlantı eklenemez.",
+    "unplanned_events_required": "Plandan sapma varsa beklenmeyen olayları yazın."
+  },
+  "change_templates": {
+    "inactive": "Bu şablon artık kullanılmıyor.",
+    "name_taken": "Bu adla bir şablon var."
   },
   "problems": {
     "invalid_transition": "Bu işlem problemin mevcut durumunda yapılamaz.",

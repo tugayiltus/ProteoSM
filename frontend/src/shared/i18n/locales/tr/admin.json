@@ -223,7 +223,8 @@
     "monitoring_source": "İzleme kaynağı",
     "system_settings": "Genel ayarlar",
     "announcement": "Duyuru",
-    "outage": "Kesinti"
+    "outage": "Kesinti",
+    "change_template": "Değişiklik şablonu"
   },
   "auditActions": {
     "setup": {
@@ -395,6 +396,10 @@
       "problem_linked": "Değişiklik probleme bağlandı",
       "problem_unlinked": "Değişiklik problemden ayrıldı",
       "service_set": "Değişikliğin hizmeti değişti"
+    },
+    "change_templates": {
+      "created": "Değişiklik şablonu oluşturuldu",
+      "updated": "Değişiklik şablonu güncellendi"
     },
     "problems": {
       "created": "Problem oluşturuldu",
@@ -928,6 +933,33 @@
     "escalationHint": "SLA hedefi aşılan kayıt için ek bir e-posta alır. Ekibin kendi alıcısı varsa o kullanılır.",
     "escalationFlow": "SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi",
     "inactiveContact": "{{name}} (pasif)"
+  },
+  "changeTemplates": {
+    "title": "Değişiklik şablonları",
+    "new": "Yeni şablon",
+    "edit": "Şablonu düzenle",
+    "empty": "Henüz şablon yok.",
+    "status": "Durum",
+    "actions": "İşlemler",
+    "noTasks": "Şablonda görev yok.",
+    "addTask": "Görev ekle",
+    "removeTask": "Kaldır",
+    "cardMeta": "{{team}} · {{count}} görev · sürüm {{revision}}",
+    "fields": {
+      "name": "Ad",
+      "ownerTeam": "Sorumlu ekip",
+      "risk": "Risk",
+      "impact": "Etki",
+      "service": "Hizmet",
+      "implementationPlan": "Uygulama planı",
+      "verificationPlan": "Doğrulama planı",
+      "backoutPlan": "Geri dönüş planı",
+      "tasks": "Görevler",
+      "phase": "Aşama",
+      "taskTitle": "Görev {{index}}",
+      "revision": "Sürüm",
+      "isActive": "Aktif"
+    }
   },
   "announcements": {
     "title": "Duyurular",

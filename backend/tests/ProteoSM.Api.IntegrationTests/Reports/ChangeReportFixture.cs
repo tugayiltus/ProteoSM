@@ -72,13 +72,13 @@ internal sealed class ChangeReportFixture(ReportWorld world)
         if (ending == ChangeEnding.Successful)
         {
             change.FinishImplementation(createdAt.AddHours(3));
-            change.Close(ChangeOutcome.Successful, new ChangeClosing("dogrulandi", null, null, null), new ChangeTaskTally(NoTasks, OneDone, NoTasks, NoTasks), closedAt);
+            change.Close(ChangeOutcome.Successful, new ChangeClosing("dogrulandi", null, null, null), new ChangeReview(ChangeResult.AsPlanned, null), new ChangeTaskTally(NoTasks, OneDone, NoTasks, NoTasks), closedAt);
             return;
         }
 
         change.StartBackout(createdAt.AddHours(3));
         var outcome = ending == ChangeEnding.RolledBack ? ChangeOutcome.RolledBack : ChangeOutcome.Failed;
-        change.Close(outcome, new ChangeClosing(null, "geri alindi", null, null), new ChangeTaskTally(NoTasks, OneDone, NoTasks, OneDone), closedAt);
+        change.Close(outcome, new ChangeClosing(null, "geri alindi", null, null), new ChangeReview(ChangeResult.NotAchieved, "geri alindi"), new ChangeTaskTally(NoTasks, OneDone, NoTasks, OneDone), closedAt);
     }
 
     public async Task<ReportResult> RunAsync(ReportName report, Guid userId, ReportFilter? filter = null, DateTimeOffset? now = null)

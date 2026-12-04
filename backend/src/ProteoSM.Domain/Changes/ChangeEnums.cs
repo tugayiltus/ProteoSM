@@ -20,6 +20,14 @@ public enum ChangeOutcome
     Failed,
 }
 
+/// <summary>Closing review of a change (ADR-0055): Plana uygun, Sapmalı, Hedefe ulaşılamadı.</summary>
+public enum ChangeResult
+{
+    AsPlanned,
+    WithDeviations,
+    NotAchieved,
+}
+
 /// <summary>Task phases of a change: Hazırlık, Uygulama, Doğrulama, Geri dönüş.</summary>
 public enum ChangePhase
 {

@@ -63,6 +63,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ProblemEvent> ProblemEvents => Set<ProblemEvent>();
     public DbSet<ProblemTicketLink> ProblemTicketLinks => Set<ProblemTicketLink>();
     public DbSet<Outage> Outages => Set<Outage>();
+    public DbSet<ChangeTemplate> ChangeTemplates => Set<ChangeTemplate>();
+    public DbSet<ChangeFollowUp> ChangeFollowUps => Set<ChangeFollowUp>();
     public DbSet<OutageUpdate> OutageUpdates => Set<OutageUpdate>();
     public DbSet<OutageTicketLink> OutageTicketLinks => Set<OutageTicketLink>();
     public DbSet<ProblemChangeLink> ProblemChangeLinks => Set<ProblemChangeLink>();

@@ -146,6 +146,9 @@ public static class ErrorCodes
     public const string ChangeTicketLinkExists = "changes.ticket_link_exists";
     public const string ChangeTicketLinkKindInvalid = "changes.ticket_link_kind_invalid";
     public const string ChangeTicketLinkCancelled = "changes.ticket_link_cancelled";
+    public const string ChangeUnplannedEventsRequired = "changes.unplanned_events_required";
+    public const string ChangeTemplateInactive = "change_templates.inactive";
+    public const string ChangeTemplateNameTaken = "change_templates.name_taken";
 
     public const string ProblemInvalidTransition = "problems.invalid_transition";
     public const string ProblemClosed = "problems.closed";

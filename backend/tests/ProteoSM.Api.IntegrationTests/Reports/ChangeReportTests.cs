@@ -59,6 +59,9 @@ public sealed class ChangeReportTests(ApiFactory factory) : IAsyncLifetime
         Assert.Equal(3, byOutcome.Value);
         Assert.Equal(["successful", "rolled_back", "failed"], byOutcome.Buckets!.Select(b => b.Key));
         Assert.Equal((2L, 0L, 1L), (CountOf(byOutcome, "successful"), CountOf(byOutcome, "rolled_back"), CountOf(byOutcome, "failed")));
+        var byResult = Figure(result, ChangeMetrics.ByResult);
+        Assert.Equal(["as_planned", "with_deviations", "not_achieved"], byResult.Buckets!.Select(b => b.Key));
+        Assert.Equal((2L, 0L, 1L), (CountOf(byResult, "as_planned"), CountOf(byResult, "with_deviations"), CountOf(byResult, "not_achieved")));
         var rate = Figure(result, ChangeMetrics.SuccessRate);
         Assert.Equal((2L, 3L), (rate.Numerator, rate.Denominator));
         Assert.Equal(2d / 3, rate.Value!.Value, 6);

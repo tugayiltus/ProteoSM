@@ -2693,6 +2693,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/change-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeTemplateItem"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeTemplateDraft"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeTemplateItem"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/change-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeTemplateRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeTemplateItem"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/categories/{id}/deactivation-impact": {
         parameters: {
             query?: never;
@@ -12562,6 +12715,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/changes/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeTemplateItem"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/changes/calendar": {
         parameters: {
             query?: never;
@@ -15215,6 +15412,8 @@ export interface components {
             version: number;
             service: null | components["schemas"]["ServiceRef"];
             release: null | components["schemas"]["ReleaseRef"];
+            review: null | components["schemas"]["ChangeReviewInfo"];
+            template: null | components["schemas"]["ChangeTemplateRef"];
         };
         ChangeDraft: {
             title: string;
@@ -15232,6 +15431,14 @@ export interface components {
         };
         /** @enum {unknown} */
         ChangeEventKind: "created" | "updated" | "submitted" | "withdrawn" | "approved" | "rejected" | "returned" | "approval_voided" | "implementation_started" | "implementation_finished" | "backout_started" | "closed" | "cancelled" | "assets_changed" | "ticket_linked" | "ticket_unlinked" | "problem_linked" | "problem_unlinked" | "service_set" | "service_cleared" | "release_set" | "release_cleared";
+        ChangeFollowUpInput: {
+            text: string;
+            createTask: boolean;
+        };
+        ChangeFollowUpItem: {
+            text: string;
+            taskNumber: null | string;
+        };
         ChangeListItem: {
             /** Format: uuid */
             id: string;
@@ -15269,6 +15476,13 @@ export interface components {
             reason: string;
         };
         /** @enum {unknown} */
+        ChangeResult: "as_planned" | "with_deviations" | "not_achieved";
+        ChangeReviewInfo: {
+            result: components["schemas"]["ChangeResult"];
+            unplannedEvents: null | string;
+            followUps: components["schemas"]["ChangeFollowUpItem"][];
+        };
+        /** @enum {unknown} */
         ChangeStatus: "draft" | "pending_approval" | "scheduled" | "implementing" | "verifying" | "closed" | "cancelled";
         ChangeSummary: {
             /** Format: uuid */
@@ -15296,6 +15510,64 @@ export interface components {
             teamName: string;
             assigneeName: null | string;
             canOpen: boolean;
+        };
+        ChangeTemplateDraft: {
+            name: string;
+            /** Format: uuid */
+            ownerTeamId: null | string;
+            risk: components["schemas"]["Level"];
+            impact: components["schemas"]["Level"];
+            /** Format: uuid */
+            serviceId: null | string;
+            implementationPlan: null | string;
+            verificationPlan: null | string;
+            backoutPlan: null | string;
+            tasks: components["schemas"]["ChangeTemplateTaskDraft"][];
+        };
+        ChangeTemplateItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            ownerTeamId: null | string;
+            ownerTeamName: null | string;
+            risk: components["schemas"]["Level"];
+            impact: components["schemas"]["Level"];
+            /** Format: uuid */
+            serviceId: null | string;
+            serviceName: null | string;
+            implementationPlan: null | string;
+            verificationPlan: null | string;
+            backoutPlan: null | string;
+            tasks: components["schemas"]["ChangeTemplateTaskItem"][];
+            isActive: boolean;
+            /** Format: int32 */
+            revision: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uint32 */
+            version: number;
+        };
+        ChangeTemplateRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            revision: number;
+        };
+        ChangeTemplateRequest: {
+            /** Format: uint32 */
+            version: number;
+            draft: components["schemas"]["ChangeTemplateDraft"];
+            isActive: boolean;
+        };
+        ChangeTemplateTaskDraft: {
+            phase: components["schemas"]["ChangePhase"];
+            title: string;
+        };
+        ChangeTemplateTaskItem: {
+            phase: components["schemas"]["ChangePhase"];
+            title: string;
         };
         /** @enum {unknown} */
         ChangeTicketLinkKind: "prompted" | "caused";
@@ -15326,6 +15598,9 @@ export interface components {
             closingNote: null | string;
             /** Format: date-time */
             actualEnd: null | string;
+            result: null | components["schemas"]["ChangeResult"];
+            unplannedEvents: null | string;
+            followUps: null | components["schemas"]["ChangeFollowUpInput"][];
         };
         CommentItem: {
             /** Format: uuid */
@@ -15404,6 +15679,8 @@ export interface components {
             /** Format: uuid */
             ownerId: string;
             assetIds: string[];
+            /** Format: uuid */
+            templateId?: null | string;
         };
         CreateDepartmentCommand: {
             name: string;

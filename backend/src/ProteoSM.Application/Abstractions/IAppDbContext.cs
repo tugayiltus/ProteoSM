@@ -62,6 +62,8 @@ public interface IAppDbContext
     DbSet<ProblemEvent> ProblemEvents { get; }
     DbSet<ProblemTicketLink> ProblemTicketLinks { get; }
     DbSet<Outage> Outages { get; }
+    DbSet<ChangeTemplate> ChangeTemplates { get; }
+    DbSet<ChangeFollowUp> ChangeFollowUps { get; }
     DbSet<OutageUpdate> OutageUpdates { get; }
     DbSet<OutageTicketLink> OutageTicketLinks { get; }
     DbSet<ProblemChangeLink> ProblemChangeLinks { get; }

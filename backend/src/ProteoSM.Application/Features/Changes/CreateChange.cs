@@ -25,7 +25,8 @@ internal sealed class ChangeDraftValidator : AbstractValidator<ChangeDraft>
     }
 }
 
-public sealed record CreateChangeCommand(ChangeDraft Draft, Guid OwnerTeamId, Guid OwnerId, IReadOnlyList<Guid> AssetIds);
+/// <param name="TemplateId">The template the form copied; its tasks and service are added on the server (ADR-0055).</param>
+public sealed record CreateChangeCommand(ChangeDraft Draft, Guid OwnerTeamId, Guid OwnerId, IReadOnlyList<Guid> AssetIds, Guid? TemplateId = null);
 
 internal sealed class CreateChangeValidator : AbstractValidator<CreateChangeCommand>
 {
@@ -40,11 +41,12 @@ internal sealed class CreateChangeValidator : AbstractValidator<CreateChangeComm
 
 /// <summary>
 /// IT staff open a change for a team they belong to (admins for any team). The owner must be an active IT member of
-/// that team. The change starts as a draft (ADR-0032).
+/// that team. The change starts as a draft (ADR-0032). From an active template it also gets the template's tasks as
+/// open tasks of the owner team and the template's service when that is active (ADR-0055).
 /// </summary>
 public sealed class CreateChangeHandler(
     IAppDbContext db, IValidator<CreateChangeCommand> validator, IValidator<ChangeDraft> draftValidator, ITicketNumberGenerator numbers,
-    ChangeScope scope, ChangeWork work, IAuditLog audit, ICompanyClock companyClock, TimeProvider clock)
+    ChangeScope scope, ChangeWork work, ChangeTaskFactory taskFactory, IAuditLog audit, ICompanyClock companyClock, TimeProvider clock)
 {
     public async Task<ChangeDetail> HandleAsync(CreateChangeCommand command, CancellationToken cancellationToken)
     {
@@ -59,6 +61,7 @@ public sealed class CreateChangeHandler(
         await Features.Tasks.TaskRules.EnsureActiveTeamAsync(db, command.OwnerTeamId, cancellationToken);
         await EnsureOwnerInTeamAsync(db, command.OwnerTeamId, command.OwnerId, cancellationToken);
         var assetIds = await ChangeAssetLinks.ResolveAsync(db, command.AssetIds, cancellationToken);
+        var template = await LoadTemplateAsync(db, command.TemplateId, cancellationToken);
 
         ChangeRequest? change = null;
         await db.RunInTransactionAsync(async ct =>
@@ -68,11 +71,44 @@ public sealed class CreateChangeHandler(
             change = ChangeRequest.Create(number, command.Draft, command.OwnerTeamId, command.OwnerId, viewer.UserId, now);
             db.ChangeRequests.Add(change);
             await ChangeAssetLinks.SyncAsync(db, change, assetIds, now, ct);
-            ChangeHistory.Record(db, change, ChangeEventKind.Created, viewer.UserId, now, new { change.OwnerTeamId, change.OwnerId, AssetIds = assetIds });
-            audit.Record(AuditActions.ChangeCreated, AuditEntityTypes.Change, change.Id, newValues: new { change.Number, change.OwnerTeamId, change.OwnerId, AssetIds = assetIds });
+            if (template is not null)
+            {
+                await ApplyTemplateAsync(change, template, viewer.UserId, now, ct);
+            }
+
+            ChangeHistory.Record(db, change, ChangeEventKind.Created, viewer.UserId, now, new { change.OwnerTeamId, change.OwnerId, AssetIds = assetIds, change.TemplateId });
+            audit.Record(AuditActions.ChangeCreated, AuditEntityTypes.Change, change.Id, newValues: new { change.Number, change.OwnerTeamId, change.OwnerId, AssetIds = assetIds, change.TemplateId, change.TemplateRevision });
             await db.SaveChangesAsync(ct);
         }, cancellationToken);
         return await work.DetailAsync(change!.Id, viewer, cancellationToken);
+    }
+
+    private static async Task<ChangeTemplate?> LoadTemplateAsync(IAppDbContext db, Guid? templateId, CancellationToken cancellationToken)
+    {
+        if (templateId is not { } id)
+        {
+            return null;
+        }
+
+        var template = await db.ChangeTemplates.AsNoTracking().Include(t => t.Tasks).SingleOrDefaultAsync(t => t.Id == id, cancellationToken)
+            ?? throw new NotFoundException(AuditEntityTypes.ChangeTemplate);
+        return template.IsActive
+            ? template
+            : throw new DomainException(ErrorCodes.ChangeTemplateInactive, "The template is no longer offered.");
+    }
+
+    private async Task ApplyTemplateAsync(ChangeRequest change, ChangeTemplate template, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        change.MarkFromTemplate(template.Id, template.Revision);
+        if (template.ServiceId is { } serviceId && await db.Services.AnyAsync(s => s.Id == serviceId && s.IsActive, cancellationToken))
+        {
+            change.SetService(serviceId, now);
+        }
+
+        foreach (var task in template.Tasks.OrderBy(t => t.Position))
+        {
+            await taskFactory.AddAsync(task.Title, change.OwnerTeamId, change.Id, task.Phase, actorId, now, cancellationToken);
+        }
     }
 
     internal static async Task EnsureOwnerInTeamAsync(IAppDbContext db, Guid teamId, Guid ownerId, CancellationToken cancellationToken)

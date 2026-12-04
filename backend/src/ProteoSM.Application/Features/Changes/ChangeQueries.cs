@@ -79,7 +79,27 @@ internal static class ChangeQueries
             change.ClosedAt, assets, groups, await LoadApprovalAsync(db, change, viewer, cancellationToken),
             (await conflicts.FindAsync([changeId], viewer, cancellationToken))[changeId], hasEligibleApprover,
             viewer.CanWork(change), change.Version, await ServiceAssignment.RefAsync(db, change.ServiceId, cancellationToken),
-            await db.Releases.AsNoTracking().Where(r => r.Id == change.ReleaseId).Select(r => new ReleaseRef(r.Number, r.Title, r.Status)).SingleOrDefaultAsync(cancellationToken));
+            await db.Releases.AsNoTracking().Where(r => r.Id == change.ReleaseId).Select(r => new ReleaseRef(r.Number, r.Title, r.Status)).SingleOrDefaultAsync(cancellationToken),
+            await LoadReviewAsync(db, change, cancellationToken),
+            await db.ChangeTemplates.AsNoTracking().Where(t => t.Id == change.TemplateId)
+                .Select(t => new ChangeTemplateRef(t.Id, t.Name, change.TemplateRevision ?? t.Revision)).SingleOrDefaultAsync(cancellationToken));
+    }
+
+    private static async Task<ChangeReviewInfo?> LoadReviewAsync(IAppDbContext db, ChangeRequest change, CancellationToken cancellationToken)
+    {
+        if (change.Result is not { } result)
+        {
+            return null;
+        }
+
+        var changeId = change.Id;
+        var followUps = await (
+            from f in db.ChangeFollowUps.AsNoTracking()
+            where f.ChangeId == changeId
+            orderby f.Position
+            select new ChangeFollowUpItem(f.Text, db.WorkTasks.Where(t => t.Id == f.TaskId).Select(t => t.Number).FirstOrDefault()))
+            .ToListAsync(cancellationToken);
+        return new ChangeReviewInfo(result, change.UnplannedEvents, followUps);
     }
 
     private static async Task<ChangeApprovalInfo?> LoadApprovalAsync(

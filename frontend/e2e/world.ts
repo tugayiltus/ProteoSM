@@ -216,7 +216,7 @@ export async function closeChangeSuccessfully(owner: Session, changeNumber: stri
   await send(request, 'POST', `/api/v1/tasks/${taskNumber}/complete`, { version: await taskVersion(), resultNote: 'Tamamlandı' });
   await send(request, 'POST', `/api/v1/changes/${changeNumber}/finish-implementation`, { version: await changeVersion() });
   await send(request, 'POST', `/api/v1/changes/${changeNumber}/close`, {
-    version: await changeVersion(), outcome: 'successful', verificationNote: 'Doğrulandı', backoutNote: null, closingNote: null, actualEnd: null,
+    version: await changeVersion(), outcome: 'successful', verificationNote: 'Doğrulandı', backoutNote: null, closingNote: null, actualEnd: null, result: 'as_planned',
   });
 }
 

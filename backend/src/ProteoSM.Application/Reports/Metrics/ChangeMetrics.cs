@@ -13,6 +13,7 @@ namespace ProteoSM.Application.Reports.Metrics;
 public static class ChangeMetrics
 {
     public const string ByOutcome = "by_outcome";
+    public const string ByResult = "by_result";
     public const string SuccessRate = "success_rate";
     public const string ByRisk = "by_risk";
     public const string Cancelled = MetricKeys.Cancelled;
@@ -20,14 +21,18 @@ public static class ChangeMetrics
     public const string ByService = MetricKeys.ByService;
 
     private static readonly ChangeOutcome[] OutcomeOrder = [ChangeOutcome.Successful, ChangeOutcome.RolledBack, ChangeOutcome.Failed];
+    private static readonly ChangeResult[] ResultOrder = [ChangeResult.AsPlanned, ChangeResult.WithDeviations, ChangeResult.NotAchieved];
     private static readonly Level[] RiskOrder = [Level.Low, Level.Medium, Level.High];
 
     private static readonly Expression<Func<ChangeRequest, bool>> ClosedWithOutcome = c => c.Status == ChangeStatus.Closed && c.Outcome != null;
+    // Changes closed before the review existed have no result and stay out (ADR-0055).
+    private static readonly Expression<Func<ChangeRequest, bool>> ClosedWithResult = c => c.Status == ChangeStatus.Closed && c.Result != null;
     private static readonly Expression<Func<ChangeRequest, bool>> ClosedSuccessful = c => c.Status == ChangeStatus.Closed && c.Outcome == ChangeOutcome.Successful;
 
     internal static IReadOnlyList<IReportMetric> All { get; } =
     [
         new EnumDistribution<ChangeOutcome>(ByOutcome, ReportDateBasis.Completed, ClosedWithOutcome, c => c.Outcome!.Value, OutcomeOrder),
+        new EnumDistribution<ChangeResult>(ByResult, ReportDateBasis.Completed, ClosedWithResult, c => c.Result!.Value, ResultOrder),
         new SuccessRateMetric(),
         new EnumDistribution<Level>(ByRisk, ReportDateBasis.Created, c => true, c => c.Risk, RiskOrder),
         new CancelledMetric(),
