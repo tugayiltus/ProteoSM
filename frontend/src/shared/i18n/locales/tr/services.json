@@ -56,7 +56,7 @@
       "active": "Sürüyor",
       "resolved": "Bitti"
     },
-    "allLocations": "Tüm konumlar",
+    "allLocations": "Tüm lokasyonlar",
     "noText": "Yazılmadı",
     "announcementTitle": "{{service}} hizmetinde kesinti",
     "card": {
@@ -75,8 +75,8 @@
       "submitEdit": "Kaydet",
       "service": "Hizmet",
       "coordinator": "Koordinatör",
-      "location": "Etkilenen konum",
-      "internalNote": "İç not (yalnızca BT görür)",
+      "location": "Etkilenen lokasyon",
+      "internalNote": "İç not (yalnızca IT görür)",
       "publicText": "Çalışanlara duyuru metni",
       "fromTicket": "{{number}} bu kesintiye bağlanır."
     },
@@ -86,7 +86,7 @@
       "service": "Hizmet",
       "coordinator": "Koordinatör",
       "coordinatorInactive": "{{name}} (pasif)",
-      "location": "Konum",
+      "location": "Lokasyon",
       "startedAt": "Başlangıç",
       "endedAt": "Bitiş",
       "updatedAt": "Son güncelleme",
@@ -103,7 +103,7 @@
     "updates": {
       "title": "Güncellemeler",
       "none": "Henüz güncelleme yok.",
-      "text": "Güncelleme (yalnızca BT görür)",
+      "text": "Güncelleme (yalnızca IT görür)",
       "submit": "Ekle"
     },
     "tickets": {

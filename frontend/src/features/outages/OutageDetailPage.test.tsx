@@ -34,7 +34,7 @@ describe('Outage detail', () => {
 
     await user.click(screen.getByRole('button', { name: 'Güncelleme ekle' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText('Güncelleme (yalnızca BT görür)'), 'Sağlayıcı döndü');
+    await user.type(within(dialog).getByLabelText('Güncelleme (yalnızca IT görür)'), 'Sağlayıcı döndü');
     await user.click(within(dialog).getByRole('button', { name: 'Ekle' }));
 
     await waitFor(() => expect(posted).toEqual({ text: 'Sağlayıcı döndü' }));
