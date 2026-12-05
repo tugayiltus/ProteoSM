@@ -67,3 +67,8 @@ Accepted by Tugay İLTUŞ on 2026-12-05 and built in commit `f9041a1c`:
   operator manual must cover it.
 - Signature updates need outbound access from the `clamav` container (or a local mirror).
 - Existing attachments stay `Clean` without a scan; a one-time rescan job is a separate decision.
+
+## Amendment 2026-12-05
+
+An install turns the scanner on with `FILE_SCAN_MODE=ClamAv` and `COMPOSE_PROFILES=clamav` in `deploy/.env`, so
+`tools/deploy.sh`, `tools/restore.sh` and every `tools/compose.sh` call include the `clamav` service.

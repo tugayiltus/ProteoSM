@@ -53,6 +53,8 @@ Dosyayı açın ve aşağıdaki değerleri girin. **Değiştirilmesi zorunlu** o
 | **`EMAIL_FROM`** | Gönderen, örneğin `ProteoSM <no-reply@sirket.com>`. |
 | **`SMTP_HOST`**, `SMTP_PORT`, `SMTP_USE_STARTTLS` | SMTP sunucusu. Çoğu sunucuda port `587` ve `SMTP_USE_STARTTLS=true`. |
 | **`SMTP_USERNAME`**, **`SMTP_PASSWORD`** | SMTP hesabı. Kimlik doğrulama istemeyen iç sunucuda boş kalabilir. |
+| **`FILE_SCAN_MODE`** | Yüklenen dosyaların virüs taraması. `ClamAv`: her dosya taranır; tarayıcı kapalıyken dosya yüklenemez. `None`: tarama yapılmaz. Boş bırakılamaz. |
+| `CLAMAV_HOST` | Genelde boş kalır (`clamav` hizmeti kullanılır). |
 | `BACKUP_TIME` | Gece yedeğinin saati (`HH:MM`), varsayılan `02:30`. |
 | `BACKUP_RETENTION_DAYS` | Sunucuda kaç günlük yedek tutulacağı, varsayılan `14`. |
 | `BACKUP_HOST_DIR` | Yedekler sunucuda belirli bir klasöre yazılsın isteniyorsa o klasörün tam yolu. Boşsa Docker birimi kullanılır. |
@@ -62,6 +64,7 @@ Notlar:
 
 - `deploy/.env` şifre içerir. Git'e girmez; yalnızca operatör hesabı okuyabilmeli (`chmod 600`).
 - `PROTEOSM_VERSION` yazmayın; kurulum betiği sürümü kendisi tutar.
+- `FILE_SCAN_MODE=ClamAv` seçildiyse aynı dosyaya `COMPOSE_PROFILES=clamav` satırını da ekleyin; tarayıcı böylece kurulum ve güncellemede kendiliğinden başlar. Yaklaşık 1,5 GB bellek ister ve imza dosyalarını internetten indirir; ilk açılış birkaç dakika sürer.
 - E-posta ayarları sonradan uygulamadaki **Giden posta ayarları** sayfasından da değiştirilebilir (bkz. 7. adım).
 
 ## 4. Sertifikayı yerleştirme

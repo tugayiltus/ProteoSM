@@ -91,7 +91,7 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # Optional virus scanner (ADR-0061): start with `tools/compose.sh --profile clamav up -d` and FILE_SCAN_MODE=ClamAv.
+  # Optional virus scanner (ADR-0061): FILE_SCAN_MODE=ClamAv plus COMPOSE_PROFILES=clamav in deploy/.env.
   # Needs about 1.5 GB of memory and outbound access for signature updates; reachable only inside this network.
   clamav:
     logging: *logging
