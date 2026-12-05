@@ -1,7 +1,7 @@
 # ADR-0061: Scan Uploaded Files with ClamAV
 
 **Date**: 2026-12-05
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Tugay İLTUŞ
 
 ## Context
@@ -17,18 +17,22 @@ the type allow-list does not stop a harmful Office document or PDF.
 
 ## Decision
 
-Proposed, not built:
+Accepted by Tugay İLTUŞ on 2026-12-05 and built in commit `f9041a1c`:
 
-- Add `ClamAvFileScanner` in `ProteoSM.Infrastructure/Files`. It streams the stored file to a `clamd` daemon over
+- Add `ClamAvFileScanner` in `ProteoSM.Infrastructure/Files/FileScanning.cs`. It streams the stored file to a `clamd` daemon over
   TCP with the `INSTREAM` command and reads the verdict (`stream: OK` is clean, `... FOUND` is rejected).
-- Settings `FileScanning:Mode` (`None` or `ClamAv`) and `FileScanning:ClamAv:Host`, `Port`, `TimeoutSeconds`.
-  Development keeps `None` (the current scanner). Outside Development the mode must be set explicitly, so an
-  install chooses "no scanning" on purpose; startup fails when it is missing, as it does for `Files:RootPath`.
+- Settings `FileScanning:Mode` (`None` or `ClamAv`) and `FileScanning:ClamAv:Host`, `Port` (3310),
+  `TimeoutSeconds` (30). Development defaults to `None` (`NoFileScanner`, the old development scanner renamed).
+  Outside Development the mode must be set explicitly, so an install chooses "no scanning" on purpose; options
+  validation fails the API and the Worker at startup when it is missing, or when `ClamAv` has no host. In
+  `deploy/compose.yaml` the mode comes from `FILE_SCAN_MODE` in `deploy/.env` (required; `.env.example` has `None`).
 - Fail closed: when `clamd` does not answer, the upload is refused with a new error code
-  (`attachments.scan_unavailable`, Turkish text in `errors.json`), not stored as `Clean`. A health check reports
-  the scanner state.
+  (`attachments.scan_unavailable`, HTTP 503, Turkish text in `errors.json`), not stored as `Clean`; the stored
+  files of the refused comment are deleted. `GET /api/v1/health` sends a `PING` and reports `degraded` when
+  `clamd` does not answer `PONG`.
 - `deploy/compose.yaml` gets an optional `clamav` service (official `clamav/clamav` image, own signature volume,
-  internal network only), started through a Compose profile so small installs can leave it out.
+  internal network only, health check `clamdcheck.sh`), started through the Compose profile `clamav` so small
+  installs can leave it out.
 - No new NuGet package: the `INSTREAM` protocol is a few lines over `TcpClient`.
 
 ## Alternatives Considered
