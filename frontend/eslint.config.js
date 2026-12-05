@@ -8,7 +8,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'build', 'coverage', 'node_modules', 'playwright-report', 'test-results', 'src/shared/api/schema.d.ts'] },
+  // The theme editor writes themes/ and src/themes/ again on every change; they are not edited by hand.
+  { ignores: ['dist', 'build', 'coverage', 'node_modules', 'playwright-report', 'test-results', 'src/shared/api/schema.d.ts', 'themes', 'src/themes'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   react.configs.flat.recommended,
