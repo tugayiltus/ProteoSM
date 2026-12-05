@@ -36,11 +36,9 @@ public sealed class SwitchLoginMethodHandler(
         var links = 0;
         if (command.Method == LoginMethod.Local && previous != LoginMethod.Local)
         {
-            foreach (var userId in await WithoutPasswordQuery().Select(u => u.Id).ToListAsync(cancellationToken))
-            {
-                await tokens.IssueAsync(userId, PasswordTokenPurpose.Reset, cancellationToken);
-                links++;
-            }
+            var userIds = await WithoutPasswordQuery().Select(u => u.Id).ToListAsync(cancellationToken);
+            await tokens.IssueManyAsync(userIds, PasswordTokenPurpose.Reset, cancellationToken);
+            links = userIds.Count;
         }
 
         audit.Record(AuditActions.LoginMethodChanged, AuditEntityTypes.AuthSettings, settings.Id,
