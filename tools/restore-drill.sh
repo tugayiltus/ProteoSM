@@ -63,6 +63,7 @@ write_env() {
       -e "s/^HTTP_PORT=.*/HTTP_PORT=$http_port/" \
       -e "s#^PROTEOSM_SUBNET=.*#PROTEOSM_SUBNET=$subnet#" \
       -e "s/^EMAIL_MODE=.*/EMAIL_MODE=Pickup/" \
+      -e "s/^FILE_SCAN_MODE=.*/FILE_SCAN_MODE=None/" -e "/^COMPOSE_PROFILES=/d" \
       -e "s/^BACKUP_HOST_DIR=.*/BACKUP_HOST_DIR=/" \
       deploy/.env.example > "$file"
 }

@@ -19,6 +19,8 @@ x-app-environment: &app-environment
   Email__Smtp__UseStartTls: ${SMTP_USE_STARTTLS:-true}
   Email__Smtp__UserName: ${SMTP_USERNAME:-}
   Email__Smtp__Password: ${SMTP_PASSWORD:-}
+  # Mails per EmailSender batch; one run sends at most 10 batches every 30 s (about 1000 mails a minute at 50).
+  Worker__Jobs__EmailSender__BatchSize: ${EMAIL_BATCH_SIZE:-50}
   # Malware scan of uploads (ADR-0061): ClamAv needs the clamav service (profile "clamav"); None accepts files unscanned.
   FileScanning__Mode: ${FILE_SCAN_MODE:?set FILE_SCAN_MODE (None or ClamAv) in deploy/.env}
   FileScanning__ClamAv__Host: ${CLAMAV_HOST:-clamav}

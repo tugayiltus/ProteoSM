@@ -131,6 +131,27 @@ const openSearch = async (page: Page): Promise<void> => {
   await dialog.getByText('Değişiklikler', { exact: true }).waitFor();
 };
 
+/** Any non-empty token shows the form; the server checks the token only when the form is sent. */
+const SET_PASSWORD_PATH = '/set-password?token=guide-example';
+const ME_ROUTE = '**/api/v1/auth/me';
+
+/**
+ * Shows the forced password change of a first sign-in. Seed accounts have no temporary password, so the next session
+ * answer marks the account as one that must change its password. The next page load gets the real answer again.
+ */
+const forcePasswordChange = async (page: Page): Promise<void> => {
+  await page.route(
+    ME_ROUTE,
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), mustChangePassword: true } });
+    },
+    { times: 1 },
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Çıkış yap' }).waitFor();
+};
+
 /** The "Hizmet" field of a record detail; its button opens the service picker ("Hizmet seç" or "Hizmeti değiştir"). */
 const SERVICE_PICKER_BUTTON = /^(Hizmet seç|Hizmeti değiştir)$/;
 
@@ -194,6 +215,8 @@ export const MANIFEST: readonly GuideShot[] = [
   // getting-started
   { id: 'login', role: 'guest', path: '/login' },
   { id: 'forgot-password', role: 'guest', path: '/forgot-password' },
+  { id: 'set-password', role: 'guest', path: SET_PASSWORD_PATH },
+  { id: 'change-password-first', role: 'employee', path: '/change-password', setup: forcePasswordChange },
   { id: 'home', role: 'employee', path: '/' },
   { id: 'search', role: 'admin', path: '/workspace', setup: openSearch },
   { id: 'profile', role: 'employee', path: '/profile' },

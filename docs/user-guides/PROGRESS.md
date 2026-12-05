@@ -48,7 +48,8 @@ On 2026-12-05 the app theme started to show links in the accent color with an un
 `login` and `forgot-password` are taken signed out (role `guest`), `asset-label` is the label page of the first assigned
 device.
 
-Screens still without a shot: Şifre belirle and the first sign-in password change (both need a valid token or a
-temporary password) and the QR scan page (`/scan/asset/:id`), which only redirects; the guide describes it in text.
+`set-password` opens the form with a placeholder token (the server checks it only on submit), and
+`change-password-first` marks one session answer as "must change password", because seed accounts have no temporary
+password. Screen still without a shot: the QR scan page (`/scan/asset/:id`), which only redirects; the guide describes it in text.
 Retake all with
 `GUIDE_PASSWORD=<pilot password> tools/guide-screenshots.sh`, or single shots by id.

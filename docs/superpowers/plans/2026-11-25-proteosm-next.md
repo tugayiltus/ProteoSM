@@ -35,13 +35,14 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
 - Guide: asset tag format and import columns corrected, label printing and QR scanning described, list texts say
   the number or name opens the record; shots of Giriş, Şifremi unuttum and the label page added to the shot list.
 
-## Queued (small, needs the owner's go-ahead)
+## Done on 2026-12-06 (branches `feature/db-pool-limit`, `feature/risk-fixes`)
 
-- Guide shots of Şifre belirle and the first sign-in password change: both need a valid token or a temporary
-  password, which the shot run does not have.
+- Database pool capped per process (`DB_POOL_SIZE`, default 40); the capacity run passes at 5x.
+- `EMAIL_BATCH_SIZE` in `deploy/.env` sets the send batch; the template turns the ClamAV scan on, the drills turn it off.
+- Guide shots of Şifre belirle and the first sign-in password change.
 
 ## Open check
 
-- One E2E run on 2026-11-25 stayed on the login page after a successful sign-in (`frontend/e2e/tasks.spec.ts`, `mobile-360`). Cause unknown; not seen since.
+- One E2E run on 2026-11-25 stayed on the login page after a successful sign-in (`frontend/e2e/tasks.spec.ts`, `mobile-360`). Cause unknown; not seen since. `tools/e2e.sh` keeps the trace and the API, Worker and preview logs of a failed test in `tmp/e2e-failures/`, so the next occurrence can be diagnosed.
 - One full `tools/test.sh` run on 2026-12-04 failed `ReportsPage.test.tsx` "keeps the filter panel visible on every tab": the "Yeniden dene" button did not show within 3 s after ten tab changes. It passed alone three times and in a second full run. Load-dependent; watch for a repeat.
 - One full `tools/e2e.sh` run on 2026-12-04 failed `frontend/e2e/ratings.spec.ts` on `mobile-360`: the "Tamamla" dialog stayed open after "Onayla". The trace was lost; 16 repeated runs and the next full run passed. Cause unknown; keep the trace of the next failure.
