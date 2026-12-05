@@ -34,3 +34,8 @@ deploy/backups/
 deploy/restore-source/
 # Image tag of the running stack, written by tools/deploy.sh
 deploy/.version
+# Theme editor previews (`npx astryx experimental theme editor show`); regenerated on demand
+frontend/themes/*/*.preview.html
+frontend/themes/*/*.png
+frontend/themes/*/*sheet*.html
+frontend/themes/*/*.pictures.json
