@@ -139,6 +139,8 @@ Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arıza
 
 Listede **Gönderen**, **Konu**, **Neden**, **Kayıt** ve **Geliş zamanı** görünür. Nedenler: Gönderen tanınmıyor, Kayıt bulunamadı, Gönderen, kaydın talep sahibi değil, Kayıt kapalı, Şüpheli ileti, İleti boş, İleti çok büyük, Gönderen doğrulanamadı. "Gönderen doğrulanamadı", konuda kayıt numarası olsa bile e-postanın bir bildirim e-postasına yanıt olarak gelmediği anlamına gelir; gönderene güvenip güvenmeyeceğinize siz karar verin.
 
+![Gelen e-postalar kuyruğu](images/inbound-mail-queue-desktop.png)
+
 Bir e-postayı açın ve:
 
 - **Kayda ekle**: **Kayıt numarası** yazıp **Ekle** düğmesine basın. İleti kayda iç not olarak eklenir; talep sahibi bu notu görmez.

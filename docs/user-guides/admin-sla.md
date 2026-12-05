@@ -48,6 +48,8 @@ Hedefler 1 veya daha büyük, uyarı yüzdesi 1 ile 99 arasında olmalıdır.
 
 Bir hizmetin talepleri için farklı süre gerekiyorsa **Hizmete özel hedefler** bölümünde **Hedef ekle** düğmesine basın. **Hizmet**, **Tür**, **Öncelik** ve hedef süreyi seçin. Uyarı yüzdesi aynı satırın varsayılan hedefinden alınır.
 
+![Hizmete özel hedefler](images/admin-sla-services-desktop.png)
+
 - **Takvim** sütununda **7/24** seçilirse süre gece, hafta sonu ve tatil günlerinde de işler. Seçilmezse şirketin çalışma saatleri geçerlidir.
 - Sıra şöyledir: talep tipine özel hedef varsa o geçerlidir; yoksa hizmet hedefi, o da yoksa varsayılan hedef.
 - Hedef, kaydın açıldığı andaki hizmete göre seçilir. Kayda sonradan hizmet verilmesi süreyi değiştirmez.
@@ -58,6 +60,8 @@ Hizmete özel hedefler de **Yeni sürüm olarak kaydet** ile kaydedilir; çalı�
 ### SLA eskalasyonu
 
 Bir kaydın SLA süresi dolunca, olağan "SLA ihlali" e-postasına ek olarak bir kişiye daha e-posta gönderilebilir. Bu kişi **SLA eskalasyon alıcısı**dır.
+
+![Genel ayarlarda SLA eskalasyon alıcısı](images/admin-settings-desktop.png)
 
 - Genel alıcıyı [Genel ayarlar](admin-email-and-system.md) sayfasında seçin.
 - Bir ekip kendi alıcısını isterse [Ekipler](admin-users-and-organization.md) sayfasında ekibi düzenleyip seçin. Ekibin alıcısı varsa o kullanılır; boşsa genel alıcı.

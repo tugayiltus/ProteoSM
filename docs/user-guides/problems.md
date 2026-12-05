@@ -110,6 +110,8 @@ Problem **Çözüldü** durumundaysa ve bağlı açık arıza varsa, sahip ekip 
 2. Listede tamamlamak istemediğiniz arızaların işaretini kaldırın. Zaten kapalı, beklemede veya çalışma yetkiniz olmayan arızalar seçilemez; nedeni satırda yazar.
 3. Seçtiğiniz sayıyı gösteren düğmeye basın (örneğin "3 arızayı tamamla").
 
+![Bağlı arızaları tamamla penceresi](images/problem-bulk-complete-desktop.png)
+
 Çözüm metni seçilen her arızada görünür ve arıza sahiplerine tamamlandı e-postası gider. Bir seferde en fazla 50 arıza tamamlanır. Sonuçta tamamlanan ve atlanan arıza sayısı ile her atlananın nedeni görünür; bu arada değişen bir arızayı açıp tekrar deneyin. Arızaya bağlı açık görevler açık kalır.
 
 ## Bilinen hata makalesi

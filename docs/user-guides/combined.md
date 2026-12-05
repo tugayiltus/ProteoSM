@@ -543,6 +543,8 @@ Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arıza
 
 Listede **Gönderen**, **Konu**, **Neden**, **Kayıt** ve **Geliş zamanı** görünür. Nedenler: Gönderen tanınmıyor, Kayıt bulunamadı, Gönderen, kaydın talep sahibi değil, Kayıt kapalı, Şüpheli ileti, İleti boş, İleti çok büyük, Gönderen doğrulanamadı. "Gönderen doğrulanamadı", konuda kayıt numarası olsa bile e-postanın bir bildirim e-postasına yanıt olarak gelmediği anlamına gelir; gönderene güvenip güvenmeyeceğinize siz karar verin.
 
+![Gelen e-postalar kuyruğu](images/inbound-mail-queue-desktop.png)
+
 Bir e-postayı açın ve:
 
 - **Kayda ekle**: **Kayıt numarası** yazıp **Ekle** düğmesine basın. İleti kayda iç not olarak eklenir; talep sahibi bu notu görmez.
@@ -858,6 +860,8 @@ Problem **Çözüldü** durumundaysa ve bağlı açık arıza varsa, sahip ekip 
 1. **Bağlı arızaları tamamla** düğmesine basın. Pencere problemin kalıcı çözümünü **Çözüm (arıza sahipleri görür)** alanına yazar; gerekirse değiştirin.
 2. Listede tamamlamak istemediğiniz arızaların işaretini kaldırın. Zaten kapalı, beklemede veya çalışma yetkiniz olmayan arızalar seçilemez; nedeni satırda yazar.
 3. Seçtiğiniz sayıyı gösteren düğmeye basın (örneğin "3 arızayı tamamla").
+
+![Bağlı arızaları tamamla penceresi](images/problem-bulk-complete-desktop.png)
 
 Çözüm metni seçilen her arızada görünür ve arıza sahiplerine tamamlandı e-postası gider. Bir seferde en fazla 50 arıza tamamlanır. Sonuçta tamamlanan ve atlanan arıza sayısı ile her atlananın nedeni görünür; bu arada değişen bir arızayı açıp tekrar deneyin. Arızaya bağlı açık görevler açık kalır.
 
@@ -1544,6 +1548,8 @@ Hedefler 1 veya daha büyük, uyarı yüzdesi 1 ile 99 arasında olmalıdır.
 
 Bir hizmetin talepleri için farklı süre gerekiyorsa **Hizmete özel hedefler** bölümünde **Hedef ekle** düğmesine basın. **Hizmet**, **Tür**, **Öncelik** ve hedef süreyi seçin. Uyarı yüzdesi aynı satırın varsayılan hedefinden alınır.
 
+![Hizmete özel hedefler](images/admin-sla-services-desktop.png)
+
 - **Takvim** sütununda **7/24** seçilirse süre gece, hafta sonu ve tatil günlerinde de işler. Seçilmezse şirketin çalışma saatleri geçerlidir.
 - Sıra şöyledir: talep tipine özel hedef varsa o geçerlidir; yoksa hizmet hedefi, o da yoksa varsayılan hedef.
 - Hedef, kaydın açıldığı andaki hizmete göre seçilir. Kayda sonradan hizmet verilmesi süreyi değiştirmez.
@@ -1554,6 +1560,8 @@ Hizmete özel hedefler de **Yeni sürüm olarak kaydet** ile kaydedilir; çalı�
 ### SLA eskalasyonu
 
 Bir kaydın SLA süresi dolunca, olağan "SLA ihlali" e-postasına ek olarak bir kişiye daha e-posta gönderilebilir. Bu kişi **SLA eskalasyon alıcısı**dır.
+
+![Genel ayarlarda SLA eskalasyon alıcısı](images/admin-settings-desktop.png)
 
 - Genel alıcıyı [Genel ayarlar](#yönetim-e-posta-ve-sistem) sayfasında seçin.
 - Bir ekip kendi alıcısını isterse [Ekipler](#yönetim-kullanıcılar-ve-organizasyon) sayfasında ekibi düzenleyip seçin. Ekibin alıcısı varsa o kullanılır; boşsa genel alıcı.
@@ -1596,6 +1604,8 @@ Her bildirim türünün bir şablonu vardır: "Kayıt oluşturuldu", "Kamuya aç
 Değişiklik bundan sonra gönderilen e-postalarda geçerli olur.
 
 Düzenleme penceresindeki **Önizleme** değişkenleri örnek değerlerle doldurup şablonun nasıl görüneceğini gösterir. Önizleme e-posta göndermez ve şablonu kaydetmez. Bu olayda kullanılamayan bir değişken yazdıysanız önizleme bunları adıyla sayar; kayıt bu durumda reddedilir.
+
+![Şablon önizlemesi](images/admin-email-preview-desktop.png)
 
 ## Giden posta ayarları
 

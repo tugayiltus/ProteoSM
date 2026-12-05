@@ -141,6 +141,41 @@ const SERVICE_REPORT_CARD = 'Hizmete göre';
 /** Row button of the admin service list that opens the asset links of a service ("Varlıklar <service>"). */
 const SERVICE_ASSETS_BUTTON = /^Varlıklar /;
 
+/** Row buttons of the email template list ("Düzenle <event>"); the edit dialog shows the preview. */
+const EDIT_TEMPLATE_BUTTON = /^Düzenle /;
+const TEMPLATE_PREVIEW = 'Önizleme';
+
+/** Opens the first email template and scrolls its preview into view. */
+const openTemplatePreview = async (page: Page): Promise<void> => {
+  await page.getByRole('button', { name: EDIT_TEMPLATE_BUTTON }).filter({ visible: true }).first().click();
+  const preview = page.getByRole('dialog').getByRole('group', { name: TEMPLATE_PREVIEW });
+  await preview.waitFor();
+  await preview.scrollIntoViewIfNeeded();
+};
+
+/** Section of the SLA policy page that lists service targets (ADR-0050). */
+const SERVICE_TARGETS_HEADING = 'Hizmete özel hedefler';
+
+const BULK_COMPLETE = 'Bağlı arızaları tamamla';
+
+/** Opens the first resolved problem that still has open linked incidents and its bulk completion dialog. */
+const openBulkComplete = async (page: Page): Promise<void> => {
+  const links = page.getByRole('link', { name: OPEN_LINK }).filter({ visible: true });
+  await links.first().waitFor();
+  const hrefs = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href') ?? ''));
+  for (const href of hrefs) {
+    await page.goto(href);
+    await page.getByRole('heading', { name: 'İlgili arızalar' }).waitFor();
+    const button = page.getByRole('button', { name: BULK_COMPLETE, exact: true }).filter({ visible: true });
+    if ((await button.count()) > 0) {
+      await button.first().click();
+      await page.getByRole('dialog').waitFor();
+      return;
+    }
+  }
+  throw new Error('No resolved problem on the list page has open linked incidents.');
+};
+
 /** Seed names the guide shows in its examples (backend Features/Pilot). */
 const PILOT_CATEGORY = 'ProteoSM Pilot';
 
@@ -183,6 +218,7 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'ticket-work', role: 'it', path: MY_WORK_QUEUE, setup: openWorkActions },
   { id: 'outage-detail', role: 'it', path: '/workspace', setup: openFirstOutage },
   { id: 'admin-inbound-mail', role: 'admin', path: '/admin/inbound-mail' },
+  { id: 'inbound-mail-queue', role: 'admin', path: '/inbound-mail' },
   {
     id: 'ticket-complete',
     role: 'it',
@@ -205,6 +241,7 @@ export const MANIFEST: readonly GuideShot[] = [
       await page.getByRole('heading', { name: 'Problem', exact: true }).scrollIntoViewIfNeeded();
     },
   },
+  { id: 'problem-bulk-complete', role: 'admin', path: '/problems?status=resolved', setup: openBulkComplete },
   // tasks-and-changes
   { id: 'tasks-list', role: 'it', path: '/tasks?queue=team' },
   { id: 'task-detail', role: 'admin', path: '/tasks?status=in_progress', setup: openFirstRecord },
@@ -287,8 +324,17 @@ export const MANIFEST: readonly GuideShot[] = [
   // admin-sla
   { id: 'admin-sla-calendar', role: 'admin', path: '/admin/sla/calendar' },
   { id: 'admin-sla-policy', role: 'admin', path: '/admin/sla/policy' },
+  {
+    id: 'admin-sla-services',
+    role: 'admin',
+    path: '/admin/sla/policy',
+    setup: async (page) => {
+      await page.getByRole('heading', { name: SERVICE_TARGETS_HEADING }).scrollIntoViewIfNeeded();
+    },
+  },
   // admin-email-and-system
   { id: 'admin-email-templates', role: 'admin', path: '/admin/email-templates' },
+  { id: 'admin-email-preview', role: 'admin', path: '/admin/email-templates', setup: openTemplatePreview },
   { id: 'admin-email-sending', role: 'admin', path: '/admin/email-sending' },
   { id: 'admin-email-deliveries', role: 'admin', path: '/admin/email-deliveries' },
   { id: 'admin-monitoring', role: 'admin', path: '/admin/monitoring' },
