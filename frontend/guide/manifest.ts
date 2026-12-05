@@ -6,10 +6,11 @@ import type { Locator, Page } from '@playwright/test';
  * desktop screen only.
  */
 
-export type GuideRole = 'employee' | 'it' | 'approver' | 'admin';
+/** A signed-in seed role, or `guest` for the sign-in screens, which the run takes without signing in. */
+export type GuideRole = 'guest' | 'employee' | 'it' | 'approver' | 'admin';
 
-/** Seed accounts (backend Features/Pilot): the first account of each role. */
-export const ROLE_EMAILS: Record<GuideRole, string> = {
+/** Seed accounts (backend Features/Pilot): the first account of each signed-in role. */
+export const ROLE_EMAILS: Record<Exclude<GuideRole, 'guest'>, string> = {
   employee: 'personel01@pilot.example.com',
   it: 'it01@pilot.example.com',
   approver: 'onay01@pilot.example.com',
@@ -30,8 +31,8 @@ export interface GuideShot {
   setup?: (page: Page) => Promise<void>;
 }
 
-/** Visible "Aç" (open) links of a list; tables and phone cards both render one, only one of them is visible. */
-const OPEN_LINK = /^Aç /;
+/** Record links of a list table: the number, tag or name in each row opens the record. */
+const recordLinks = (page: Page): Locator => page.getByRole('table').getByRole('link');
 
 /** Accessible name of the knowledge base article list; its links open the articles. */
 const ARTICLE_LIST = 'Makaleler';
@@ -49,7 +50,12 @@ const openFirst =
   };
 
 /** Opens the first record of the list on the page. */
-const openFirstRecord = openFirst((page) => page.getByRole('link', { name: OPEN_LINK }));
+const openFirstRecord = openFirst(recordLinks);
+/** Opens the first device of the list, then its label print page ("Etiketi yazdır"). */
+const openLabel = async (page: Page): Promise<void> => {
+  await openFirstRecord(page);
+  await openFirst((p) => p.getByRole('link', { name: 'Etiketi yazdır' }))(page);
+};
 const openFirstArticle = openFirst((page) => page.getByRole('list', { name: ARTICLE_LIST }).getByRole('link'));
 /** Opens the first linked incident on a problem page ("İlgili arızalar"). */
 const openFirstIncident = openFirst((page) => page.getByRole('link', { name: INCIDENT_LINK }));
@@ -65,7 +71,7 @@ const CONFLICT_BANNER = /değişiklikle çakışıyor/;
 
 /** Opens the first change of the list whose detail shows the window conflict banner. */
 const openConflictingChange = async (page: Page): Promise<void> => {
-  const links = page.getByRole('link', { name: OPEN_LINK }).filter({ visible: true });
+  const links = recordLinks(page);
   await links.first().waitFor();
   const hrefs = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href') ?? ''));
   for (const href of hrefs) {
@@ -160,7 +166,7 @@ const BULK_COMPLETE = 'Bağlı arızaları tamamla';
 
 /** Opens the first resolved problem that still has open linked incidents and its bulk completion dialog. */
 const openBulkComplete = async (page: Page): Promise<void> => {
-  const links = page.getByRole('link', { name: OPEN_LINK }).filter({ visible: true });
+  const links = recordLinks(page);
   await links.first().waitFor();
   const hrefs = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href') ?? ''));
   for (const href of hrefs) {
@@ -186,6 +192,8 @@ const PILOT_CATEGORY = 'ProteoSM Pilot';
 
 export const MANIFEST: readonly GuideShot[] = [
   // getting-started
+  { id: 'login', role: 'guest', path: '/login' },
+  { id: 'forgot-password', role: 'guest', path: '/forgot-password' },
   { id: 'home', role: 'employee', path: '/' },
   { id: 'search', role: 'admin', path: '/workspace', setup: openSearch },
   { id: 'profile', role: 'employee', path: '/profile' },
@@ -300,6 +308,7 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'asset-detail', role: 'it', path: '/assets?status=assigned', setup: openFirstRecord },
   { id: 'asset-new', role: 'it', path: '/assets', setup: clickButton('Yeni cihaz') },
   { id: 'assets-import', role: 'it', path: '/assets/import' },
+  { id: 'asset-label', role: 'it', path: '/assets?status=assigned', setup: openLabel },
   // reports
   { id: 'reports-incidents', role: 'it', path: '/reports/incidents' },
   { id: 'reports-changes', role: 'admin', path: '/reports/changes' },

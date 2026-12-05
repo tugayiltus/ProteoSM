@@ -26,6 +26,7 @@ describe('DrilldownPage', () => {
     const { user, router } = renderRoute('/reports/incidents/list?metric=volume&priority=p1');
 
     expect(await screen.findByRole('heading', { name: 'Açılan kayıt' })).toBeInTheDocument();
+    expect(await within(screen.getByRole('navigation', { name: 'Sayfa yolu' })).findByText('Açılan kayıt')).toBeInTheDocument();
     expect((await screen.findAllByRole('link', { name: 'INC-000001' }))[0]).toHaveAttribute('href', '/tickets/INC-000001');
     expect(screen.getByRole('button', { name: '1. sayfaya git' })).toHaveAttribute('aria-current', 'page');
     const first = drillCalls(api)[0];

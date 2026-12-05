@@ -35,7 +35,7 @@ test('licence: IT assigns the only seat, the employee sees the software, a secon
   await expect(dialog).toHaveCount(0);
 
   await staff.page.goto(`/licences?q=${encodeURIComponent(software)}`);
-  await staff.page.getByRole('link', { name: `Aç ${software} Tek kişilik` }).filter({ visible: true }).click();
+  await staff.page.getByRole('link', { name: 'Tek kişilik', exact: true }).filter({ visible: true }).click();
   await staff.page.getByRole('button', { name: 'Ata', exact: true }).click();
   dialog = staff.page.getByRole('dialog');
   await dialog.getByRole('searchbox', { name: 'Kullanıcı ara' }).fill(world.employeeEmail);

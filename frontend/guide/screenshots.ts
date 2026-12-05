@@ -7,7 +7,7 @@ import { DESKTOP_VIEWPORT, IMAGE_SUFFIX, MANIFEST, ROLE_EMAILS, type GuideRole, 
 
 /**
  * Takes the user-guide screenshots listed in guide/manifest.ts, started by tools/guide-screenshots.sh against a seeded
- * stack. One browser context per role; each role signs in once. Any page that does not load aborts the run.
+ * stack. One browser context per role; each role signs in once, except `guest`. Any page that does not load aborts the run.
  */
 
 const LOCALE = 'tr-TR';
@@ -66,13 +66,15 @@ async function shootRole(
   });
   try {
     const page = await context.newPage();
-    await page.goto(LOGIN_PATH);
-    await page.getByLabel('E-posta').fill(ROLE_EMAILS[role]);
-    await page.getByLabel('Şifre', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Giriş yap' }).click();
-    await page.waitForURL((url) => url.pathname !== LOGIN_PATH, { timeout: SIGNED_IN_TIMEOUT_MS });
-    if (new URL(page.url()).pathname.startsWith('/change-password')) {
-      throw new Error(`${ROLE_EMAILS[role]} must change its password first; the seed accounts should not.`);
+    if (role !== 'guest') {
+      await page.goto(LOGIN_PATH);
+      await page.getByLabel('E-posta').fill(ROLE_EMAILS[role]);
+      await page.getByLabel('Şifre', { exact: true }).fill(password);
+      await page.getByRole('button', { name: 'Giriş yap' }).click();
+      await page.waitForURL((url) => url.pathname !== LOGIN_PATH, { timeout: SIGNED_IN_TIMEOUT_MS });
+      if (new URL(page.url()).pathname.startsWith('/change-password')) {
+        throw new Error(`${ROLE_EMAILS[role]} must change its password first; the seed accounts should not.`);
+      }
     }
     for (const shot of wanted) {
       await page.goto(shot.path);

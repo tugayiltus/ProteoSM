@@ -57,6 +57,19 @@ public sealed class AssetCatalogueTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Search_matches_part_of_a_model_and_takes_wildcards_literally()
+    {
+        var it = await ItAsync();
+        await CreateAsync(it, NewAsset("ignored", model: "iPad"));
+
+        using var byModelPart = await it.GetAsync($"{AssetsPath}?search=PA");
+        using var byWildcard = await it.GetAsync($"{AssetsPath}?search={Uri.EscapeDataString("%")}");
+
+        Assert.Equal(1, (await it.ReadJsonAsync<JsonElement>(byModelPart)).GetProperty("totalCount").GetInt32());
+        Assert.Equal(0, (await it.ReadJsonAsync<JsonElement>(byWildcard)).GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
     public async Task It_staff_creates_lists_filters_and_reads_assets()
     {
         var it = await ItAsync();

@@ -28,7 +28,6 @@
     "all": "Tümü",
     "new": "Yeni problem",
     "empty": "Henüz problem yok.",
-    "open": "Aç",
     "incidentCount": "{{count}} arıza",
     "cardCount": "{{count}} problem",
     "teamCard": "Ekibimin problemleri",

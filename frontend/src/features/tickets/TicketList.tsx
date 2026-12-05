@@ -22,7 +22,6 @@ import { useListParams } from '../../shared/list/useListParams';
 import { linkState } from '../../shared/navigation/returnTo';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { OPEN_FILTER_ON, OPEN_FILTER_PARAM, SERVICE_FILTER_PARAM, ticketPath } from '../../shared/routes';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { OpenOnlyFilter } from '../services/OpenOnlyFilter';
 import { ServiceFilter } from '../services/ServiceFilter';
 
@@ -40,12 +39,12 @@ type StaffFilterKey = (typeof STAFF_FILTER_KEYS)[number];
 
 const pick = <T extends string>(allowed: readonly T[], value: string): T | undefined => allowed.find((item) => item === value);
 
-function OpenLink({ ticket }: { ticket: TicketListItem }) {
-  const { t } = useTranslation('tickets');
+/** Links the record from its number; the list has no separate open action. */
+function RecordLink({ ticket }: { ticket: TicketListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={ticketPath(ticket.number)} state={linkState(location)} label={recordActionLabel(t('list.open'), ticket.number)}>
-      {t('list.open')}
+    <StateLink href={ticketPath(ticket.number)} state={linkState(location)}>
+      {ticket.number}
     </StateLink>
   );
 }
@@ -63,7 +62,7 @@ export function TicketList({ queue, showWorkColumns, title }: { queue: TicketQue
   const tickets = useTickets({ queue, status, kind: undefined, priority, serviceId, open, search, page: list.page, pageSize: PAGE_SIZE });
 
   const columns: DataColumn<TicketListItem>[] = [
-    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <Text type="label">{x.number}</Text> },
+    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <RecordLink ticket={x} /> },
     { key: 'subject', header: t('list.columns.subject'), renderCell: (x) => x.subject },
     ...(showWorkColumns ? [{ key: 'kind', header: t('list.columns.kind'), renderCell: (x: TicketListItem) => t(`kinds.${x.kind}`) }] : []),
     { key: 'status', header: t('list.columns.status'), renderCell: (x) => <TicketStatusBadge status={x.status} /> },
@@ -75,7 +74,6 @@ export function TicketList({ queue, showWorkColumns, title }: { queue: TicketQue
           { key: 'due', header: t('list.columns.due'), renderCell: (x: TicketListItem) => <TicketDueCell sla={x.sla} /> },
         ]
       : [{ key: 'updated', header: t('list.columns.updated'), renderCell: (x: TicketListItem) => formatDateTime(x.updatedAt) }]),
-    { key: 'open', header: '', renderCell: (x) => <OpenLink ticket={x} /> },
   ];
 
   const renderCard = (x: TicketListItem) => (
@@ -83,7 +81,7 @@ export function TicketList({ queue, showWorkColumns, title }: { queue: TicketQue
       <HStack gap={2} hAlign="between" vAlign="start">
         <StackItem size="fill">
           <VStack gap={0}>
-            <Text type="supporting">{x.number}</Text>
+            <RecordLink ticket={x} />
             <Text type="label" wordBreak="break-word">
               {x.subject}
             </Text>
@@ -99,7 +97,6 @@ export function TicketList({ queue, showWorkColumns, title }: { queue: TicketQue
           <TicketDueCell sla={x.sla} />
         </HStack>
       )}
-      <OpenLink ticket={x} />
     </VStack>
   );
 

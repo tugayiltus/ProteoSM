@@ -22,6 +22,7 @@ import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -118,7 +119,7 @@ export function AssetDetailPage() {
     return <LoadingState />;
   }
   if (asset.isError) {
-    return <ErrorState error={asset.error} onRetry={() => void asset.refetch()} />;
+    return <RecordLoadError routeId="assetDetail" error={asset.error} onRetry={() => void asset.refetch()} />;
   }
 
   const item = asset.data;

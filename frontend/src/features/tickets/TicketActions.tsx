@@ -67,9 +67,11 @@ export function TicketActions({ ticket, hideClaim = false }: { ticket: TicketDet
     const actionsGone = hadActions.current && !hasActions;
     wasOpen.current = dialog !== null;
     hadActions.current = hasActions;
-    if (dialogClosed || actionsGone) {
-      requestAnimationFrame(focusMainHeadingIfLost);
+    if (!dialogClosed && !actionsGone) {
+      return undefined;
     }
+    const frame = requestAnimationFrame(focusMainHeadingIfLost);
+    return () => cancelAnimationFrame(frame);
   }, [dialog, hasActions]);
 
   if (!hasActions) {

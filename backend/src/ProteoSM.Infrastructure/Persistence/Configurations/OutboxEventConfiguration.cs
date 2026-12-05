@@ -26,6 +26,9 @@ internal sealed class OutboxEventConfiguration : IEntityTypeConfiguration<Outbox
         builder.HasIndex(e => new { e.SubjectType, e.SubjectId });
         builder.HasIndex(e => e.Status);
 
+        // The claim scans only open rows; the plain status index grows with every dispatched event.
+        builder.HasIndex(e => e.Id).HasFilter("status = 'pending'").HasDatabaseName("ix_notification_outbox_open");
+
         // RowLease.ClaimAsync (ADR-0014) requires a nullable locked_until timestamptz column on the claimed type.
         builder.Property(e => e.LockedUntil);
         builder.Property(e => e.DispatchedAt);

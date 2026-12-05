@@ -27,7 +27,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { ActiveToken } from '../../shared/page/ActiveToken';
 import { ROUTES, servicePath } from '../../shared/routes';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { ADMIN_ONLY, useSession } from '../auth/session';
 import { useReferenceTeams } from '../tickets/api';
 
@@ -42,12 +41,12 @@ const INACTIVE_VALUE = 'false';
 
 const parseActive = (value: string): boolean | undefined => (value === ACTIVE_VALUE ? true : value === INACTIVE_VALUE ? false : undefined);
 
-function OpenLink({ service }: { service: ServiceListItem }) {
-  const { t } = useTranslation('services');
+/** Links the record from its name; the list has no separate open action. */
+function RecordLink({ service }: { service: ServiceListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={servicePath(service.id)} state={linkState(location)} label={recordActionLabel(t('list.open'), service.name)}>
-      {t('list.open')}
+    <StateLink href={servicePath(service.id)} state={linkState(location)}>
+      {service.name}
     </StateLink>
   );
 }
@@ -64,21 +63,18 @@ export function ServicesPage() {
   const active = parseActive(list.filters.active);
   const services = useServices({ search, active, teamId, page: list.page, pageSize: PAGE_SIZE });
   const columns: DataColumn<ServiceListItem>[] = [
-    { key: 'name', header: t('list.columns.name'), renderCell: (x) => <Text type="label">{x.name}</Text> },
+    { key: 'name', header: t('list.columns.name'), renderCell: (x) => <RecordLink service={x} /> },
     { key: 'team', header: t('list.columns.ownerTeam'), renderCell: (x) => x.ownerTeamName },
     { key: 'assets', header: t('list.columns.assets'), renderCell: (x) => x.assetCount },
     { key: 'tickets', header: t('list.columns.openTickets'), renderCell: (x) => x.openTicketCount },
     { key: 'status', header: t('list.columns.status'), renderCell: (x) => <ActiveToken isActive={x.isActive} /> },
-    { key: 'open', header: '', renderCell: (x) => <OpenLink service={x} /> },
   ];
   const renderCard = (x: ServiceListItem) => (
     <VStack gap={2}>
       <HStack gap={2} hAlign="between" vAlign="start">
         <StackItem size="fill">
           <VStack gap={0}>
-            <Text type="label" wordBreak="break-word">
-              {x.name}
-            </Text>
+            <RecordLink service={x} />
             <Text type="supporting">{x.ownerTeamName}</Text>
           </VStack>
         </StackItem>
@@ -87,7 +83,6 @@ export function ServicesPage() {
         </StackItem>
       </HStack>
       <Text type="supporting">{t('list.counts', { assets: x.assetCount, tickets: x.openTicketCount })}</Text>
-      <OpenLink service={x} />
     </VStack>
   );
   return (

@@ -204,7 +204,7 @@ export function NewTicketPage({ kind }: { kind: TicketKind }) {
   return (
     <VStack gap={4}>
       <PageHeader icon={ROUTE_META.myTickets.icon} titleOverride={isRequest ? t('new.requestTitle') : t('new.incidentTitle')} />
-      <UnsavedChangesGuard when={({ nextLocation }) => hasChanges && (nextLocation.state as TicketDetailState | null)?.created !== true && !isKindSwitchState(nextLocation.state)} />
+      <UnsavedChangesGuard isDirty={hasChanges} when={({ nextLocation }) => hasChanges && (nextLocation.state as TicketDetailState | null)?.created !== true && !isKindSwitchState(nextLocation.state)} />
       <Card padding={6} maxWidth={FORM_MAX_WIDTH}>
         <form noValidate onSubmit={(event) => void onSubmit(event)}>
           <VStack gap={5}>

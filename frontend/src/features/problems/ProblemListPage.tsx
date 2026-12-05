@@ -29,7 +29,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { OPEN_FILTER_ON, OPEN_FILTER_PARAM, problemPath, SERVICE_FILTER_PARAM } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { OpenOnlyFilter } from '../services/OpenOnlyFilter';
 import { ServiceFilter } from '../services/ServiceFilter';
 import { SlaBadge, SlaSummary } from '../tickets/SlaBadge';
@@ -45,12 +44,12 @@ const FILTER_KEYS = ['queue', 'status', 'impact', SERVICE_FILTER_PARAM, OPEN_FIL
 
 const pick = <T extends string>(allowed: readonly T[], value: string): T | undefined => allowed.find((item) => item === value);
 
-function OpenLink({ problem }: { problem: ProblemListItem }) {
-  const { t } = useTranslation('problems');
+/** Links the record from its number; the list has no separate open action. */
+function RecordLink({ problem }: { problem: ProblemListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={problemPath(problem.number)} state={linkState(location)} label={recordActionLabel(t('list.open'), problem.number)}>
-      {t('list.open')}
+    <StateLink href={problemPath(problem.number)} state={linkState(location)}>
+      {problem.number}
     </StateLink>
   );
 }
@@ -71,7 +70,7 @@ export function ProblemListPage() {
   const open = list.filters[OPEN_FILTER_PARAM] === OPEN_FILTER_ON ? true : undefined;
   const problems = useProblems({ queue, status, impact, serviceId, open, search, page: list.page, pageSize: PAGE_SIZE });
   const columns: DataColumn<ProblemListItem>[] = [
-    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <Text type="label">{x.number}</Text> },
+    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <RecordLink problem={x} /> },
     { key: 'title', header: t('list.columns.title'), renderCell: (x) => x.title },
     // The SLA state sits under the status, not in its own column: one more column pushed the row actions off a 1280 px screen.
     {
@@ -89,14 +88,13 @@ export function ProblemListPage() {
     { key: 'team', header: t('list.columns.team'), renderCell: (x) => x.ownerTeamName },
     { key: 'owner', header: t('list.columns.owner'), renderCell: (x) => x.ownerName ?? tc('none') },
     { key: 'updated', header: t('list.columns.updated'), renderCell: (x) => formatDateTime(x.updatedAt) },
-    { key: 'open', header: '', renderCell: (x) => <OpenLink problem={x} /> },
   ];
   const renderCard = (x: ProblemListItem) => (
     <VStack gap={2}>
       <HStack gap={2} hAlign="between" vAlign="start">
         <StackItem size="fill">
           <VStack gap={0}>
-            <Text type="supporting">{x.number}</Text>
+            <RecordLink problem={x} />
             <Text type="label" wordBreak="break-word">
               {x.title}
             </Text>
@@ -111,7 +109,6 @@ export function ProblemListPage() {
         <Text type="supporting">{t('list.incidentCount', { count: x.incidentCount })}</Text>
       </HStack>
       {x.sla && <SlaSummary sla={[toSlaEntry(x.sla)]} />}
-      <OpenLink problem={x} />
     </VStack>
   );
   const option = (value: string | undefined) => value ?? '';

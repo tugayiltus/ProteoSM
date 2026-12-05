@@ -33,6 +33,8 @@ Bağlantı sınırlı bir süre geçerlidir. Süresi dolduysa giriş ekranındak
 2. **E-posta** alanına iş e-posta adresinizi, **Şifre** alanına şifrenizi yazın.
 3. **Giriş yap** düğmesine basın.
 
+![Giriş ekranı](images/login-desktop.png)
+
 Art arda 5 hatalı denemede hesabınız 15 dakika kilitlenir. 15 dakika bekleyip tekrar deneyin.
 
 ## İlk girişte şifre değiştirme
@@ -50,6 +52,8 @@ Geçici şifre ile girdiyseniz **Şifre değiştir** ekranı açılır ve "İlk 
 1. **Giriş yap** ekranında **Şifremi unuttum** bağlantısına basın.
 2. **E-posta** alanına adresinizi yazın ve **Bağlantı iste** düğmesine basın.
 3. E-posta kutunuza gelen bağlantıyı açın ve **Şifre belirle** ekranında yeni şifrenizi kaydedin.
+
+![Şifremi unuttum ekranı](images/forgot-password-desktop.png)
 
 Ekranda her zaman aynı mesaj görünür; bu, adresin kayıtlı olup olmadığını başkalarının öğrenmesini engeller. E-posta gelmezse istenmeyen e-posta klasörüne bakın, yine yoksa yöneticinize başvurun.
 
@@ -80,6 +84,10 @@ Masaüstünde menü ekranın solunda her zaman açıktır. Menü rolünüze gör
 Menünün altındaki düğmeyle (**Menüyü daralt**) menüyü yalnızca simgelere indirebilirsiniz.
 
 Yöneticiler üst çubukta **Yönetim** bağlantısını görür. Yönetim ayrı bir sayfa olarak açılır; kaydetmediğiniz bir form varsa tarayıcı çıkmadan önce sorar. Yönetim ekranlarından uygulamaya **Uygulamaya dön** bağlantısıyla geri dönülür.
+
+## Bağlantılar
+
+Altı çizili yazılar bağlantıdır. Listelerde kaydı açmak için kayıt numarasına, demirbaş numarasına veya ada basın; ayrı bir açma düğmesi yoktur. Kayıt sayfalarındaki bağlı kayıtlar ve rapor rakamları da aynı şekilde ilgili kayda veya listeye gider. Açma yetkiniz olmayan kayıtlar düz yazı olarak görünür.
 
 ## Sayfa yolu
 
@@ -188,7 +196,7 @@ Bu sayfa herkes içindir: açtığınız arıza ve taleplerin durumunu izlemek v
 1. Menüden **Kayıtlarım** sayfasını açın.
 2. Aradığınız kaydı bulmak için **Numara veya konu ara** alanına numarayı ya da konudan birkaç kelimeyi yazın.
 3. **Durum** ve **Öncelik** listeleriyle süzün.
-4. Kaydı açmak için satırdaki **Aç** düğmesine basın.
+4. Kaydı açmak için satırdaki kayıt numarasına basın.
 
 ![Kayıtlarım listesi](images/tickets-list-desktop.png)
 
@@ -265,7 +273,7 @@ Bu sayfa herkes içindir: üzerinize kayıtlı (zimmetli) cihazları görmek.
 ## Zimmetli cihazlarınızı görme
 
 1. Menüden **Zimmetlerim** sayfasını açın. Ana sayfadaki **Zimmetlerim** kartı da aynı sayfayı açar.
-2. Her cihaz için şunlar görünür: demirbaş numarası (`DMR-` ile başlar), marka ve model, tür, seri numarası ve teslim tarihi.
+2. Her cihaz için şunlar görünür: demirbaş numarası (`ASSET-2026-0001` gibi), marka ve model, tür, seri numarası ve teslim tarihi.
 
 ![Zimmetlerim](images/my-assets-desktop.png)
 
@@ -443,7 +451,7 @@ Süren bir kritik kesinti varsa İş listem'de **Süren kesintiler** bölümü g
 Kuyrukta kayıtlar tablo halinde görünür: numara, konu, tür, durum, öncelik, ekip, atanan kişi ve **Son tarih** (SLA hedef zamanı ya da sonucu). Üstteki üç görünüm düğmesi kuyruk sayfalarında da durur.
 
 - **Numara veya konu ara**, **Durum** ve **Öncelik** ile listeyi daraltın.
-- Kaydı açmak için **Aç** düğmesine basın.
+- Kaydı açmak için kayıt numarasına basın.
 - Kayıttan sayfa yolundaki **Kuyruk görünümü** adımıyla veya **Kayıtlara dön** düğmesiyle aynı filtrelerle listeye dönersiniz.
 
 ![Ekiplerim kuyruğu](images/workspace-queue-desktop.png)
@@ -934,7 +942,7 @@ Hizmet, şirketin kullandığı bir sistem veya altyapıdır (örneğin e-posta,
 
 ## Hizmet listesi
 
-Menüde **Hizmetler** sayfasını açın. Liste sahip ekibi, bağlı varlık sayısını, açık kayıt sayısını ve durumu gösterir. **Hizmet ara**, **Sahip ekip** ve **Durum** ile listeyi daraltın. Hizmeti açmak için **Aç** bağlantısına basın.
+Menüde **Hizmetler** sayfasını açın. Liste sahip ekibi, bağlı varlık sayısını, açık kayıt sayısını ve durumu gösterir. **Hizmet ara**, **Sahip ekip** ve **Durum** ile listeyi daraltın. Hizmeti açmak için adına basın.
 
 ![Hizmet listesi](images/services-list-desktop.png)
 
@@ -1075,7 +1083,7 @@ Bu sayfa IT personeli ve yöneticiler içindir: cihazları kaydetmek, teslim etm
 1. Menüden **Envanter** sayfasını açın.
 2. **Demirbaş no, seri no veya model ara** alanıyla arayın.
 3. **Tür** (Masaüstü, Dizüstü, Telefon, Tablet) ve **Durum** listeleriyle süzün.
-4. Cihazı açmak için satırdaki **Aç** düğmesine basın.
+4. Cihazı açmak için satırdaki demirbaş numarasına basın.
 
 ![Envanter listesi](images/assets-list-desktop.png)
 
@@ -1100,7 +1108,7 @@ Cihaz durumları:
 
 ![Yeni cihaz penceresi](images/asset-new-desktop.png)
 
-Demirbaş numarası kaydedildiğinde otomatik atanır (`DMR-000001` gibi). Numarayı cihazın üzerine etiket olarak yapıştırın. Yeni cihaz **Stokta** durumunda başlar.
+Demirbaş numarası kaydedildiğinde otomatik atanır: `ASSET-`, kayıt yılı ve o yıl içindeki sıra numarası (`ASSET-2026-0001` gibi). Numara değişmez ve başka cihaza verilmez. Yeni cihaz **Stokta** durumunda başlar. Cihaza yapıştırılacak etiket için bkz. [Etiket yazdırma ve QR kod](#etiket-yazdırma-ve-qr-kod).
 
 ## Cihaz sayfası ve işlemler
 
@@ -1143,13 +1151,30 @@ Teslim edilen cihaz kişinin **Zimmetlerim** sayfasında görünür. Bir talep i
 
 Dosya kuralları:
 
-- Sütunlar: Demirbaş No, Tür, Marka, Model, Seri No, Konum, Departman, Durum, Garanti Bitiş, Satın Alma, Notlar. Demirbaş No, Tür, Marka, Model ve Konum sütunları dosyada mutlaka bulunmalıdır (şablonda hepsi vardır); Tür, Marka, Model ve Konum hücreleri her satırda dolu olmalıdır.
+- Sütunlar: Tür, Marka, Model, Seri No, Konum, Departman, Durum, Garanti Bitiş, Satın Alma, Notlar. Tür, Marka, Model ve Konum sütunları dosyada mutlaka bulunmalı ve her satırda dolu olmalıdır (şablonda hepsi vardır).
 - Tür: `desktop`, `laptop`, `phone`, `tablet`. Durum: `in_stock` (boş bırakılabilir), `maintenance`, `retired`. Zimmetli veya kayıp cihaz içe aktarılamaz; onları içe aktardıktan sonra **Teslim et** ile zimmetleyin.
 - Tarihler: `2025-01-31` ya da `31.01.2025`.
 - Konum: lokasyonun tam yolu, örneğin `Merkez Ofis / Zemin Kat`. Adı tek olan bir alt lokasyon kendi adıyla da yazılabilir.
 - Marka, tür ve model cihaz kataloğunda tanımlı olmalıdır; yoksa satırda "Tanım eksik" hatası çıkar.
-- Demirbaş No sütunu silinmemeli, ama hücresi boş bırakılabilir: boş hücreye numara içe aktarma sırasında otomatik verilir (önizlemede **Otomatik** yazar). Eski bir etiket numarası yazabilirsiniz, ama `DMR-` ile başlayan numaralar sisteme ayrılmıştır.
+- Dosyada demirbaş numarası yoktur: her cihaza numara içe aktarma sırasında otomatik verilir.
 - Dosya en fazla 10 MB ve 5.000 satır olabilir. Ayraç virgül veya noktalı virgül olabilir.
+
+## Etiket yazdırma ve QR kod
+
+Her cihazın etiketinde demirbaş numarası ve bir QR kod bulunur. Etiket 50×30 mm boyutundadır; her etiket ayrı sayfaya basılır.
+
+- Tek cihaz: cihaz sayfasındaki **QR kod** kartında **Etiketi yazdır** düğmesine basın. QR kodu resim olarak almak için **İndir** düğmesini kullanın.
+- Birden çok cihaz: **Envanter** listesinde cihazların satırlarını seçin ve **Seçili cihazların etiketlerini yazdır** düğmesine basın.
+
+Etiket sayfası açılır ve tarayıcının yazdırma penceresi çıkar. Etiket yazıcısını ve 50×30 mm kâğıt boyutunu seçin.
+
+![Etiket yazdırma sayfası](images/asset-label-desktop.png)
+
+QR kodu telefon kamerasıyla okutun:
+
+- IT personeli ve yöneticiler cihaz sayfasına gider.
+- Çalışanlar, cihazı seçili yeni arıza kaydı formuna gider (bkz. [Arıza bildirme ve talep oluşturma](#arıza-bildirme-ve-talep-oluşturma)).
+- Oturum açık değilse önce giriş ekranı çıkar; girişten sonra aynı yere gidilir.
 
 ## İpuçları
 

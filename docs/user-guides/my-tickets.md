@@ -7,7 +7,7 @@ Bu sayfa herkes içindir: açtığınız arıza ve taleplerin durumunu izlemek v
 1. Menüden **Kayıtlarım** sayfasını açın.
 2. Aradığınız kaydı bulmak için **Numara veya konu ara** alanına numarayı ya da konudan birkaç kelimeyi yazın.
 3. **Durum** ve **Öncelik** listeleriyle süzün.
-4. Kaydı açmak için satırdaki **Aç** düğmesine basın.
+4. Kaydı açmak için satırdaki kayıt numarasına basın.
 
 ![Kayıtlarım listesi](images/tickets-list-desktop.png)
 

@@ -37,7 +37,7 @@ Süren bir kritik kesinti varsa İş listem'de **Süren kesintiler** bölümü g
 Kuyrukta kayıtlar tablo halinde görünür: numara, konu, tür, durum, öncelik, ekip, atanan kişi ve **Son tarih** (SLA hedef zamanı ya da sonucu). Üstteki üç görünüm düğmesi kuyruk sayfalarında da durur.
 
 - **Numara veya konu ara**, **Durum** ve **Öncelik** ile listeyi daraltın.
-- Kaydı açmak için **Aç** düğmesine basın.
+- Kaydı açmak için kayıt numarasına basın.
 - Kayıttan sayfa yolundaki **Kuyruk görünümü** adımıyla veya **Kayıtlara dön** düğmesiyle aynı filtrelerle listeye dönersiniz.
 
 ![Ekiplerim kuyruğu](images/workspace-queue-desktop.png)

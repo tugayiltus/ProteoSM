@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204105941_BackupAlerts";
+    public override string LastMigrationId => "20261205192802_StatusCheckConstraints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -679,7 +679,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_auth_settings");
 
-                b.ToTable("auth_settings");
+                b.ToTable("auth_settings", t =>
+                    {
+                        t.HasCheckConstraint("ck_auth_settings_method", "method IN ('local', 'entra', 'ldap')");
+                    });
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Catalog.Category", b =>
@@ -1724,7 +1727,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Status", "ReceivedAt")
                     .HasDatabaseName("ix_inbound_messages_status_received_at");
 
-                b.ToTable("inbound_messages");
+                b.ToTable("inbound_messages", t =>
+                    {
+                        t.HasCheckConstraint("ck_inbound_messages_status", "status IN ('applied', 'review', 'dropped', 'attached', 'discarded')");
+                    });
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Knowledge.ArticleRevision", b =>
@@ -2408,6 +2414,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_email_deliveries");
 
+                b.HasIndex("Id")
+                    .HasDatabaseName("ix_email_deliveries_open")
+                    .HasFilter("status IN ('pending', 'sending')");
+
                 b.HasIndex("Status")
                     .HasDatabaseName("ix_email_deliveries_status");
 
@@ -2541,6 +2551,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_notification_outbox");
+
+                b.HasIndex("Id")
+                    .HasDatabaseName("ix_notification_outbox_open")
+                    .HasFilter("status = 'pending'");
 
                 b.HasIndex("Status")
                     .HasDatabaseName("ix_notification_outbox_status");
@@ -3586,6 +3600,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_export_jobs");
+
+                b.HasIndex("Id")
+                    .HasDatabaseName("ix_export_jobs_open")
+                    .HasFilter("status IN ('pending', 'running')");
 
                 b.HasIndex("Status")
                     .HasDatabaseName("ix_export_jobs_status");
@@ -5219,6 +5237,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_password_tokens");
 
+                b.HasIndex("ExpiresAt")
+                    .HasDatabaseName("ix_password_tokens_expires_at");
+
                 b.HasIndex("TokenHash")
                     .IsUnique()
                     .HasDatabaseName("ix_password_tokens_token_hash");
@@ -5354,6 +5375,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasDatabaseName("ix_users_normalized_email");
 
+                var index = b.HasIndex(new[] { "SearchName" }, "ix_users_search_name_trgm")
+                    .HasDatabaseName("ix_users_search_name");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "gin");
+                NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "gin_trgm_ops" });
+
                 b.ToTable("users", t =>
                     {
                         t.HasCheckConstraint("ck_users_role", "role IN ('employee', 'it_staff', 'admin')");
@@ -5415,7 +5442,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Kind", "Year")
                     .HasName("pk_ticket_counters");
 
-                b.ToTable("ticket_counters");
+                b.ToTable("ticket_counters", t =>
+                    {
+                        t.HasCheckConstraint("ck_ticket_counters_kind", "kind IN ('incident', 'request', 'change', 'problem', 'release', 'task')");
+                    });
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Announcements.Announcement", b =>

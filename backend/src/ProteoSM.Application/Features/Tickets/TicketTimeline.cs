@@ -19,7 +19,8 @@ internal static class TicketTimeline
 
 /// <summary>
 /// Marks activity (comment, link) without the ticket's concurrency check: these actions carry no version, so a
-/// status change at the same moment must not make them fail.
+/// status change at the same moment must not make them fail. The update still changes the row's <c>xmin</c>, so a
+/// versioned action sent afterwards from an older screen gets a conflict and reloads. This is intended.
 /// </summary>
 internal static class TicketActivity
 {

@@ -28,6 +28,9 @@ public sealed class TicketCommentTests(ApiFactory factory) : IAsyncLifetime
     private static async Task<List<JsonElement>> CommentsAsync(ApiClient client, JsonElement ticket) =>
         [.. (await TicketWorld.ReadAsync(client, TicketWorld.PathOf(ticket, "comments"))).EnumerateArray()];
 
+    private int StoredFileCount() =>
+        Directory.Exists(factory.FilesRoot) ? Directory.EnumerateFiles(factory.FilesRoot, "*", SearchOption.AllDirectories).Count() : 0;
+
     private static string AttachmentPath(JsonElement ticket, JsonElement attachment) =>
         TicketWorld.PathOf(ticket, $"attachments/{attachment.GetProperty("id").GetGuid()}");
 
@@ -110,6 +113,30 @@ public sealed class TicketCommentTests(ApiFactory factory) : IAsyncLifetime
         Assert.Contains(ErrorCodes.AttachmentTypeNotAllowed, (await ApiClient.ReadFieldCodesAsync(withNul))["files"]);
         Assert.Contains(ErrorCodes.AttachmentTooLarge, (await ApiClient.ReadFieldCodesAsync(tooLarge))["files"]);
         Assert.Empty(await CommentsAsync(world.Desk, ticket));
+    }
+
+    [Fact]
+    public async Task Upload_fails_closed_when_the_file_scanner_is_unavailable()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var ticket = await TicketWorld.CreateIncidentAsync(world.Employee);
+        var storedBefore = StoredFileCount();
+
+        factory.FileScanner.IsUnavailable = true;
+        try
+        {
+            using var post = await CommentAsync(world.Employee, ticket, "Belge ekte", "public", ("belge.pdf", Pdf, PdfType));
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, post.StatusCode);
+            Assert.Equal(ErrorCodes.AttachmentScanUnavailable, await ApiClient.ReadCodeAsync(post));
+        }
+        finally
+        {
+            factory.FileScanner.IsUnavailable = false;
+        }
+
+        Assert.Empty(await CommentsAsync(world.Desk, ticket));
+        Assert.Equal(storedBefore, StoredFileCount());
     }
 
     [Fact]

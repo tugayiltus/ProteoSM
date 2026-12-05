@@ -1,7 +1,9 @@
+using System.Net;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Infrastructure.Email;
@@ -36,7 +38,7 @@ public static class DependencyInjection
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.AddSingleton<LocalFileStore>();
         services.AddSingleton<IFileStore>(provider => provider.GetRequiredService<LocalFileStore>());
-        services.AddSingleton<IFileScanner, DevelopmentFileScanner>();
+        AddFileScanning(services);
         services.AddScoped<IReportFileWriter, ExcelReportWriter>();
 
         // Account-link tokens (ADR-0015, ADR-0017); the key ring is shared by the API and the Worker (ADR-0024).
@@ -77,5 +79,29 @@ public static class DependencyInjection
             _ => throw new InvalidOperationException(
                 $"Email:Mode '{mode}' is not supported; expected '{EmailModes.Smtp}' or '{EmailModes.Pickup}'."),
         };
+    }
+
+    /// <summary>
+    /// FileScanning:Mode picks the scanner (ADR-0061). Outside Development a missing mode fails the host at startup,
+    /// like a missing Files:RootPath; so does ClamAv without a host, a valid port or a positive timeout.
+    /// </summary>
+    private static void AddFileScanning(IServiceCollection services)
+    {
+        services.AddOptions<FileScanningOptions>().BindConfiguration(FileScanningOptions.SectionName)
+            .Validate<IHostEnvironment>((options, environment) => options.Mode is not null || environment.IsDevelopment(),
+                $"{FileScanningOptions.SectionName}:{nameof(FileScanningOptions.Mode)} must be set outside Development: " +
+                $"'{FileScanMode.ClamAv}' to scan uploads, or '{FileScanMode.None}' to accept them unscanned.")
+            .Validate(options => options.Mode != FileScanMode.ClamAv || !string.IsNullOrWhiteSpace(options.ClamAv.Host),
+                $"{FileScanningOptions.SectionName}:{nameof(FileScanningOptions.ClamAv)}:{nameof(ClamAvOptions.Host)} must be set when the mode is '{FileScanMode.ClamAv}'.")
+            .Validate(options => options.Mode != FileScanMode.ClamAv
+                    || (options.ClamAv.Port is >= IPEndPoint.MinPort + 1 and <= IPEndPoint.MaxPort && options.ClamAv.TimeoutSeconds > 0),
+                $"{FileScanningOptions.SectionName}:{nameof(FileScanningOptions.ClamAv)} needs a port from 1 to {IPEndPoint.MaxPort} and a positive {nameof(ClamAvOptions.TimeoutSeconds)}.")
+            .ValidateOnStart();
+        services.AddSingleton<NoFileScanner>();
+        services.AddSingleton<ClamAvFileScanner>();
+        services.AddSingleton<IFileScanner>(provider =>
+            provider.GetRequiredService<IOptions<FileScanningOptions>>().Value.Mode == FileScanMode.ClamAv
+                ? provider.GetRequiredService<ClamAvFileScanner>()
+                : provider.GetRequiredService<NoFileScanner>());
     }
 }

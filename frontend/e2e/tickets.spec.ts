@@ -76,7 +76,7 @@ test('request: admin approves, IT hands over a device, employee sees it under Zi
 
   await it.page.goto('/assets');
   await it.page.getByLabel('Demirbaş no, seri no veya model ara').fill(world.assetTag);
-  await it.page.getByRole('link', { name: `Aç ${world.assetTag}` }).click();
+  await it.page.getByRole('link', { name: world.assetTag, exact: true }).click();
   await it.page.getByRole('button', { name: 'Teslim et' }).click();
   const dialog = it.page.getByRole('dialog');
   await dialog.getByLabel('Kullanıcı ara').fill(world.employeeEmail);

@@ -44,6 +44,11 @@
     "retry": "Yeniden dene",
     "back": "Uygulamaya dön"
   },
+  "recordError": {
+    "notFound": "Kayıt bulunamadı",
+    "failed": "Kayıt açılamadı",
+    "back": "Listeye dön"
+  },
   "notFound": {
     "title": "Sayfa bulunamadı",
     "back": "Ana sayfaya dön"

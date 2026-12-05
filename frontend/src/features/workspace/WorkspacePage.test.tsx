@@ -139,7 +139,7 @@ describe('WorkspacePage', () => {
     mockApi(routes({ ...detailRoutes() }));
     const { user, router } = renderRoute('/workspace/queue?queue=sla_risk&status=in_progress&q=vpn&page=2');
 
-    await user.click((await screen.findAllByRole('link', { name: new RegExp(`Aç.*${RISK_ITEM.number}`) }))[0] as HTMLElement);
+    await user.click((await screen.findAllByRole('link', { name: RISK_ITEM.number }))[0] as HTMLElement);
     await waitFor(() => expect(router.state.location.pathname).toBe(`/tickets/${INCIDENT.number}`));
 
     const trail = within(await screen.findByRole('navigation', { name: 'Sayfa yolu' }));

@@ -7,7 +7,7 @@ Bu sayfa IT personeli ve yöneticiler içindir: cihazları kaydetmek, teslim etm
 1. Menüden **Envanter** sayfasını açın.
 2. **Demirbaş no, seri no veya model ara** alanıyla arayın.
 3. **Tür** (Masaüstü, Dizüstü, Telefon, Tablet) ve **Durum** listeleriyle süzün.
-4. Cihazı açmak için satırdaki **Aç** düğmesine basın.
+4. Cihazı açmak için satırdaki demirbaş numarasına basın.
 
 ![Envanter listesi](images/assets-list-desktop.png)
 
@@ -32,7 +32,7 @@ Cihaz durumları:
 
 ![Yeni cihaz penceresi](images/asset-new-desktop.png)
 
-Demirbaş numarası kaydedildiğinde otomatik atanır (`DMR-000001` gibi). Numarayı cihazın üzerine etiket olarak yapıştırın. Yeni cihaz **Stokta** durumunda başlar.
+Demirbaş numarası kaydedildiğinde otomatik atanır: `ASSET-`, kayıt yılı ve o yıl içindeki sıra numarası (`ASSET-2026-0001` gibi). Numara değişmez ve başka cihaza verilmez. Yeni cihaz **Stokta** durumunda başlar. Cihaza yapıştırılacak etiket için bkz. [Etiket yazdırma ve QR kod](#etiket-yazdırma-ve-qr-kod).
 
 ## Cihaz sayfası ve işlemler
 
@@ -75,13 +75,30 @@ Teslim edilen cihaz kişinin **Zimmetlerim** sayfasında görünür. Bir talep i
 
 Dosya kuralları:
 
-- Sütunlar: Demirbaş No, Tür, Marka, Model, Seri No, Konum, Departman, Durum, Garanti Bitiş, Satın Alma, Notlar. Demirbaş No, Tür, Marka, Model ve Konum sütunları dosyada mutlaka bulunmalıdır (şablonda hepsi vardır); Tür, Marka, Model ve Konum hücreleri her satırda dolu olmalıdır.
+- Sütunlar: Tür, Marka, Model, Seri No, Konum, Departman, Durum, Garanti Bitiş, Satın Alma, Notlar. Tür, Marka, Model ve Konum sütunları dosyada mutlaka bulunmalı ve her satırda dolu olmalıdır (şablonda hepsi vardır).
 - Tür: `desktop`, `laptop`, `phone`, `tablet`. Durum: `in_stock` (boş bırakılabilir), `maintenance`, `retired`. Zimmetli veya kayıp cihaz içe aktarılamaz; onları içe aktardıktan sonra **Teslim et** ile zimmetleyin.
 - Tarihler: `2025-01-31` ya da `31.01.2025`.
 - Konum: lokasyonun tam yolu, örneğin `Merkez Ofis / Zemin Kat`. Adı tek olan bir alt lokasyon kendi adıyla da yazılabilir.
 - Marka, tür ve model cihaz kataloğunda tanımlı olmalıdır; yoksa satırda "Tanım eksik" hatası çıkar.
-- Demirbaş No sütunu silinmemeli, ama hücresi boş bırakılabilir: boş hücreye numara içe aktarma sırasında otomatik verilir (önizlemede **Otomatik** yazar). Eski bir etiket numarası yazabilirsiniz, ama `DMR-` ile başlayan numaralar sisteme ayrılmıştır.
+- Dosyada demirbaş numarası yoktur: her cihaza numara içe aktarma sırasında otomatik verilir.
 - Dosya en fazla 10 MB ve 5.000 satır olabilir. Ayraç virgül veya noktalı virgül olabilir.
+
+## Etiket yazdırma ve QR kod
+
+Her cihazın etiketinde demirbaş numarası ve bir QR kod bulunur. Etiket 50×30 mm boyutundadır; her etiket ayrı sayfaya basılır.
+
+- Tek cihaz: cihaz sayfasındaki **QR kod** kartında **Etiketi yazdır** düğmesine basın. QR kodu resim olarak almak için **İndir** düğmesini kullanın.
+- Birden çok cihaz: **Envanter** listesinde cihazların satırlarını seçin ve **Seçili cihazların etiketlerini yazdır** düğmesine basın.
+
+Etiket sayfası açılır ve tarayıcının yazdırma penceresi çıkar. Etiket yazıcısını ve 50×30 mm kâğıt boyutunu seçin.
+
+![Etiket yazdırma sayfası](images/asset-label-desktop.png)
+
+QR kodu telefon kamerasıyla okutun:
+
+- IT personeli ve yöneticiler cihaz sayfasına gider.
+- Çalışanlar, cihazı seçili yeni arıza kaydı formuna gider (bkz. [Arıza bildirme ve talep oluşturma](incidents-and-requests.md)).
+- Oturum açık değilse önce giriş ekranı çıkar; girişten sonra aynı yere gidilir.
 
 ## İpuçları
 

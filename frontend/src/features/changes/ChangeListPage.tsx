@@ -29,7 +29,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { OPEN_FILTER_ON, OPEN_FILTER_PARAM, changePath, ROUTES, SERVICE_FILTER_PARAM } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { OpenOnlyFilter } from '../services/OpenOnlyFilter';
 import { ServiceFilter } from '../services/ServiceFilter';
 
@@ -45,12 +44,12 @@ const FILTER_KEYS = ['queue', 'status', 'risk', SERVICE_FILTER_PARAM, OPEN_FILTE
 
 const pick = <T extends string>(allowed: readonly T[], value: string): T | undefined => allowed.find((item) => item === value);
 
-function OpenLink({ change }: { change: ChangeListItem }) {
-  const { t } = useTranslation('changes');
+/** Links the record from its number; the list has no separate open action. */
+function RecordLink({ change }: { change: ChangeListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={changePath(change.number)} state={linkState(location)} label={recordActionLabel(t('list.open'), change.number)}>
-      {t('list.open')}
+    <StateLink href={changePath(change.number)} state={linkState(location)}>
+      {change.number}
     </StateLink>
   );
 }
@@ -78,7 +77,7 @@ export function ChangeListPage() {
   const open = list.filters[OPEN_FILTER_PARAM] === OPEN_FILTER_ON ? true : undefined;
   const changes = useChanges({ queue, status, risk, serviceId, open, search, page: list.page, pageSize: PAGE_SIZE });
   const columns: DataColumn<ChangeListItem>[] = [
-    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <Text type="label">{x.number}</Text> },
+    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <RecordLink change={x} /> },
     { key: 'title', header: t('list.columns.title'), renderCell: (x) => x.title },
     { key: 'status', header: t('list.columns.status'), renderCell: (x) => <StatusCell change={x} /> },
     { key: 'risk', header: t('list.columns.risk'), renderCell: (x) => <RiskBadge risk={x.risk} /> },
@@ -86,14 +85,13 @@ export function ChangeListPage() {
     { key: 'team', header: t('list.columns.team'), renderCell: (x) => x.ownerTeamName ?? tc('none') },
     { key: 'owner', header: t('list.columns.owner'), renderCell: (x) => x.ownerName ?? tc('none') },
     { key: 'updated', header: t('list.columns.updated'), renderCell: (x) => formatDateTime(x.updatedAt) },
-    { key: 'open', header: '', renderCell: (x) => <OpenLink change={x} /> },
   ];
   const renderCard = (x: ChangeListItem) => (
     <VStack gap={2}>
       <HStack gap={2} hAlign="between" vAlign="start">
         <StackItem size="fill">
           <VStack gap={0}>
-            <Text type="supporting">{x.number}</Text>
+            <RecordLink change={x} />
             <Text type="label" wordBreak="break-word">
               {x.title}
             </Text>
@@ -107,7 +105,6 @@ export function ChangeListPage() {
         <RiskBadge risk={x.risk} />
         <WindowText start={x.windowStart} end={x.windowEnd} />
       </HStack>
-      <OpenLink change={x} />
     </VStack>
   );
   const option = (value: string | undefined) => value ?? '';

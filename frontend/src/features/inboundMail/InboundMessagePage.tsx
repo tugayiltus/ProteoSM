@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 
 import { ActionDialog } from '../../shared/feedback/ActionDialog';
-import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { LoadingState } from '../../shared/feedback/States';
 import { formatDateTime } from '../../shared/lib/format';
 import { useIsPhone } from '../../shared/list/useIsPhone';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
@@ -26,6 +26,7 @@ import { PageHeader } from '../../shared/navigation/PageHeader';
 import { linkState, useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { ROUTES, ticketPath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -171,7 +172,7 @@ function InboundMessageView({ id }: { id: string }) {
   }
 
   if (message.isError) {
-    return <ErrorState error={message.error} onRetry={() => void message.refetch()} />;
+    return <RecordLoadError routeId="inboundMessage" error={message.error} onRetry={() => void message.refetch()} />;
   }
 
   return (

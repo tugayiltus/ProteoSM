@@ -15,7 +15,8 @@ internal sealed class AddTaskCommentValidator : AbstractValidator<AddTaskComment
 
 /// <summary>
 /// An internal note in the task history. Like ticket comments it needs no version and touches only
-/// <see cref="WorkTask.UpdatedAt"/>, so a note never conflicts with a status change.
+/// <see cref="WorkTask.UpdatedAt"/>, so a note never fails on a status change. The touch changes the row version, so
+/// a later versioned action from an older screen gets a conflict (intended).
 /// </summary>
 public sealed class AddTaskCommentHandler(IAppDbContext db, IValidator<AddTaskCommentCommand> validator, TaskScope scope, TimeProvider clock)
 {

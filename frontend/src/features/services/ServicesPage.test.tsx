@@ -47,7 +47,7 @@ describe('ServicesPage', () => {
     mockApi(serviceRoutes() as never);
     renderRoute('/services');
 
-    const link = await screen.findByRole('link', { name: `Aç ${SERVICE.name}` });
+    const link = await screen.findByRole('link', { name: SERVICE.name });
     expect(link).toHaveAttribute('href', `/services/${SERVICE.id}`);
     const table = screen.getByRole('table', { name: 'Hizmet listesi' });
     expect(within(table).getByRole('cell', { name: '4' })).toBeInTheDocument();

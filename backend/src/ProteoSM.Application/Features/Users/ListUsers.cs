@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
+using ProteoSM.Application.Common;
 using ProteoSM.Application.Common.Paging;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Users;
@@ -26,7 +27,7 @@ public sealed class ListUsersHandler(IAppDbContext db)
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var key = TurkishText.ToSearchKey(query.Search);
-            users = users.Where(u => u.SearchName.Contains(key));
+            users = users.Where(u => EF.Functions.Like(u.SearchName, LikePattern.Containing(key), LikePattern.EscapeText));
         }
 
         if (query.IsActive is { } isActive)

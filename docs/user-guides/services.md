@@ -6,7 +6,7 @@ Hizmet, şirketin kullandığı bir sistem veya altyapıdır (örneğin e-posta,
 
 ## Hizmet listesi
 
-Menüde **Hizmetler** sayfasını açın. Liste sahip ekibi, bağlı varlık sayısını, açık kayıt sayısını ve durumu gösterir. **Hizmet ara**, **Sahip ekip** ve **Durum** ile listeyi daraltın. Hizmeti açmak için **Aç** bağlantısına basın.
+Menüde **Hizmetler** sayfasını açın. Liste sahip ekibi, bağlı varlık sayısını, açık kayıt sayısını ve durumu gösterir. **Hizmet ara**, **Sahip ekip** ve **Durum** ile listeyi daraltın. Hizmeti açmak için adına basın.
 
 ![Hizmet listesi](images/services-list-desktop.png)
 

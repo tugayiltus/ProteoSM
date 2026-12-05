@@ -19,7 +19,6 @@
     "caption": "Sürüm listesi",
     "empty": "Henüz sürüm yok.",
     "all": "Tümü",
-    "open": "Aç",
     "cardMeta": "{{team}} · {{count}} değişiklik"
   },
   "form": {

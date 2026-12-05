@@ -1,6 +1,11 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoSM.Domain.Catalog;
+using ProteoSM.Domain.Changes;
+using ProteoSM.Domain.Problems;
+using ProteoSM.Domain.Releases;
+using ProteoSM.Domain.Tasks;
 using ProteoSM.Infrastructure.Persistence.Converters;
 
 namespace ProteoSM.Infrastructure.Persistence.Configurations;
@@ -49,9 +54,16 @@ internal sealed class ServiceOptionConfiguration : IEntityTypeConfiguration<Serv
 
 internal sealed class TicketCounterConfiguration : IEntityTypeConfiguration<TicketCounter>
 {
+    /// <summary>Ticket kinds plus the record types that share the counter table (<see cref="TicketNumberGenerator"/>).</summary>
+    private static readonly string CounterKindCheckSql =
+        $"kind IN ({string.Join(", ", Enum.GetValues<Domain.Tickets.TicketKind>()
+            .Select(kind => JsonNamingPolicy.SnakeCaseLower.ConvertName(kind.ToString()))
+            .Concat([ChangeNumber.CounterKind, ProblemNumber.CounterKind, ReleaseNumber.CounterKind, TaskNumber.CounterKind])
+            .Select(kind => $"'{kind}'"))})";
+
     public void Configure(EntityTypeBuilder<TicketCounter> builder)
     {
-        builder.ToTable("ticket_counters");
+        builder.ToTable("ticket_counters", table => table.HasCheckConstraint("ck_ticket_counters_kind", CounterKindCheckSql));
         builder.HasKey(c => new { c.Kind, c.Year });
         builder.Property(c => c.Kind).HasMaxLength(SnakeCaseEnumConversion<Domain.Tickets.TicketKind>.MaxLength);
     }

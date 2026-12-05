@@ -28,7 +28,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { licencePath, ROUTES, SOFTWARE_FILTER_PARAM } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { useReferenceTeams } from '../tickets/api';
 
 import { useLicences, useSoftware, type LicenceKind, type LicenceListItem, type LicenceState } from './api';
@@ -44,12 +43,12 @@ const FILTER_KEYS = [SOFTWARE_FILTER_PARAM, 'team', 'kind', 'state'] as const;
 const KINDS = ['per_user', 'per_device'] as const satisfies readonly LicenceKind[];
 const STATES = ['full', 'expiring', 'expired'] as const satisfies readonly LicenceState[];
 
-function OpenLink({ licence }: { licence: LicenceListItem }) {
-  const { t } = useTranslation('licences');
+/** Links the record from its name; the list has no separate open action. */
+function RecordLink({ licence }: { licence: LicenceListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={licencePath(licence.id)} state={linkState(location)} label={recordActionLabel(t('list.open'), `${licence.softwareName} ${licence.name}`)}>
-      {t('list.open')}
+    <StateLink href={licencePath(licence.id)} state={linkState(location)}>
+      {licence.name}
     </StateLink>
   );
 }
@@ -75,20 +74,18 @@ export function LicencesPage() {
   const end = (x: LicenceListItem) => (x.expiresOn === null ? t('noEnd') : formatDate(x.expiresOn));
   const columns: DataColumn<LicenceListItem>[] = [
     { key: 'software', header: t('columns.software'), renderCell: (x) => <Text type="label">{`${x.vendor} ${x.softwareName}`}</Text> },
-    { key: 'name', header: t('columns.name'), renderCell: (x) => x.name },
+    { key: 'name', header: t('columns.name'), renderCell: (x) => <RecordLink licence={x} /> },
     { key: 'kind', header: t('columns.kind'), renderCell: (x) => t(`kinds.${x.kind}`) },
     { key: 'seats', header: t('columns.seats'), renderCell: (x) => <LicenceSeats licence={x} /> },
     { key: 'team', header: t('columns.team'), renderCell: (x) => x.ownerTeamName },
     { key: 'end', header: t('columns.end'), renderCell: end },
-    { key: 'open', header: '', renderCell: (x) => <OpenLink licence={x} /> },
   ];
   const renderCard = (x: LicenceListItem) => (
     <VStack gap={2}>
       <Text type="label" wordBreak="break-word">{`${x.vendor} ${x.softwareName}`}</Text>
-      <Text wordBreak="break-word">{x.name}</Text>
+      <RecordLink licence={x} />
       <LicenceSeats licence={x} />
       <Text type="supporting">{t('list.cardMeta', { kind: t(`kinds.${x.kind}`), team: x.ownerTeamName, end: end(x) })}</Text>
-      <OpenLink licence={x} />
     </VStack>
   );
   return (

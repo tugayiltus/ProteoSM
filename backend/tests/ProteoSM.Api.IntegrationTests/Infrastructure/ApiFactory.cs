@@ -46,6 +46,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Replaces the real LDAP client: tests program users and outages on it (ADR-0030).</summary>
     public FakeLdapDirectory LdapDirectory { get; } = new();
 
+    /// <summary>Replaces the file scanner: tests switch it to unavailable to check that uploads fail closed (ADR-0061).</summary>
+    public FakeFileScanner FileScanner { get; } = new();
+
     /// <summary>High by default so tests that log in many times never hit the rate limit.</summary>
     protected virtual int LoginPermitLimitPerMinute => GenerousLoginLimit;
 
@@ -89,6 +92,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment(TestingEnvironment);
         builder.UseSetting($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", Database.ConnectionString);
         builder.UseSetting("Files:RootPath", FilesRoot);
+        builder.UseSetting("FileScanning:Mode", "None");
         builder.UseSetting("DataProtection:KeysPath", KeysRoot);
         builder.UseSetting("Security:LoginPermitLimitPerMinute", LoginPermitLimitPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("Security:ForgotPasswordPermitLimitPerMinute", ForgotPasswordPermitLimitPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -109,6 +113,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddScoped<IEmailTestSender>(_ => EmailTestSender);
             services.AddScoped<IInboundMailbox>(_ => InboundMailbox);
             services.AddSingleton<ILdapDirectory>(LdapDirectory);
+            services.AddSingleton<IFileScanner>(FileScanner);
             // No network in tests: Microsoft's metadata is replaced by endpoints derived from the configured authority,
             // so the tenant in the redirect still comes from the login settings (ADR-0030).
             services.PostConfigure<OpenIdConnectOptions>("entra", options =>
