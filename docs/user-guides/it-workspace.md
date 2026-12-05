@@ -146,6 +146,8 @@ Bir e-postayı açın ve:
 - **Kayda ekle**: **Kayıt numarası** yazıp **Ekle** düğmesine basın. İleti kayda iç not olarak eklenir; talep sahibi bu notu görmez.
 - **Reddet**: **Neden reddediliyor?** alanını doldurup **Reddet** düğmesine basın.
 
+![Gelen bir e-posta](images/inbound-message-desktop.png)
+
 E-postanın ekleri kayda eklenmez. Hiçbir e-posta yeni kayıt açmaz. Otomatik yanıtlar listeye düşmez.
 
 ## İpuçları

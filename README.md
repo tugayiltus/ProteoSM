@@ -104,6 +104,7 @@ Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-
 - File store: `Files:RootPath` (API and Worker). Outside Development it is required (startup fails without it) and both hosts must point at the same absolute folder, because the Worker writes export files that the API serves; both log the resolved root at startup. Empty in Development means the user's local application data folder.
 - Data Protection: key ring in `DataProtection:KeysPath`, shared by API and Worker; required outside Development (ADR-0024).
 - Deployment: Docker Compose, `postgres:17`, `nginx:stable`, images on `mcr.microsoft.com/dotnet/aspnet:11.0` (frontend built on `node:26-bookworm-slim`) running as non-root `app`; settings from `deploy/.env` (template `deploy/.env.example`). Operator manual: `docs/operations.md`.
+- Internal CA: a company root in `trusted-ca.pem` in the git-ignored `deploy/trusted-ca/` folder joins the system roots of the API and Worker for outbound TLS (ADR-0059; `deploy/trusted-ca/README.md`).
 - CI: GitHub Actions (`.github/workflows/ci.yml`), Dependabot weekly for NuGet, npm, Docker and GitHub Actions (`.github/dependabot.yml`).
 - Tests: xUnit v3 on Microsoft.Testing.Platform (`global.json`; run `dotnet test --solution backend/ProteoSM.slnx`), NetArchTest, coverlet.MTP, Vitest + React Testing Library (jsdom 31), Playwright; directory contract tests against OpenLDAP and `mock-oauth2-server` containers (`tools/directory-contract-test.sh`, ADR-0030).
 

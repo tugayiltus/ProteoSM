@@ -104,6 +104,8 @@ Sağ üstteki adınıza basınca hesap menüsü açılır:
 
 - **Profilim**: Ad soyad, e-posta, rol, departman ve lokasyon bilgileriniz.
 - **Şifre değiştir**: Şifrenizi istediğiniz zaman değiştirin.
+
+![Profilim](images/profile-desktop.png)
 - **Çıkış yap**: Oturumu kapatır.
 
 Adınızın yanındaki **Görünüm** düğmesiyle ekranı **Açık**, **Koyu** veya **Otomatik** (cihazınızın ayarına göre) yapabilirsiniz.
@@ -549,6 +551,8 @@ Bir e-postayı açın ve:
 
 - **Kayda ekle**: **Kayıt numarası** yazıp **Ekle** düğmesine basın. İleti kayda iç not olarak eklenir; talep sahibi bu notu görmez.
 - **Reddet**: **Neden reddediliyor?** alanını doldurup **Reddet** düğmesine basın.
+
+![Gelen bir e-posta](images/inbound-message-desktop.png)
 
 E-postanın ekleri kayda eklenmez. Hiçbir e-posta yeni kayıt açmaz. Otomatik yanıtlar listeye düşmez.
 
@@ -1008,6 +1012,8 @@ Bir cihaz birden çok hizmete bağlanabilir. Emekliye ayrılan veya kaybolan cih
 
 Menüden **Yazılımlarım** sayfasını açın. Size veya üzerinizdeki cihaza atanmış yazılımların adı ve üreticisi listelenir. Eksik bir yazılım için [talep oluşturun](#arıza-bildirme-ve-talep-oluşturma).
 
+![Yazılımlarım](images/my-software-desktop.png)
+
 ## Yazılım tanımlama
 
 1. **Lisanslar** sayfasında **Yazılımlar** düğmesine basın.
@@ -1015,6 +1021,8 @@ Menüden **Yazılımlarım** sayfasını açın. Size veya üzerinizdeki cihaza 
 3. **Oluştur** düğmesine basın.
 
 Aynı üretici ve adla ikinci yazılım açılmaz. Kullanılmayan yazılımı **Düzenle** ile pasife alın; pasif yazılıma yeni lisans eklenmez, eski lisanslar kalır.
+
+![Yazılımlar](images/software-list-desktop.png)
 
 ## Lisans listesi
 
@@ -1208,6 +1216,8 @@ Süreler iki türlü gösterilir: **Takvim süresi** gerçek geçen zamandır; *
 2. Oran gösteren kartlarda alttaki "Tümünü listele" bağlantısı paydadaki tüm kayıtları açar.
 3. Listede kayıt numarasına basarak kaydı açabilirsiniz.
 4. Rapora **Rapora dön** düğmesiyle dönün; dönem ve filtreler korunur.
+
+![Rakamın arkasındaki kayıtlar](images/reports-drilldown-desktop.png)
 
 ## Excel'e aktarma
 

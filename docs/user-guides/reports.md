@@ -59,6 +59,8 @@ Süreler iki türlü gösterilir: **Takvim süresi** gerçek geçen zamandır; *
 3. Listede kayıt numarasına basarak kaydı açabilirsiniz.
 4. Rapora **Rapora dön** düğmesiyle dönün; dönem ve filtreler korunur.
 
+![Rakamın arkasındaki kayıtlar](images/reports-drilldown-desktop.png)
+
 ## Excel'e aktarma
 
 1. Kayıt listesinde **Excel'e aktar** düğmesine basın. Dosya hemen iner.

@@ -176,6 +176,11 @@ const openBulkComplete = async (page: Page): Promise<void> => {
   throw new Error('No resolved problem on the list page has open linked incidents.');
 };
 
+/** Opens the first message of the inbound mail review queue. */
+const openFirstInboundMessage = openFirst((page) => page.locator('a[href^="/inbound-mail/"]'));
+/** Opens the record list behind the first report figure (`/reports/:report/list`). */
+const openFirstDrilldown = openFirst((page) => page.locator('a[href*="/list?"]'));
+
 /** Seed names the guide shows in its examples (backend Features/Pilot). */
 const PILOT_CATEGORY = 'ProteoSM Pilot';
 
@@ -183,6 +188,7 @@ export const MANIFEST: readonly GuideShot[] = [
   // getting-started
   { id: 'home', role: 'employee', path: '/' },
   { id: 'search', role: 'admin', path: '/workspace', setup: openSearch },
+  { id: 'profile', role: 'employee', path: '/profile' },
   // incidents-and-requests, feedback
   { id: 'tickets-new-incident', role: 'employee', path: '/tickets/new/incident' },
   {
@@ -219,6 +225,7 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'outage-detail', role: 'it', path: '/workspace', setup: openFirstOutage },
   { id: 'admin-inbound-mail', role: 'admin', path: '/admin/inbound-mail' },
   { id: 'inbound-mail-queue', role: 'admin', path: '/inbound-mail' },
+  { id: 'inbound-message', role: 'admin', path: '/inbound-mail', setup: openFirstInboundMessage },
   {
     id: 'ticket-complete',
     role: 'it',
@@ -262,6 +269,8 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'releases-list', role: 'it', path: '/releases' },
   { id: 'release-detail', role: 'admin', path: '/releases?status=in_progress', setup: openFirstRecord },
   // licences
+  { id: 'my-software', role: 'employee', path: '/software/mine' },
+  { id: 'software-list', role: 'it', path: '/software' },
   { id: 'licences-list', role: 'it', path: '/licences' },
   { id: 'licence-detail', role: 'admin', path: '/licences', setup: openFirstRecord },
   // services
@@ -305,6 +314,7 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'reports-tasks', role: 'admin', path: '/reports/tasks' },
   { id: 'reports-problems', role: 'admin', path: '/reports/problems' },
   { id: 'reports-exports', role: 'it', path: '/reports/exports' },
+  { id: 'reports-drilldown', role: 'it', path: '/reports/incidents', setup: openFirstDrilldown },
   // approvals
   { id: 'approvals', role: 'approver', path: '/approvals' },
   // admin-users-and-organization, first-setup

@@ -104,6 +104,8 @@ Sağ üstteki adınıza basınca hesap menüsü açılır:
 
 - **Profilim**: Ad soyad, e-posta, rol, departman ve lokasyon bilgileriniz.
 - **Şifre değiştir**: Şifrenizi istediğiniz zaman değiştirin.
+
+![Profilim](images/profile-desktop.png)
 - **Çıkış yap**: Oturumu kapatır.
 
 Adınızın yanındaki **Görünüm** düğmesiyle ekranı **Açık**, **Koyu** veya **Otomatik** (cihazınızın ayarına göre) yapabilirsiniz.

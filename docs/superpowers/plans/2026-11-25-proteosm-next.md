@@ -20,8 +20,19 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
   outage, inbound mail settings, login method), all 71 shots retaken; the pilot seed holds examples of those modules.
 - Installation guide for the operator: `docs/installation-guide.md` (Turkish).
 
-Nothing else is queued. Still without a guide shot: email previews, SLA escalation and service SLA targets, the
-Gelen e-postalar queue and bulk completion (`docs/user-guides/PROGRESS.md`).
+## Done on 2026-12-05 (branch `feature/guide-missing-shots`)
+
+- Guide shots of service SLA targets, email template preview, Gelen e-postalar queue and one message, bulk completion,
+  Profilim, Yazılımlarım, Yazılımlar and a report drill-down list; SLA eskalasyonu shows the Genel ayarlar shot.
+- Pilot seed: two VPN service SLA targets (7/24), a global SLA escalation contact and two mails in the review queue.
+
+## Queued (small, needs the owner's go-ahead)
+
+- Guide text and shots for asset label printing (`/assets/labels`) and the QR scan page (`/scan/asset/:id`): the
+  screens exist, the guide does not mention them.
+- Guide shots of the sign-in screens (Giriş, Şifremi unuttum, Şifre belirle, first sign-in password change): the shot
+  run signs in before every shot, so it needs a signed-out step.
+- The breadcrumb of a report drill-down list (`/reports/:report/list`) ends in "…" instead of the figure name.
 
 ## Open check
 

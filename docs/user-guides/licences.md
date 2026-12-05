@@ -6,6 +6,8 @@
 
 Menüden **Yazılımlarım** sayfasını açın. Size veya üzerinizdeki cihaza atanmış yazılımların adı ve üreticisi listelenir. Eksik bir yazılım için [talep oluşturun](incidents-and-requests.md).
 
+![Yazılımlarım](images/my-software-desktop.png)
+
 ## Yazılım tanımlama
 
 1. **Lisanslar** sayfasında **Yazılımlar** düğmesine basın.
@@ -13,6 +15,8 @@ Menüden **Yazılımlarım** sayfasını açın. Size veya üzerinizdeki cihaza 
 3. **Oluştur** düğmesine basın.
 
 Aynı üretici ve adla ikinci yazılım açılmaz. Kullanılmayan yazılımı **Düzenle** ile pasife alın; pasif yazılıma yeni lisans eklenmez, eski lisanslar kalır.
+
+![Yazılımlar](images/software-list-desktop.png)
 
 ## Lisans listesi
 
