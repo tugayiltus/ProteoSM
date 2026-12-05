@@ -18,8 +18,15 @@ public interface IFileStore
     void Delete(string storageKey);
 }
 
-/// <summary>Malware scan port (ADR-0012). Only files it reports clean can be downloaded.</summary>
+/// <summary>Malware scan port (ADR-0012, ADR-0061). Only files it reports clean can be downloaded.</summary>
 public interface IFileScanner
 {
+    /// <summary>
+    /// True when the stored file is clean, false when the scanner found malware. Throws
+    /// <see cref="Common.FileScanUnavailableException"/> when no verdict is possible, so the upload fails closed.
+    /// </summary>
     Task<bool> IsCleanAsync(string storageKey, CancellationToken cancellationToken);
+
+    /// <summary>True when the scanner answers; the health endpoint reports <c>degraded</c> otherwise.</summary>
+    Task<bool> IsAvailableAsync(CancellationToken cancellationToken);
 }

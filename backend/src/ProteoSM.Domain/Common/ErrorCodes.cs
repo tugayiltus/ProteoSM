@@ -192,6 +192,7 @@ public static class ErrorCodes
     public const string AttachmentTooLarge = "attachments.too_large";
     public const string AttachmentTooMany = "attachments.too_many";
     public const string AttachmentTypeNotAllowed = "attachments.type_not_allowed";
+    public const string AttachmentScanUnavailable = "attachments.scan_unavailable";
 
     public const string CategoryTooDeep = "categories.too_deep";
     public const string CategoryNameTaken = "categories.name_taken";
