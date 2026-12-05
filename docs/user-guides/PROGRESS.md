@@ -6,7 +6,7 @@ against the seeded pilot database (`tools/seed-pilot.sh --fresh`); the shot list
 
 | Page | Status | Screenshots |
 |---|---|---|
-| `getting-started.md` | Done (Arama section added 2026-11-19; menu and Problemler search group 2026-11-22; search shot 2026-11-23; Hizmet text 2026-11-24; Puan bekleyen kayıtlar card 2026-11-27; Boş listeler ve hatalar section, search text 2026-11-28; Profilim shot 2026-12-05) | `home-desktop.png`, `search-desktop.png`, `profile-desktop.png` |
+| `getting-started.md` | Done (Arama section added 2026-11-19; menu and Problemler search group 2026-11-22; search shot 2026-11-23; Hizmet text 2026-11-24; Puan bekleyen kayıtlar card 2026-11-27; Boş listeler ve hatalar section, search text 2026-11-28; Profilim shot 2026-12-05; Bağlantılar section, Giriş and Şifremi unuttum shots 2026-12-05) | `home-desktop.png`, `search-desktop.png`, `profile-desktop.png`, `login-desktop.png`, `forgot-password-desktop.png` |
 | `incidents-and-requests.md` | Done (kind-specific submit labels, kind switch, description hint 2026-11-28; "Ne lazım?" service options 2026-12-03, text only) | `tickets-new-incident-desktop.png`, `tickets-new-request-desktop.png` (Ne lazım? option chosen) |
 | `my-tickets.md` | Done (Kaydı puanlama section 2026-11-27, rating shot 2026-12-04; ticket header, Yanıtla, waiting-first home note 2026-11-28) | `tickets-list-desktop.png`, `ticket-detail-desktop.png`, `ticket-rating-desktop.png` |
 | `my-assets.md` | Done | `my-assets-desktop.png` |
@@ -18,7 +18,7 @@ against the seeded pilot database (`tools/seed-pilot.sh --fresh`); the shot list
 | `services.md` | Done (new 2026-11-24, Phase 12; Bağlı hizmetler term 2026-11-28; Kritik kesinti card 2026-12-04, text only) | `services-list-desktop.png`, `service-detail-desktop.png`, `ticket-service-desktop.png`, `reports-service-desktop.png`, `admin-services-desktop.png`, `admin-service-assets-desktop.png`; no shot of the Önerilen line |
 | `releases.md` | Done (new 2026-11-25) | `releases-list-desktop.png`, `release-detail-desktop.png` |
 | `licences.md` | Done (new 2026-11-25; Lisans kullanım hakları and Kullanım hakkı terms 2026-11-28; Yazılımlarım and Yazılımlar shots 2026-12-05) | `licences-list-desktop.png`, `licence-detail-desktop.png`, `my-software-desktop.png`, `software-list-desktop.png` |
-| `inventory.md` | Done (Hizmetler text 2026-11-24; Bağlı hizmetler term 2026-11-28) | `assets-list-desktop.png`, `asset-new-desktop.png`, `asset-detail-desktop.png`, `assets-import-desktop.png` |
+| `inventory.md` | Done (Hizmetler text 2026-11-24; Bağlı hizmetler term 2026-11-28; tag format, import columns, Etiket yazdırma ve QR kod section 2026-12-05) | `assets-list-desktop.png`, `asset-new-desktop.png`, `asset-detail-desktop.png`, `assets-import-desktop.png`, `asset-label-desktop.png` |
 | `reports.md` | Done (Değişiklikler and Görevler tabs and Sorun çıkaran değişiklikler added 2026-11-19; Problemler tab 2026-11-22; tab shots 2026-11-23; Sorun çıkaran değişiklikler shot 2026-11-23; Hizmet text 2026-11-24; rating figures text 2026-11-27; Bilinen hata SLA uyumu text 2026-11-27; tab filter carry note 2026-11-28; Değerlendirmeye göre kapanan değişiklikler text 2026-12-04; drill-down list shot 2026-12-05) | `reports-incidents-desktop.png`, `reports-changes-desktop.png`, `reports-changes-caused-desktop.png`, `reports-tasks-desktop.png`, `reports-problems-desktop.png`, `reports-exports-desktop.png`, `reports-drilldown-desktop.png` |
 | `first-setup.md` | Done | `admin-overview-desktop.png` |
 | `admin-users-and-organization.md` | Done (role change effect, team member saves, Giriş yöntemi section, audit filters 2026-11-28; team SLA escalation contact 2026-12-03, text only; Giriş yöntemi shot 2026-12-04) | `admin-overview-desktop.png`, `admin-users-desktop.png`, `admin-user-new-desktop.png`, `admin-departments-desktop.png`, `admin-locations-desktop.png`, `admin-teams-desktop.png`, `admin-audit-desktop.png`, `admin-login-method-desktop.png` |
@@ -44,7 +44,11 @@ problem with an open linked incident), `admin-settings` (now with the escalation
 (policy version 2), `profile`, `my-software`, `software-list`, `inbound-message` and `reports-drilldown` (the list
 behind the first figure of the incident report).
 
-Screens still without a shot: the sign-in screens (Giriş, Şifremi unuttum, Şifre belirle, first sign-in password
-change; the shot run signs in before every shot), the asset label print page (`/assets/labels`) and the QR scan page
-(`/scan/asset/:id`). Label printing and QR scanning also have no guide text yet. Retake all with
+On 2026-12-05 the app theme started to show links in the accent color with an underline, so all shots were retaken;
+`login` and `forgot-password` are taken signed out (role `guest`), `asset-label` is the label page of the first assigned
+device.
+
+Screens still without a shot: Şifre belirle and the first sign-in password change (both need a valid token or a
+temporary password) and the QR scan page (`/scan/asset/:id`), which only redirects; the guide describes it in text.
+Retake all with
 `GUIDE_PASSWORD=<pilot password> tools/guide-screenshots.sh`, or single shots by id.
