@@ -165,7 +165,7 @@ function EditorForm({ initial, isPending, error, onSubmit, onReload, heading }: 
     <VStack gap={4}>
       <PageHeader icon={ROUTE_META.kbList.icon} titleOverride={heading} />
       {/* A saved article navigates with state.saved; only other ways out ask about unsaved changes. */}
-      <UnsavedChangesGuard when={({ nextLocation }) => dirty && (nextLocation.state as { saved?: boolean } | null)?.saved !== true} />
+      <UnsavedChangesGuard isDirty={dirty} when={({ nextLocation }) => dirty && (nextLocation.state as { saved?: boolean } | null)?.saved !== true} />
       <Card padding={6}>
         <form noValidate onSubmit={submit}>
           <VStack gap={4}>
