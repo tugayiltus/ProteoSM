@@ -141,9 +141,7 @@
   },
   "home": {
     "mineCard": "Zimmetlerim",
-    "mineCardDescription": "Üzerinize kayıtlı cihazları görün.",
-    "inventoryCard": "Envanter",
-    "inventoryCardDescription": "Cihazları ekleyin, teslim edin, takip edin."
+    "mineCardDescription": "Üzerinize kayıtlı cihazları görün."
   },
   "services": {
     "title": "Bağlı hizmetler",
