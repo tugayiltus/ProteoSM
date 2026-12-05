@@ -61,6 +61,7 @@ describe('Problem bulk complete', () => {
     await waitFor(() => expect(posted).toEqual({ resolution: RESOLUTION, tickets: [{ number: 'INC-2026-000010', version: 3 }] }));
     expect(await screen.findByText('Tamamlanan: 0, atlanan: 1.')).toBeInTheDocument();
     expect(screen.getByText('Arıza bu arada değişti; açıp tekrar deneyin')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'INC-2026-000010' })).toHaveAttribute('href', '/tickets/INC-2026-000010');
   });
 
   it('blocks an empty resolution', async () => {

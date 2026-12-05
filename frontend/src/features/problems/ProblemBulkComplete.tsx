@@ -6,6 +6,7 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
@@ -16,6 +17,7 @@ import { translateErrorCode } from '../../shared/api/errorMessage';
 import { ActionDialog } from '../../shared/feedback/ActionDialog';
 import { InfoDialog } from '../../shared/feedback/InfoDialog';
 import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { ticketPath } from '../../shared/routes';
 import { TicketStatusBadge } from '../tickets/TicketBadges';
 
 import {
@@ -132,7 +134,7 @@ function ResultDialog({ result, onClose }: { result: BulkCompleteResult; onClose
       {skipped.length > 0 && (
         <List hasDividers density="compact" aria-label={t('bulk.resultTitle')}>
           {skipped.map((row) => (
-            <ListItem key={row.number} label={row.number} description={row.reason == null ? null : reasonText(row.reason)} />
+            <ListItem key={row.number} label={<Link href={ticketPath(row.number)}>{row.number}</Link>} description={row.reason == null ? null : reasonText(row.reason)} />
           ))}
         </List>
       )}

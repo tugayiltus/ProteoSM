@@ -7,6 +7,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Grid, GridSpan } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
+import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Pagination } from '@astryxdesign/core/Pagination';
@@ -28,7 +29,7 @@ import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
-import { ROUTES } from '../../shared/routes';
+import { assetPath, ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
 import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { ADMIN_ONLY, useSession } from '../auth/session';
@@ -63,7 +64,7 @@ function SeatList({ licence, released }: { licence: LicenceDetail; released: boo
             return (
               <ListItem
                 key={seat.id}
-                label={target}
+                label={seat.assetId === null ? target : <Link href={assetPath(seat.assetId)}>{target}</Link>}
                 // A string description is cut to one line; text in a node wraps beside the release button.
                 description={<Text type="supporting">{t(released ? 'detail.releasedAt' : 'detail.assignedAt', { date: formatDateTime(seat.releasedAt ?? seat.assignedAt) })}</Text>}
                 endContent={

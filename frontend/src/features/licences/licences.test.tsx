@@ -81,6 +81,15 @@ describe('licences', () => {
     expect(await bodyOf(api.calls.find((c) => c.method === 'POST'))).toEqual({ userId: 'u-1', assetId: null });
   });
 
+  it('links a device seat to the device and leaves a user seat as text', async () => {
+    const deviceSeat = { ...SEAT, id: 'seat-2', userId: null, userName: null, assetId: 'asset-7', assetTag: 'ASSET-2026-0007', targetAvailable: true };
+    mockApi(routes(IT_ME, { 'GET /api/v1/licences/lic-1/assignments': page([SEAT, deviceSeat]) }));
+    renderRoute('/licences/lic-1');
+    expect(await screen.findByRole('link', { name: 'ASSET-2026-0007' })).toHaveAttribute('href', '/assets/asset-7');
+    expect(screen.getAllByText('Ayşe Kaya')).not.toHaveLength(0);
+    expect(screen.queryByRole('link', { name: 'Ayşe Kaya' })).not.toBeInTheDocument();
+  });
+
   it('shows the key to an admin only after a confirmation', async () => {
     const api = mockApi(routes(ADMIN_ME, { 'POST /api/v1/licences/lic-1/key/reveal': { status: 200, body: { key: 'KEY-42' } } }));
     const { user } = renderRoute('/licences/lic-1');
