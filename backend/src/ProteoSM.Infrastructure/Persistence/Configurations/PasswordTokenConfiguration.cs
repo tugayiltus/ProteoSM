@@ -25,6 +25,9 @@ internal sealed class PasswordTokenConfiguration : IEntityTypeConfiguration<Pass
         builder.HasIndex(t => t.TokenHash).IsUnique();
         builder.HasIndex(t => new { t.UserId, t.Purpose });
 
+        // The nightly cleanup deletes by expiry.
+        builder.HasIndex(t => t.ExpiresAt);
+
         builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

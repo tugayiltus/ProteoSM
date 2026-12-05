@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
+using ProteoSM.Application.Common;
 using ProteoSM.Application.Common.Paging;
 using ProteoSM.Domain.Assets;
 
@@ -14,13 +15,13 @@ public sealed class ListAssetsHandler(IAppDbContext db)
         var assets = db.Assets.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            var code = Asset.NormalizeTag(query.Search);
-            var text = query.Search.Trim().ToLowerInvariant();
+            var code = LikePattern.Containing(Asset.NormalizeTag(query.Search));
+            var text = LikePattern.Containing(query.Search.Trim().ToLowerInvariant());
             assets = assets.Where(a =>
-                a.NormalizedAssetTag.Contains(code)
-                || (a.NormalizedSerialNumber != null && a.NormalizedSerialNumber.Contains(code))
-                || a.Model.ToLower().Contains(text)
-                || a.Brand.ToLower().Contains(text));
+                EF.Functions.Like(a.NormalizedAssetTag, code, LikePattern.EscapeText)
+                || (a.NormalizedSerialNumber != null && EF.Functions.Like(a.NormalizedSerialNumber, code, LikePattern.EscapeText))
+                || EF.Functions.Like(a.Model.ToLower(), text, LikePattern.EscapeText)
+                || EF.Functions.Like(a.Brand.ToLower(), text, LikePattern.EscapeText));
         }
 
         if (query.Type is { } type)
