@@ -1,10 +1,11 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Logging;
 using ProteoSM.Application.Abstractions;
 
 namespace ProteoSM.Infrastructure.Security;
 
-internal sealed class LicenceKeyProtector(IDataProtectionProvider provider) : ILicenceKeyProtector
+internal sealed partial class LicenceKeyProtector(IDataProtectionProvider provider, ILogger<LicenceKeyProtector> logger) : ILicenceKeyProtector
 {
     public const string Purpose = "ProteoSM.LicenceKey";
 
@@ -18,9 +19,14 @@ internal sealed class LicenceKeyProtector(IDataProtectionProvider provider) : IL
         {
             return _protector.Unprotect(protectedKey);
         }
-        catch (CryptographicException)
+        catch (CryptographicException exception)
         {
+            // The message names the missing key, never the protected value.
+            LogUnprotectFailed(logger, exception.Message);
             return null;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A stored licence key could not be decrypted; the data protection key ring is missing or changed: {Reason}")]
+    private static partial void LogUnprotectFailed(ILogger logger, string reason);
 }
