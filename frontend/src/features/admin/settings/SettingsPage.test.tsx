@@ -24,6 +24,20 @@ describe('SettingsPage', () => {
     expect(body).toEqual({ licenceNoticeDays: 45, warrantyWindowDays: 90, escalationUserId: null, version: 7 });
   });
 
+  it('shows the saved values from the server after a save', async () => {
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      [`GET ${PATH}`]: { status: 200, body: SETTINGS },
+      [`PUT ${PATH}`]: { status: 200, body: { ...SETTINGS, licenceNoticeDays: 46, version: 8 } },
+    });
+    const { user } = renderRoute('/admin/settings');
+    const notice = await screen.findByLabelText(/Lisans bitiş uyarısı/);
+    await user.clear(notice);
+    await user.type(notice, '45');
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(screen.getByLabelText(/Lisans bitiş uyarısı/)).toHaveValue('46'));
+  });
+
   it('refuses a value out of range before it reaches the server', async () => {
     const api = mockApi({ 'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME }, [`GET ${PATH}`]: { status: 200, body: SETTINGS } });
     const { user } = renderRoute('/admin/settings');

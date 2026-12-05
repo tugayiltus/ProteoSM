@@ -56,7 +56,8 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
       { ...values, escalationUserId: values.escalationUserId || null, version: settings.version },
       {
         onSuccess: (saved) => {
-          reset(valuesOf(saved));
+          // A manual reset also takes resetOptions; without this override the typed values hide what the server saved.
+          reset(valuesOf(saved), { keepDirtyValues: false });
           showToast({ body: t('settings.saved') });
         },
       },
