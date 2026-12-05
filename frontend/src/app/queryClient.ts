@@ -1,17 +1,14 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { resetCsrfToken } from '../shared/api/client';
-import { ApiError, ERROR_CODES } from '../shared/api/errors';
+import { ApiError, ERROR_CODES, isClientError } from '../shared/api/errors';
 import { ADMIN_QUERY_ROOT, ME_QUERY_KEY } from '../shared/api/queryKeys';
 
 const MAX_RETRIES = 2;
 const HTTP_UNAUTHORIZED = 401;
-const HTTP_CLIENT_ERROR_MIN = 400;
-const HTTP_SERVER_ERROR_MIN = 500;
 
 function shouldRetry(failureCount: number, error: unknown): boolean {
-  const isClientError = error instanceof ApiError && error.status >= HTTP_CLIENT_ERROR_MIN && error.status < HTTP_SERVER_ERROR_MIN;
-  return !isClientError && failureCount < MAX_RETRIES;
+  return !isClientError(error) && failureCount < MAX_RETRIES;
 }
 
 /**

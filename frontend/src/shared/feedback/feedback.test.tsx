@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { createMemoryRouter, Link, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiError } from '../api/errors';
 import { AstryxProvider } from '../ui/AstryxProvider';
+
 
 import { ConfirmDialog } from './ConfirmDialog';
 import { EmptyState, ErrorState, LoadingState } from './States';
@@ -13,6 +15,7 @@ import { UnsavedChangesGuard } from './UnsavedChangesGuard';
 const LOADING = 'Yükleniyor…';
 const UNEXPECTED = 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.';
 const SKELETON_ROWS = 3;
+const HTTP_NOT_FOUND = 404;
 
 const withAstryx = (ui: React.ReactNode) => render(<AstryxProvider>{ui}</AstryxProvider>);
 
@@ -45,6 +48,11 @@ describe('states', () => {
     expect(screen.getByText(UNEXPECTED)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Yeniden dene' }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('offers no retry for a 4xx answer, which a retry cannot change', () => {
+    withAstryx(<ErrorState error={new ApiError(HTTP_NOT_FOUND, 'common.not_found')} onRetry={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Yeniden dene' })).not.toBeInTheDocument();
   });
 });
 

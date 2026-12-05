@@ -22,7 +22,7 @@ import { describeError } from '../../shared/api/errorMessage';
 import { ActionDialog } from '../../shared/feedback/ActionDialog';
 import { ConfirmDialog } from '../../shared/feedback/ConfirmDialog';
 import { FormAlert } from '../../shared/feedback/FormAlert';
-import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { LoadingState } from '../../shared/feedback/States';
 import { formatDateTime } from '../../shared/lib/format';
 import { useIsPhone } from '../../shared/list/useIsPhone';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
@@ -30,6 +30,7 @@ import { PageHeader } from '../../shared/navigation/PageHeader';
 import { linkState, useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { announcementDraftPath, ROUTES, servicePath, ticketPath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -284,7 +285,7 @@ function OutageDetailView({ id }: { id: string }) {
   }
 
   if (outage.isError) {
-    return <ErrorState error={outage.error} onRetry={() => void outage.refetch()} />;
+    return <RecordLoadError routeId="outageDetail" error={outage.error} onRetry={() => void outage.refetch()} />;
   }
 
   return (

@@ -14,12 +14,13 @@ import { useParams } from 'react-router';
 
 import { describeError } from '../../shared/api/errorMessage';
 import { FormAlert } from '../../shared/feedback/FormAlert';
-import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { LoadingState } from '../../shared/feedback/States';
 import { formatDateTime } from '../../shared/lib/format';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { articleEditPath, ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -120,7 +121,7 @@ export function ArticlePage() {
     return <LoadingState />;
   }
   if (article.isError) {
-    return <ErrorState error={article.error} onRetry={() => void article.refetch()} />;
+    return <RecordLoadError routeId="kbArticle" error={article.error} onRetry={() => void article.refetch()} />;
   }
   return <ArticleView key={article.data.id} article={article.data} />;
 }

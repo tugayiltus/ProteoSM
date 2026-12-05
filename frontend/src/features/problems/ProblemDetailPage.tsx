@@ -14,13 +14,14 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { LoadingState } from '../../shared/feedback/States';
 import { formatDateTime } from '../../shared/lib/format';
 import { useIsPhone } from '../../shared/list/useIsPhone';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -129,7 +130,7 @@ function ProblemDetailView({ number }: { number: string }) {
   }
 
   if (problem.isError) {
-    return <ErrorState error={problem.error} onRetry={() => void problem.refetch()} />;
+    return <RecordLoadError routeId="problemDetail" error={problem.error} onRetry={() => void problem.refetch()} />;
   }
 
   return (

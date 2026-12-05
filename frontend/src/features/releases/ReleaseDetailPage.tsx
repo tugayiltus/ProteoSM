@@ -26,6 +26,7 @@ import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -189,7 +190,7 @@ function ReleaseDetailView({ number }: { number: string }) {
     return <LoadingState />;
   }
   if (release.isError) {
-    return <ErrorState error={release.error} onRetry={() => void release.refetch()} />;
+    return <RecordLoadError routeId="releaseDetail" error={release.error} onRetry={() => void release.refetch()} />;
   }
   return (
     <VStack gap={4}>

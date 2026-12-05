@@ -26,6 +26,7 @@ import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -189,7 +190,7 @@ function LicenceDetailView({ id }: { id: string }) {
     return <LoadingState />;
   }
   if (licence.isError) {
-    return <ErrorState error={licence.error} onRetry={() => void licence.refetch()} />;
+    return <RecordLoadError routeId="licenceDetail" error={licence.error} onRetry={() => void licence.refetch()} />;
   }
   const canAssign = !licence.data.isExpired && licence.data.used < licence.data.quantity;
   return (
