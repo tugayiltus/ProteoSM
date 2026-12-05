@@ -1,11 +1,11 @@
 /**
  * @input A destination, the router state to carry, a ref, and the link text.
- * @output A link that keeps the router state, styled as Astryx text.
+ * @output An Astryx link that keeps the router state.
  * @position Rows and cards that open a record and must lead back to their list (breadcrumb return).
  */
-import { useLinkComponent } from '@astryxdesign/core/Link';
-import { Text } from '@astryxdesign/core/Text';
-import type { ReactNode, Ref } from 'react';
+import { Link } from '@astryxdesign/core/Link';
+import type { MouseEvent, ReactNode, Ref } from 'react';
+import { useNavigate } from 'react-router';
 
 import type { linkState } from './returnTo';
 
@@ -18,14 +18,32 @@ export interface StateLinkProps {
   ref?: Ref<HTMLAnchorElement>;
 }
 
-/** Astryx links take no router state. The resolved link component is React Router's, which accepts `state`. */
+const PRIMARY_BUTTON = 0;
+
+/** A modified or non-primary click opens a new tab or window, so the browser must handle it. */
+const opensElsewhere = (event: MouseEvent) => event.button !== PRIMARY_BUTTON || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
+/**
+ * Astryx links take no router state, so a plain click navigates here with the state.
+ * The Astryx `Link` keeps the theme's link look (ADR-0027).
+ */
 export function StateLink({ href, state, children, label, ref }: StateLinkProps) {
-  const LinkComponent = useLinkComponent() as (props: { href: string; to: string; state: StateLinkProps['state']; ref?: Ref<HTMLAnchorElement>; 'aria-label'?: string; children: ReactNode }) => ReactNode;
+  const navigate = useNavigate();
   return (
-    <LinkComponent href={href} to={href} state={state} ref={ref} aria-label={label}>
-      <Text type="inherit" color="inherit">
-        {children}
-      </Text>
-    </LinkComponent>
+    <Link
+      href={href}
+      label={label}
+      ref={ref}
+      type="inherit"
+      onClick={(event) => {
+        if (event.defaultPrevented || opensElsewhere(event)) {
+          return;
+        }
+        event.preventDefault();
+        void navigate(href, { state });
+      }}
+    >
+      {children}
+    </Link>
   );
 }
