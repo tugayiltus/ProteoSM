@@ -6,17 +6,19 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
-import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
 
 import { translateErrorCode } from '../../shared/api/errorMessage';
 import { ActionDialog } from '../../shared/feedback/ActionDialog';
 import { InfoDialog } from '../../shared/feedback/InfoDialog';
 import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { linkState } from '../../shared/navigation/returnTo';
+import { StateLink } from '../../shared/navigation/StateLink';
 import { ticketPath } from '../../shared/routes';
 import { TicketStatusBadge } from '../tickets/TicketBadges';
 
@@ -128,13 +130,18 @@ function PreviewDialog({ problem, onDone, onClose }: { problem: ProblemDetail; o
 function ResultDialog({ result, onClose }: { result: BulkCompleteResult; onClose: () => void }) {
   const { t } = useTranslation('problems');
   const reasonText = useReasonText();
+  const location = useLocation();
   const skipped = result.tickets.filter((r) => !r.isCompleted);
   return (
     <InfoDialog title={t('bulk.resultTitle')} message={t('bulk.result', { completed: result.completedCount, skipped: result.skippedCount })} onClose={onClose}>
       {skipped.length > 0 && (
         <List hasDividers density="compact" aria-label={t('bulk.resultTitle')}>
           {skipped.map((row) => (
-            <ListItem key={row.number} label={<Link href={ticketPath(row.number)}>{row.number}</Link>} description={row.reason == null ? null : reasonText(row.reason)} />
+            <ListItem key={row.number} label={
+                <StateLink href={ticketPath(row.number)} state={linkState(location)}>
+                  {row.number}
+                </StateLink>
+              } description={row.reason == null ? null : reasonText(row.reason)} />
           ))}
         </List>
       )}
