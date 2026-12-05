@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205182340_SearchAndQueueIndexes";
+    public override string LastMigrationId => "20261205192802_StatusCheckConstraints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -679,7 +679,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_auth_settings");
 
-                b.ToTable("auth_settings");
+                b.ToTable("auth_settings", t =>
+                    {
+                        t.HasCheckConstraint("ck_auth_settings_method", "method IN ('local', 'entra', 'ldap')");
+                    });
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Catalog.Category", b =>
@@ -1724,7 +1727,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Status", "ReceivedAt")
                     .HasDatabaseName("ix_inbound_messages_status_received_at");
 
-                b.ToTable("inbound_messages");
+                b.ToTable("inbound_messages", t =>
+                    {
+                        t.HasCheckConstraint("ck_inbound_messages_status", "status IN ('applied', 'review', 'dropped', 'attached', 'discarded')");
+                    });
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Knowledge.ArticleRevision", b =>
@@ -5436,7 +5442,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Kind", "Year")
                     .HasName("pk_ticket_counters");
 
-                b.ToTable("ticket_counters");
+                b.ToTable("ticket_counters", t =>
+                    {
+                        t.HasCheckConstraint("ck_ticket_counters_kind", "kind IN ('incident', 'request', 'change', 'problem', 'release', 'task')");
+                    });
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Announcements.Announcement", b =>
