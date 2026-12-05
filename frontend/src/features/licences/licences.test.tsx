@@ -37,7 +37,7 @@ describe('licences', () => {
     const { user } = renderRoute('/licences');
     const table = await screen.findByRole('table', { name: 'Lisans listesi' });
     expect(within(table).getByText('2 / 5')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Aç Office Yıllık plan' })).toHaveAttribute('href', '/licences/lic-1');
+    expect(screen.getByRole('link', { name: 'Yıllık plan' })).toHaveAttribute('href', '/licences/lic-1');
     await chooseOption(user, 'Tür', 'Cihaz başına');
     await chooseOption(user, 'Durum', 'Dolu');
     await waitFor(() =>

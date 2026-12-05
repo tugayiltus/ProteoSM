@@ -28,7 +28,6 @@
     "caption": "Lisans listesi",
     "empty": "Henüz lisans yok.",
     "all": "Tümü",
-    "open": "Aç",
     "stateFilter": "Durum",
     "cardMeta": "{{kind}} · {{team}} · {{end}}"
   },

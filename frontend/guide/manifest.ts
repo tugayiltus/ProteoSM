@@ -30,8 +30,8 @@ export interface GuideShot {
   setup?: (page: Page) => Promise<void>;
 }
 
-/** Visible "Aç" (open) links of a list; tables and phone cards both render one, only one of them is visible. */
-const OPEN_LINK = /^Aç /;
+/** Record links of a list table: the number, tag or name in each row opens the record. */
+const recordLinks = (page: Page): Locator => page.getByRole('table').getByRole('link');
 
 /** Accessible name of the knowledge base article list; its links open the articles. */
 const ARTICLE_LIST = 'Makaleler';
@@ -49,7 +49,7 @@ const openFirst =
   };
 
 /** Opens the first record of the list on the page. */
-const openFirstRecord = openFirst((page) => page.getByRole('link', { name: OPEN_LINK }));
+const openFirstRecord = openFirst(recordLinks);
 const openFirstArticle = openFirst((page) => page.getByRole('list', { name: ARTICLE_LIST }).getByRole('link'));
 /** Opens the first linked incident on a problem page ("İlgili arızalar"). */
 const openFirstIncident = openFirst((page) => page.getByRole('link', { name: INCIDENT_LINK }));
@@ -65,7 +65,7 @@ const CONFLICT_BANNER = /değişiklikle çakışıyor/;
 
 /** Opens the first change of the list whose detail shows the window conflict banner. */
 const openConflictingChange = async (page: Page): Promise<void> => {
-  const links = page.getByRole('link', { name: OPEN_LINK }).filter({ visible: true });
+  const links = recordLinks(page);
   await links.first().waitFor();
   const hrefs = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href') ?? ''));
   for (const href of hrefs) {
@@ -160,7 +160,7 @@ const BULK_COMPLETE = 'Bağlı arızaları tamamla';
 
 /** Opens the first resolved problem that still has open linked incidents and its bulk completion dialog. */
 const openBulkComplete = async (page: Page): Promise<void> => {
-  const links = page.getByRole('link', { name: OPEN_LINK }).filter({ visible: true });
+  const links = recordLinks(page);
   await links.first().waitFor();
   const hrefs = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href') ?? ''));
   for (const href of hrefs) {

@@ -36,14 +36,12 @@
     "allTypes": "Tüm türler",
     "allStatuses": "Tüm durumlar",
     "caption": "Cihaz listesi",
-    "open": "Aç",
     "columns": {
       "tag": "Demirbaş No",
       "device": "Cihaz",
       "status": "Durum",
       "location": "Lokasyon",
-      "holder": "Zimmetli kişi",
-      "actions": "İşlemler"
+      "holder": "Zimmetli kişi"
     }
   },
   "fields": {

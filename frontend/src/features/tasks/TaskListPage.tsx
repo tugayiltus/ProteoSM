@@ -29,7 +29,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { taskPath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { PRIORITIES } from '../tickets/api';
 import { PriorityBadge } from '../tickets/TicketBadges';
 
@@ -44,12 +43,12 @@ const FILTER_KEYS = ['queue', 'status', 'priority'] as const;
 
 const pick = <T extends string>(allowed: readonly T[], value: string): T | undefined => allowed.find((item) => item === value);
 
-function OpenLink({ task }: { task: TaskListItem }) {
-  const { t } = useTranslation('tasks');
+/** Links the record from its number; the list has no separate open action. */
+function RecordLink({ task }: { task: TaskListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={taskPath(task.number)} state={linkState(location)} label={recordActionLabel(t('list.open'), task.number)}>
-      {t('list.open')}
+    <StateLink href={taskPath(task.number)} state={linkState(location)}>
+      {task.number}
     </StateLink>
   );
 }
@@ -80,7 +79,7 @@ export function TaskListPage() {
   const search = useDebouncedValue(list.search, SEARCH_DEBOUNCE_MS);
   const tasks = useTasks({ queue, status, priority, search, page: list.page, pageSize: PAGE_SIZE });
   const columns: DataColumn<TaskListItem>[] = [
-    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <Text type="label">{x.number}</Text> },
+    { key: 'number', header: t('list.columns.number'), renderCell: (x) => <RecordLink task={x} /> },
     { key: 'title', header: t('list.columns.title'), renderCell: (x) => x.title },
     { key: 'status', header: t('list.columns.status'), renderCell: (x) => <TaskStatusBadge status={x.status} /> },
     { key: 'priority', header: t('list.columns.priority'), renderCell: (x) => <PriorityBadge priority={x.priority} /> },
@@ -88,14 +87,13 @@ export function TaskListPage() {
     { key: 'assignee', header: t('list.columns.assignee'), renderCell: (x) => x.assigneeName ?? tc('none') },
     { key: 'due', header: t('list.columns.due'), renderCell: (x) => <DueDate task={x} /> },
     { key: 'updated', header: t('list.columns.updated'), renderCell: (x) => formatDateTime(x.updatedAt) },
-    { key: 'open', header: '', renderCell: (x) => <OpenLink task={x} /> },
   ];
   const renderCard = (x: TaskListItem) => (
     <VStack gap={2}>
       <HStack gap={2} hAlign="between" vAlign="start">
         <StackItem size="fill">
           <VStack gap={0}>
-            <Text type="supporting">{x.number}</Text>
+            <RecordLink task={x} />
             <Text type="label" wordBreak="break-word">
               {x.title}
             </Text>
@@ -110,7 +108,6 @@ export function TaskListPage() {
         <Text type="supporting">{x.assigneeName ?? x.teamName}</Text>
         {x.isOverdue && <OverdueBadge />}
       </HStack>
-      <OpenLink task={x} />
     </VStack>
   );
   const option = (value: string | undefined) => value ?? '';

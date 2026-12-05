@@ -28,7 +28,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { assetPath, ROUTES, SERVICE_FILTER_PARAM } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { ADMIN_ONLY, useSession } from '../auth/session';
 import { ServiceFilter } from '../services/ServiceFilter';
 
@@ -45,12 +44,12 @@ const META_SEPARATOR = ' · ';
 
 const pick = <T extends string>(allowed: readonly T[], value: string): T | undefined => allowed.find((item) => item === value);
 
-function OpenLink({ asset }: { asset: AssetItem }) {
-  const { t } = useTranslation('assets');
+/** Links the record from its tag; the list has no separate open action. */
+function RecordLink({ asset }: { asset: AssetItem }) {
   const location = useLocation();
   return (
-    <StateLink href={assetPath(asset.id)} state={linkState(location)} label={recordActionLabel(t('list.open'), asset.assetTag)}>
-      {t('list.open')}
+    <StateLink href={assetPath(asset.id)} state={linkState(location)}>
+      {asset.assetTag}
     </StateLink>
   );
 }
@@ -70,12 +69,11 @@ export function AssetsPage() {
 
   const device = (a: AssetItem) => `${t(`types.${a.type}`)}${META_SEPARATOR}${a.brand} ${a.model}`;
   const columns: DataColumn<AssetItem>[] = [
-    { key: 'tag', header: t('list.columns.tag'), renderCell: (a) => <Text type="label">{a.assetTag}</Text> },
+    { key: 'tag', header: t('list.columns.tag'), renderCell: (a) => <RecordLink asset={a} /> },
     { key: 'device', header: t('list.columns.device'), renderCell: device },
     { key: 'status', header: t('list.columns.status'), renderCell: (a) => <AssetStatusBadge status={a.status} /> },
     { key: 'location', header: t('list.columns.location'), renderCell: (a) => a.locationName },
     { key: 'holder', header: t('list.columns.holder'), renderCell: (a) => a.assignedUserName ?? tc('none') },
-    { key: 'actions', header: t('list.columns.actions'), renderCell: (a) => <OpenLink asset={a} /> },
   ];
 
   const renderCard = (a: AssetItem) => (
@@ -83,16 +81,13 @@ export function AssetsPage() {
       <HStack gap={2} hAlign="between" vAlign="start">
         <StackItem size="fill">
           <VStack gap={0}>
-            <Text type="label" wordBreak="break-word">
-              {a.assetTag}
-            </Text>
+            <RecordLink asset={a} />
             <Text type="supporting">{device(a)}</Text>
             <Text type="supporting">{a.assignedUserName ?? a.locationName}</Text>
           </VStack>
         </StackItem>
         <StackItem><AssetStatusBadge status={a.status} /></StackItem>
       </HStack>
-      <OpenLink asset={a} />
     </VStack>
   );
 
