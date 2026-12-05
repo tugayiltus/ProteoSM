@@ -6,10 +6,11 @@ import type { Locator, Page } from '@playwright/test';
  * desktop screen only.
  */
 
-export type GuideRole = 'employee' | 'it' | 'approver' | 'admin';
+/** A signed-in seed role, or `guest` for the sign-in screens, which the run takes without signing in. */
+export type GuideRole = 'guest' | 'employee' | 'it' | 'approver' | 'admin';
 
-/** Seed accounts (backend Features/Pilot): the first account of each role. */
-export const ROLE_EMAILS: Record<GuideRole, string> = {
+/** Seed accounts (backend Features/Pilot): the first account of each signed-in role. */
+export const ROLE_EMAILS: Record<Exclude<GuideRole, 'guest'>, string> = {
   employee: 'personel01@pilot.example.com',
   it: 'it01@pilot.example.com',
   approver: 'onay01@pilot.example.com',
@@ -50,6 +51,11 @@ const openFirst =
 
 /** Opens the first record of the list on the page. */
 const openFirstRecord = openFirst(recordLinks);
+/** Opens the first device of the list, then its label print page ("Etiketi yazdır"). */
+const openLabel = async (page: Page): Promise<void> => {
+  await openFirstRecord(page);
+  await openFirst((p) => p.getByRole('link', { name: 'Etiketi yazdır' }))(page);
+};
 const openFirstArticle = openFirst((page) => page.getByRole('list', { name: ARTICLE_LIST }).getByRole('link'));
 /** Opens the first linked incident on a problem page ("İlgili arızalar"). */
 const openFirstIncident = openFirst((page) => page.getByRole('link', { name: INCIDENT_LINK }));
@@ -186,6 +192,8 @@ const PILOT_CATEGORY = 'ProteoSM Pilot';
 
 export const MANIFEST: readonly GuideShot[] = [
   // getting-started
+  { id: 'login', role: 'guest', path: '/login' },
+  { id: 'forgot-password', role: 'guest', path: '/forgot-password' },
   { id: 'home', role: 'employee', path: '/' },
   { id: 'search', role: 'admin', path: '/workspace', setup: openSearch },
   { id: 'profile', role: 'employee', path: '/profile' },
@@ -300,6 +308,7 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'asset-detail', role: 'it', path: '/assets?status=assigned', setup: openFirstRecord },
   { id: 'asset-new', role: 'it', path: '/assets', setup: clickButton('Yeni cihaz') },
   { id: 'assets-import', role: 'it', path: '/assets/import' },
+  { id: 'asset-label', role: 'it', path: '/assets?status=assigned', setup: openLabel },
   // reports
   { id: 'reports-incidents', role: 'it', path: '/reports/incidents' },
   { id: 'reports-changes', role: 'admin', path: '/reports/changes' },

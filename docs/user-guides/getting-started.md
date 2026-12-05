@@ -33,6 +33,8 @@ Bağlantı sınırlı bir süre geçerlidir. Süresi dolduysa giriş ekranındak
 2. **E-posta** alanına iş e-posta adresinizi, **Şifre** alanına şifrenizi yazın.
 3. **Giriş yap** düğmesine basın.
 
+![Giriş ekranı](images/login-desktop.png)
+
 Art arda 5 hatalı denemede hesabınız 15 dakika kilitlenir. 15 dakika bekleyip tekrar deneyin.
 
 ## İlk girişte şifre değiştirme
@@ -50,6 +52,8 @@ Geçici şifre ile girdiyseniz **Şifre değiştir** ekranı açılır ve "İlk 
 1. **Giriş yap** ekranında **Şifremi unuttum** bağlantısına basın.
 2. **E-posta** alanına adresinizi yazın ve **Bağlantı iste** düğmesine basın.
 3. E-posta kutunuza gelen bağlantıyı açın ve **Şifre belirle** ekranında yeni şifrenizi kaydedin.
+
+![Şifremi unuttum ekranı](images/forgot-password-desktop.png)
 
 Ekranda her zaman aynı mesaj görünür; bu, adresin kayıtlı olup olmadığını başkalarının öğrenmesini engeller. E-posta gelmezse istenmeyen e-posta klasörüne bakın, yine yoksa yöneticinize başvurun.
 
@@ -80,6 +84,10 @@ Masaüstünde menü ekranın solunda her zaman açıktır. Menü rolünüze gör
 Menünün altındaki düğmeyle (**Menüyü daralt**) menüyü yalnızca simgelere indirebilirsiniz.
 
 Yöneticiler üst çubukta **Yönetim** bağlantısını görür. Yönetim ayrı bir sayfa olarak açılır; kaydetmediğiniz bir form varsa tarayıcı çıkmadan önce sorar. Yönetim ekranlarından uygulamaya **Uygulamaya dön** bağlantısıyla geri dönülür.
+
+## Bağlantılar
+
+Altı çizili yazılar bağlantıdır. Listelerde kaydı açmak için kayıt numarasına, demirbaş numarasına veya ada basın; ayrı bir açma düğmesi yoktur. Kayıt sayfalarındaki bağlı kayıtlar ve rapor rakamları da aynı şekilde ilgili kayda veya listeye gider. Açma yetkiniz olmayan kayıtlar düz yazı olarak görünür.
 
 ## Sayfa yolu
 
