@@ -34,9 +34,10 @@ RUN apt-get update \
  && chmod 0700 /data/keys
 COPY --from=dotnet-build /out/api ./
 COPY --from=frontend-build /src/frontend/dist ./wwwroot
+COPY deploy/docker/trust-ca.sh /usr/local/bin/trust-ca
 USER $APP_UID
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "ProteoSM.Api.dll"]
+ENTRYPOINT ["trust-ca", "dotnet", "ProteoSM.Api.dll"]
 
 # The Worker references Infrastructure, which uses ASP.NET Core Data Protection, so it needs the ASP.NET runtime too.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS worker
@@ -53,8 +54,9 @@ RUN apt-get update \
  && chown -R "$APP_UID" /data \
  && chmod 0700 /data/keys
 COPY --from=dotnet-build /out/worker ./
+COPY deploy/docker/trust-ca.sh /usr/local/bin/trust-ca
 USER $APP_UID
-ENTRYPOINT ["dotnet", "ProteoSM.Worker.dll"]
+ENTRYPOINT ["trust-ca", "dotnet", "ProteoSM.Worker.dll"]
 
 # Backup and restore services (ADR-0025, ADR-0057): PostgreSQL client tools plus age (encryption) and rclone (S3 and SFTP
 # copies off the server). The scripts stay in deploy/backup/, mounted read-only by compose.

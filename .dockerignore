@@ -10,6 +10,8 @@ frontend/playwright-report/
 frontend/e2e-logs/
 tmp/
 deploy/
+# Image entrypoint (ADR-0059); the rest of deploy/ holds secrets and host data.
+!deploy/docker/trust-ca.sh
 docs/
 .git/
 .github/

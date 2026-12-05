@@ -80,6 +80,14 @@ chmod 600 deploy/certs/proteosm.key
 Şirket sertifikası olmayan bir deneme sunucusunda: `tools/gen-self-signed-cert.sh <sunucu adı>`. Tarayıcı bu
 sertifika için uyarı gösterir.
 
+### Şirketin kendi sertifika kuruluşu (iç CA)
+
+Posta sunucusu (SMTP, IMAP) veya etki alanı denetleyicisi (LDAPS) şirketin kendi sertifika kuruluşundan
+sertifika kullanıyorsa, bu kuruluşun kök sertifikasını (varsa ara sertifikalarla birlikte) tek bir PEM
+dosyası olarak `deploy/trusted-ca/` klasörüne `trusted-ca.pem` adıyla koyun. Uygulama açılışta bu dosyayı
+okur ve günlüğe `trust-ca: trusting N certificate(s)` yazar. Tüm sunucular herkese açık bir kuruluştan
+sertifika kullanıyorsa bu adımı atlayın.
+
 ## 5. Kurulumu başlatma
 
 ```bash
@@ -202,7 +210,7 @@ Geri yükleme adımları: [Operatör el kitabı, Restore](operations.md#restore)
 | `tools/deploy.sh` hata verdi | Betik ekrana nedeni ve geri alma komutunu yazar. Günlükler: `tools/compose.sh logs migrate api`. |
 | Site açılmıyor | `tools/compose.sh ps` ile servislerin durumu; `tools/compose.sh logs nginx api`. Sertifika dosya adlarını kontrol edin. |
 | E-posta gitmiyor | **E-posta teslimatları** sayfası ve `tools/compose.sh logs worker`. SMTP değerlerini düzeltip `tools/compose.sh up -d` çalıştırın. |
-| Test maili "Güvenli bağlantı kurulamadı" diyor, güvenlik seçeneği ve port doğru | Posta sunucusunun sertifikası şirketin kendi sertifika kuruluşundan (iç CA) geliyorsa iki şey gerekir: uygulama bu kuruluşa güvenmeli ve sertifikada yazan iptal listesi (CRL) adresine sunucudan ulaşılabilmeli. Uygulama sertifikanın iptal edilip edilmediğini her bağlantıda kontrol eder; adrese ulaşamazsa bağlantıyı reddeder. |
+| Test maili "Güvenli bağlantı kurulamadı" diyor, güvenlik seçeneği ve port doğru | Posta sunucusunun sertifikası şirketin kendi sertifika kuruluşundan (iç CA) geliyorsa iki şey gerekir: kök sertifika `deploy/trusted-ca/` klasöründe olmalı (bölüm 4) ve sertifikada yazan iptal listesi (CRL) adresine sunucudan ulaşılabilmeli. Uygulama sertifikanın iptal edilip edilmediğini her bağlantıda kontrol eder; adrese ulaşamazsa bağlantıyı reddeder. |
 | Yedek hatası | **Sistem** sayfasındaki hata metni ve `tools/compose.sh logs backup`. |
 
 `deploy/.env` değiştirildikten sonra her zaman `tools/compose.sh up -d` çalıştırın.

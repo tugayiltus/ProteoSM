@@ -1,7 +1,7 @@
 # ADR-0059: Trust an Internal Certificate Authority for Outbound TLS
 
 **Date**: 2026-12-05
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Tugay İLTUŞ
 
 ## Context
@@ -22,16 +22,20 @@ extra root without code changes.
 
 ## Decision
 
-- An optional file `trusted-ca.pem` in the `deploy/certs` folder holds one or more PEM CA certificates.
-- `deploy/compose.yaml` mounts `deploy/certs` read-only into `migrate`, `api` and `worker`.
-- A small entrypoint in the API and Worker images checks for the file at start. When it exists, the
-  entrypoint writes a bundle of `/etc/ssl/certs/ca-certificates.crt` plus the file into a temporary
-  folder the non-root user can write, sets `SSL_CERT_FILE` to it, and starts the application. When
-  the file does not exist, nothing changes.
+- An optional file `trusted-ca.pem` in its own folder `deploy/trusted-ca` holds one or more PEM CA
+  certificates. The folder is separate from `deploy/certs`, because that folder holds the nginx private
+  key, which the API and Worker must not see.
+- `deploy/compose.yaml` mounts `deploy/trusted-ca` read-only at `/trusted-ca` into `migrate`, `api` and
+  `worker`.
+- The entrypoint `deploy/docker/trust-ca.sh` of the API and Worker images checks for the file at start.
+  When it exists, the entrypoint writes a bundle of `/etc/ssl/certs/ca-certificates.crt` plus the file
+  into a temporary folder the non-root user can write, sets `SSL_CERT_FILE` to it, logs the number of
+  added certificates, and starts the application. A file without a PEM certificate stops the container
+  with a clear message. Without the file, nothing changes.
 - Certificate revocation checks stay on. The installation guide states that the CRL address must be
   reachable (commit `fdd67787`).
-- `docs/installation-guide.md` and `docs/operations.md` describe the file. `tools/deploy.sh` prints
-  the subject of each added root, so the operator sees what the containers trust.
+- `docs/installation-guide.md` and `docs/operations.md` describe the file. The container log line
+  `trust-ca: trusting N certificate(s)` shows that it was read.
 
 ## Alternatives Considered
 
@@ -64,7 +68,10 @@ extra root without code changes.
 - An added root is trusted for every outbound connection, not only for the internal servers.
 
 ### Risks
-- A wrong or expired file breaks every outbound TLS call. Mitigation: the entrypoint validates the
-  PEM file and stops with a clear message, and `tools/deploy.sh` waits for health as before.
-- Future .NET versions could stop reading `SSL_CERT_FILE`. Mitigation: an image smoke test
-  (`tools/ci-image-smoke.sh`) connects to a TLS server signed by a test CA.
+- A wrong file stops the API and Worker. Mitigation: the entrypoint names the file in its message, and
+  `tools/deploy.sh` waits for health as before. An expired root breaks only the connections to servers
+  it signed.
+- Future .NET versions could stop reading `SSL_CERT_FILE`. Mitigation: the image smoke test
+  (`tools/ci-image-smoke.sh`) adds a throw-away CA and checks that the API and Worker processes run with
+  it in `SSL_CERT_FILE`. The live simulation showed that .NET reads the variable; a .NET upgrade that
+  changes this needs the same simulation again.

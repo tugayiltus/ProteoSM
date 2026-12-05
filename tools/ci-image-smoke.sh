@@ -18,6 +18,9 @@ readonly TEMP_PASSWORD_PREFIX="Temporary password (shown once): "
 readonly HEALTH_PATH="/api/v1/health"
 readonly HEALTH_OK='"status":"ok"'
 readonly IMAGES=(proteosm-api proteosm-worker)
+readonly TRUSTED_CA_FILE="deploy/trusted-ca/trusted-ca.pem"
+readonly TRUSTED_CA_LOG="trust-ca: trusting"
+readonly APP_SERVICES=(api worker)
 export PROTEOSM_VERSION="${PROTEOSM_VERSION:-latest}"
 
 # Under the repository (git-ignored tmp/): Docker on macOS (Colima) shares only the home folder with containers.
@@ -26,8 +29,11 @@ work="$(mktemp -d "$PWD/tmp/image-smoke.XXXXXX")"
 
 stack() { COMPOSE_PROJECT_NAME="$PROJECT" PROTEOSM_ENV_FILE="$work/smoke.env" tools/compose.sh "$@"; }
 
+created_trusted_ca=false
+
 teardown() {
   stack down -v --remove-orphans >/dev/null 2>&1 || true
+  if [[ "$created_trusted_ca" == true ]]; then rm -f "$TRUSTED_CA_FILE"; fi
   rm -rf "$work"
 }
 trap teardown EXIT
@@ -49,6 +55,13 @@ sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=smoke-$(openssl rand -hex 12)/
     -e "s/^EMAIL_MODE=.*/EMAIL_MODE=Pickup/" \
     -e "s/^BACKUP_HOST_DIR=.*/BACKUP_HOST_DIR=/" \
     deploy/.env.example > "$work/smoke.env"
+
+# A throw-away internal CA proves the entrypoint adds it to the trusted roots (ADR-0059).
+if [[ ! -f "$TRUSTED_CA_FILE" ]]; then
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=ProteoSM Smoke CA" \
+    -keyout "$work/smoke-ca.key" -out "$TRUSTED_CA_FILE" 2>/dev/null
+  created_trusted_ca=true
+fi
 
 echo "== Image $PROTEOSM_VERSION"
 stack up -d --wait postgres >/dev/null || fail "postgres did not start"
@@ -72,6 +85,15 @@ for ((second = 0; second < READY_TIMEOUT_SECONDS; second++)); do
 done
 [[ "$healthy" == true ]] || fail "$HEALTH_PATH was not ok through nginx after $READY_TIMEOUT_SECONDS s"
 healthy_seconds=$((SECONDS - start_started))
+
+echo "== Internal CA"
+for service in "${APP_SERVICES[@]}"; do
+  logs="$(stack logs --no-color "$service" 2>/dev/null)"
+  grep -qF "$TRUSTED_CA_LOG" <<<"$logs" || fail "$service did not report the internal CA"
+  bundle="$(stack exec -T "$service" cat /proc/1/environ | tr '\0' '\n' | sed -n 's/^SSL_CERT_FILE=//p')"
+  [[ -n "$bundle" ]] || fail "$service runs without SSL_CERT_FILE"
+  stack exec -T "$service" grep -qF "$(sed -n 2p "$TRUSTED_CA_FILE")" "$bundle" || fail "$service bundle lacks the internal CA"
+done
 
 echo "== Sign-in and Worker"
 setup="$(stack run --rm -T api setup-admin --email "$ADMIN_EMAIL" --first-name Smoke --last-name Admin 2>/dev/null)" \

@@ -28,6 +28,8 @@ tmp/
 # Deployment secrets and data (deploy/.env.example and deploy/certs/.gitkeep are tracked)
 deploy/certs/*
 !deploy/certs/.gitkeep
+deploy/trusted-ca/*
+!deploy/trusted-ca/README.md
 deploy/backups/
 deploy/restore-source/
 # Image tag of the running stack, written by tools/deploy.sh

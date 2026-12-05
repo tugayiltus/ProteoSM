@@ -51,6 +51,7 @@ services:
     volumes:
       - files:/data/files
       - keys:/data/keys
+      - ./trusted-ca:/trusted-ca:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,6 +65,7 @@ services:
     volumes:
       - files:/data/files
       - keys:/data/keys
+      - ./trusted-ca:/trusted-ca:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -81,6 +83,7 @@ services:
     volumes:
       - files:/data/files
       - keys:/data/keys
+      - ./trusted-ca:/trusted-ca:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

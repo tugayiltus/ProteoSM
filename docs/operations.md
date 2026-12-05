@@ -276,6 +276,10 @@ The password lives only in `deploy/.env` and the container environment; it is ne
 
 Replace `deploy/certs/proteosm.crt` and `deploy/certs/proteosm.key`, then `tools/compose.sh restart nginx`.
 
+### Internal certificate authority
+
+Mail servers or domain controllers signed by the company's own CA need its root (and intermediates) as one PEM file `trusted-ca.pem` in `deploy/trusted-ca/` (ADR-0059). After adding, changing or removing it, run `tools/compose.sh up -d --force-recreate api worker`, then check `tools/compose.sh logs api worker` for `trust-ca: trusting N certificate(s)`. A file without a PEM certificate stops both containers with a message that names it. MailKit checks revocation, so the CRL address in the server certificate must be reachable from the host.
+
 ## Data Protection keys
 
 - The key ring is the folder `/data/keys` in the `keys` volume, shared by `api` and `worker` (`DataProtection:KeysPath`), mode 0700, owned by the `app` user. Outside Development the hosts refuse to start when the setting is empty or the folder is not writable.
