@@ -5,7 +5,9 @@ x-app-environment: &app-environment
   ASPNETCORE_ENVIRONMENT: Production
   DOTNET_ENVIRONMENT: Production
   TZ: ${TZ:-Europe/Istanbul}
-  ConnectionStrings__Default: Host=postgres;Database=proteosm;Username=proteosm;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+  # Per process (api, worker): two full pools stay under PostgreSQL's 100 connections, so a peak waits for a free
+  # connection instead of failing with 53300 (docs/release/capacity.md).
+  ConnectionStrings__Default: Host=postgres;Database=proteosm;Username=proteosm;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env};Maximum Pool Size=${DB_POOL_SIZE:-40}
   App__PublicBaseUrl: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in deploy/.env}
   App__TimeZone: ${APP_TIME_ZONE:-Europe/Istanbul}
   Http__KnownProxyNetworks__0: ${PROTEOSM_SUBNET:-172.28.0.0/24}

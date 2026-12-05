@@ -11,7 +11,7 @@
 #
 # Environment: LOAD_PASSWORD (required; never stored), LOAD_PILOT_USERS (default 100), LOAD_LEVELS (default 1,2,5),
 # LOAD_LEVEL_SECONDS (default 60), LOAD_BURST (default 50), LOAD_DRAIN_TIMEOUT_SECONDS (default 600),
-# PROTEOSM_DB_HOST / PROTEOSM_DB_NAME / PROTEOSM_DB_USER.
+# PROTEOSM_DB_HOST / PROTEOSM_DB_NAME / PROTEOSM_DB_USER, LOAD_DB_POOL_SIZE (default 40, as DB_POOL_SIZE in deploy/compose.yaml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -95,7 +95,8 @@ mkdir -p "$LOG_DIR"
 dotnet build backend/src/ProteoSM.Api -c Release --nologo -v quiet
 dotnet build backend/src/ProteoSM.Worker -c Release --nologo -v quiet
 
-export ConnectionStrings__Default="Host=$DB_HOST;Database=$DB_NAME;Username=$DB_USER"
+# Same pool limit per process as deploy/compose.yaml, so the run measures the production connection behaviour.
+export ConnectionStrings__Default="Host=$DB_HOST;Database=$DB_NAME;Username=$DB_USER;Maximum Pool Size=${LOAD_DB_POOL_SIZE:-40}"
 export ASPNETCORE_ENVIRONMENT="Development"
 export DOTNET_ENVIRONMENT="Development"
 export Files__RootPath="$temp_dir/files"

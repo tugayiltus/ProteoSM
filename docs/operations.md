@@ -46,6 +46,7 @@ Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `
    |---|---|
    | `PROTEOSM_DEPLOYMENT` | Unset on a production host. `pilot` only on a pilot or test host: it allows `tools/seed-pilot.sh --compose` (see Pilot data). |
    | `POSTGRES_PASSWORD` | Password of the `proteosm` database user. Long random value. |
+   | `DB_POOL_SIZE` | Optional, default 40. Most database connections each of `api` and `worker` opens; both together must stay under PostgreSQL's 100 (`max_connections`), so a load peak waits for a free connection instead of failing. |
    | `PUBLIC_BASE_URL` | Absolute `https://` address users open; used for links in email (`App:PublicBaseUrl`). |
    | `HTTP_PORT`, `HTTPS_PORT` | Host ports of nginx (80, 443). |
    | `TZ`, `APP_TIME_ZONE` | Container clock (backup schedule) and business time zone (`App:TimeZone`); default `Europe/Istanbul`. |
