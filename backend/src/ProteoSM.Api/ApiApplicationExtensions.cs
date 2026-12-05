@@ -28,6 +28,7 @@ internal static class ApiApplicationExtensions
 
     public static WebApplication UseApiPipeline(this WebApplication app)
     {
+        app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseExceptionHandler();
         app.UseMiddleware<CorrelationIdMiddleware>();
         if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(TestingEnvironment))

@@ -63,3 +63,4 @@ Template: `~/.claude/templates/adr-template.md`. File names: `NNNN-kebab-case-ti
 | [0057](0057-offsite-backup.md) | Encrypted Off-Server Backup Copies with Alerting | accepted | 2026-12-04 |
 | [0058](0058-one-product-name.md) | One Product Name, No Former-Name Compatibility | accepted | 2026-12-04 |
 | [0059](0059-trusted-internal-ca.md) | Trust an Internal Certificate Authority for Outbound TLS | accepted | 2026-12-05 |
+| [0060](0060-browser-security-headers.md) | Browser Security Headers from the API | accepted | 2026-12-05 |
