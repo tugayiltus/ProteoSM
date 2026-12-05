@@ -31,6 +31,9 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.SecurityStamp).HasMaxLength(User.SecurityStampMaxLength).IsRequired();
 
         builder.HasIndex(u => u.NormalizedEmail).IsUnique();
+
+        // Substring search on names (LIKE '%x%') in the user list and the assignee picker.
+        builder.HasIndex(u => u.SearchName, "ix_users_search_name_trgm").HasMethod(TrigramIndex.Method).HasOperators(TrigramIndex.Operators);
         builder.HasIndex(u => u.EntraObjectId).IsUnique().HasFilter("entra_object_id IS NOT NULL");
         builder.HasIndex(u => u.LdapObjectGuid).IsUnique().HasFilter("ldap_object_guid IS NOT NULL");
         builder.Property(u => u.EntraObjectId).HasMaxLength(AuthSettings.TextMaxLength);

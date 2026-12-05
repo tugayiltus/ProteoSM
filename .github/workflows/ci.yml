@@ -64,6 +64,9 @@ jobs:
       - name: Lint
         run: tools/lint.sh
 
+      - name: API contract
+        run: tools/check-api-types.sh
+
       - name: Test
         run: tools/test.sh
 

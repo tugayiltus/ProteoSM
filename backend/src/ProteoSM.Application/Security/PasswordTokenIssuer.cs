@@ -30,14 +30,37 @@ public sealed class PasswordTokenIssuer(
     public async Task<string> IssueAsync(Guid userId, PasswordTokenPurpose purpose, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
+        await VoidUnusedAsync([userId], purpose, now, cancellationToken);
+        return Issue(userId, purpose, now);
+    }
+
+    /// <summary>
+    /// <see cref="IssueAsync"/> for many users: one query voids their unused tokens, then each user gets a link.
+    /// Adds to the caller's unit of work; the caller saves once.
+    /// </summary>
+    public async Task IssueManyAsync(IReadOnlyCollection<Guid> userIds, PasswordTokenPurpose purpose, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        await VoidUnusedAsync(userIds, purpose, now, cancellationToken);
+        foreach (var userId in userIds)
+        {
+            Issue(userId, purpose, now);
+        }
+    }
+
+    private async Task VoidUnusedAsync(IReadOnlyCollection<Guid> userIds, PasswordTokenPurpose purpose, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         var unused = await db.PasswordTokens
-            .Where(t => t.UserId == userId && t.Purpose == purpose && t.UsedAt == null)
+            .Where(t => userIds.Contains(t.UserId) && t.Purpose == purpose && t.UsedAt == null)
             .ToListAsync(cancellationToken);
         foreach (var previous in unused)
         {
             previous.Void(now);
         }
+    }
 
+    private string Issue(Guid userId, PasswordTokenPurpose purpose, DateTimeOffset now)
+    {
         var rawToken = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes));
         var token = PasswordToken.Issue(userId, purpose, Hash(rawToken), now);
         db.PasswordTokens.Add(token);

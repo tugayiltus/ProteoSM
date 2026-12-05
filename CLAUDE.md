@@ -24,6 +24,7 @@ Run through `tools/` scripts.
 - `tools/e2e.sh` — Playwright E2E on a fresh `proteosm_e2e` database per viewport; refuses to start while `tools/run.sh` holds ports 5311/5312 (stop the dev services first). Also starts the Worker (`Email:Mode=Pickup` into a per-run temp folder, 2 s job intervals; E2E-only env overrides). Tests seed their data through the admin API (`frontend/e2e/world.ts`).
 - `tools/ui-qa.sh` — browser QA sweep on a fresh E2E database: every screen in light/dark, phone and desktop, into `tmp/ui-qa/` (contact sheets + `problems.txt` for overflow/console errors); stops and restarts the dev services.
 - `tools/gen-api-types.sh` — regenerate OpenAPI JSON and `schema.d.ts` after API contract changes.
+- `tools/check-api-types.sh` — CI step "API contract": fails when the committed OpenAPI JSON or `schema.d.ts` differ from the generated ones.
 - `tools/build.sh` — lint + tests, then Release build + frontend build with chunk sizes.
 - `tools/docker-build.sh` — build `proteosm-api`/`proteosm-worker` images (tags: Git short hash, `latest`).
 - `tools/deploy.sh [--skip-gates]` — gates, images, compose up, wait for health through nginx.

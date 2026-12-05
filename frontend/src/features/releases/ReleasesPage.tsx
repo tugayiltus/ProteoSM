@@ -27,7 +27,6 @@ import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
 import { releasePath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
-import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { WindowText } from '../changes/WindowText';
 import { useReferenceTeams } from '../tickets/api';
 
@@ -40,12 +39,12 @@ const SKELETON_ROWS = 5;
 const SEARCH_DEBOUNCE_MS = 300;
 const FILTER_KEYS = ['status', 'team'] as const;
 
-function OpenLink({ release }: { release: ReleaseListItem }) {
-  const { t } = useTranslation('releases');
+/** Links the record from its number; the list has no separate open action. */
+function RecordLink({ release }: { release: ReleaseListItem }) {
   const location = useLocation();
   return (
-    <StateLink href={releasePath(release.number)} state={linkState(location)} label={recordActionLabel(t('list.open'), release.number)}>
-      {t('list.open')}
+    <StateLink href={releasePath(release.number)} state={linkState(location)}>
+      {release.number}
     </StateLink>
   );
 }
@@ -61,25 +60,23 @@ export function ReleasesPage() {
   const status = RELEASE_STATUSES.find((value) => value === list.filters.status);
   const releases = useReleases({ search, status, teamId: list.filters.team, page: list.page, pageSize: PAGE_SIZE });
   const columns: DataColumn<ReleaseListItem>[] = [
-    { key: 'number', header: t('columns.number'), renderCell: (x) => x.number },
+    { key: 'number', header: t('columns.number'), renderCell: (x) => <RecordLink release={x} /> },
     { key: 'title', header: t('columns.title'), renderCell: (x) => <Text type="label">{x.title}</Text> },
     { key: 'status', header: t('columns.status'), renderCell: (x) => <ReleaseStatusBadge status={x.status} /> },
     { key: 'team', header: t('columns.team'), renderCell: (x) => x.ownerTeamName },
     { key: 'window', header: t('columns.window'), renderCell: (x) => <WindowText start={x.windowStart} end={x.windowEnd} /> },
     { key: 'changes', header: t('columns.changes'), renderCell: (x) => x.changeCount },
-    { key: 'open', header: '', renderCell: (x) => <OpenLink release={x} /> },
   ];
   const renderCard = (x: ReleaseListItem) => (
     <VStack gap={2}>
       <HStack gap={2} hAlign="between" vAlign="start">
-        <Text type="supporting">{x.number}</Text>
+        <RecordLink release={x} />
         <ReleaseStatusBadge status={x.status} />
       </HStack>
       <Text type="label" wordBreak="break-word">
         {x.title}
       </Text>
       <Text type="supporting">{t('list.cardMeta', { team: x.ownerTeamName, count: x.changeCount })}</Text>
-      <OpenLink release={x} />
     </VStack>
   );
   return (

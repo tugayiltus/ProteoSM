@@ -5,7 +5,6 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 // Astryx layers: reset, components, theme tokens (ADR-0027).
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
-import '@astryxdesign/theme-neutral/theme.css';
 // Self-hosted Figtree (theme font) instead of the theme's Google Fonts import: no outside request.
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/500.css';

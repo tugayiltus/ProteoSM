@@ -116,7 +116,8 @@
   "attachments": {
     "too_large": "Her dosya en fazla 10 MB olabilir.",
     "too_many": "Bir seferde en fazla 5 dosya eklenebilir.",
-    "type_not_allowed": "Yalnızca PDF, PNG, JPEG, TXT ve CSV dosyaları eklenebilir."
+    "type_not_allowed": "Yalnızca PDF, PNG, JPEG, TXT ve CSV dosyaları eklenebilir.",
+    "scan_unavailable": "Dosyalar şu anda virüs taramasından geçirilemiyor. Biraz sonra tekrar deneyin; sürerse IT ekibine bildirin."
   },
   "email_templates": {
     "unknown_variable": "Bu değişken tanımlı değil.",

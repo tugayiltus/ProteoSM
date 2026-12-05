@@ -59,7 +59,6 @@
     "all": "Tümü",
     "new": "Yeni değişiklik",
     "empty": "Henüz değişiklik yok.",
-    "open": "Aç",
     "columns": {
       "number": "Numara",
       "title": "Başlık",
@@ -89,8 +88,6 @@
     "risk": "Risk",
     "impact": "Etki",
     "window": "Bakım penceresi",
-    "windowFrom": "Başlangıç",
-    "windowTo": "Bitiş",
     "implementationPlan": "Uygulama planı",
     "verificationPlan": "Doğrulama planı",
     "backoutPlan": "Geri dönüş planı",
@@ -110,7 +107,6 @@
     "removeAsset": "Çıkar",
     "noTimeline": "Henüz kayıt yok.",
     "noWindow": "Pencere belirlenmedi",
-    "notPlanned": "Belirlenmedi",
     "release": "Sürüm"
   },
   "summary": {
@@ -144,7 +140,6 @@
   "tasks": {
     "add": "Görev ekle",
     "empty": "Bu aşamada görev yok.",
-    "open": "Aç",
     "caption": "{{phase}} aşaması görevleri",
     "assignee": "Atanan",
     "unassigned": "Atanmamış"

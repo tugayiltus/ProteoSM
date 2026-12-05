@@ -33,7 +33,7 @@ internal sealed class InboundMessageConfiguration : IEntityTypeConfiguration<Inb
 {
     public void Configure(EntityTypeBuilder<InboundMessage> builder)
     {
-        builder.ToTable("inbound_messages");
+        builder.ToTable("inbound_messages", table => table.HasCheckConstraint("ck_inbound_messages_status", SnakeCaseEnumConversion<InboundMessageStatus>.CheckSql("status")));
         builder.HasKey(m => m.Id);
         builder.Property(m => m.Id).ValueGeneratedNever();
         builder.Property(m => m.Version).IsRowVersion();

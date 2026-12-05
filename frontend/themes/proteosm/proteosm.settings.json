@@ -1,0 +1,14 @@
+{
+  "name": "proteosm",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "text-decoration",
+      "value": "underline",
+      "source": "property",
+      "on": "link"
+    }
+  ],
+  "lifted": []
+}

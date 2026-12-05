@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
+using ProteoSM.Application.Common;
 using ProteoSM.Application.Features.Organization;
 using ProteoSM.Domain.Catalog;
 using ProteoSM.Domain.Common;
@@ -111,7 +112,7 @@ public sealed class SearchReferenceUsersHandler(IAppDbContext db)
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var key = TurkishText.ToSearchKey(query.Search);
-            users = users.Where(u => u.SearchName.Contains(key));
+            users = users.Where(u => EF.Functions.Like(u.SearchName, LikePattern.Containing(key), LikePattern.EscapeText));
         }
 
         return await users.OrderBy(u => u.SearchName).Take(MaxResults)

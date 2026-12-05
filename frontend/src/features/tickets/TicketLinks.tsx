@@ -18,9 +18,10 @@ import { ActionDialog } from '../../shared/feedback/ActionDialog';
 import { FormAlert } from '../../shared/feedback/FormAlert';
 import { useDebouncedValue } from '../../shared/lib/useDebouncedValue';
 import { SectionCard } from '../../shared/page/SectionCard';
-import { ticketPath } from '../../shared/routes';
+import { assetPath, ticketPath } from '../../shared/routes';
 import { recordActionLabel } from '../../shared/ui/recordActionLabel';
 import { useAssets, useMyAssets } from '../assets/api';
+import { isItStaffOrAdmin, useSession } from '../auth/session';
 
 import { useCreateRelatedRequest, useLinkAsset, useReferenceRequestTypes, useTicketAssets, useUnlinkAsset, type TicketDetail } from './api';
 import { TicketStatusBadge } from './TicketBadges';
@@ -99,6 +100,7 @@ export function TicketLinks({ ticket, isRequester }: { ticket: TicketDetail; isR
   const { t } = useTranslation('tickets');
   const assets = useTicketAssets(ticket.number);
   const unlink = useUnlinkAsset(ticket.number);
+  const canOpenAssets = isItStaffOrAdmin(useSession().role);
   const [dialog, setDialog] = useState<'asset' | 'related' | null>(null);
   const open = ticket.status !== 'completed' && ticket.status !== 'cancelled';
 
@@ -121,7 +123,13 @@ export function TicketLinks({ ticket, isRequester }: { ticket: TicketDetail; isR
             {linkedAssets.map((asset) => (
               <ListItem
                 key={asset.assetId}
-                label={[asset.assetTag, `${asset.brand} ${asset.model}`].join(LABEL_SEPARATOR)}
+                label={
+                  canOpenAssets ? (
+                    <Link href={assetPath(asset.assetId)}>{[asset.assetTag, `${asset.brand} ${asset.model}`].join(LABEL_SEPARATOR)}</Link>
+                  ) : (
+                    [asset.assetTag, `${asset.brand} ${asset.model}`].join(LABEL_SEPARATOR)
+                  )
+                }
                 endContent={
                   ticket.canWork &&
                   open && <Button label={t('actions.unlinkAsset')} aria-label={recordActionLabel(t('actions.unlinkAsset'), asset.assetTag)} variant="ghost" onClick={() => unlink.mutate(asset.assetId)} />

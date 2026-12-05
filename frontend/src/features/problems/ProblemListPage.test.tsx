@@ -69,7 +69,7 @@ describe('ProblemListPage', () => {
     mockApi(problemRoutes(PROBLEM, { 'GET /api/v1/problems': { status: 200, body: PAGE } }) as never);
     renderRoute('/problems');
 
-    const link = await screen.findByRole('link', { name: `Aç ${PROBLEM.number}` });
+    const link = await screen.findByRole('link', { name: PROBLEM.number });
     expect(link).toHaveAttribute('href', `/problems/${PROBLEM.number}`);
     expect(within(screen.getByRole('table', { name: 'Problem listesi' })).getByRole('cell', { name: '3' })).toBeInTheDocument();
   });

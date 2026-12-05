@@ -38,7 +38,7 @@ describe('releases', () => {
   it('lists releases and sends the filters', async () => {
     const api = mockApi(routes());
     const { user } = renderRoute('/releases');
-    expect(await screen.findByRole('link', { name: `Aç ${NUMBER}` })).toHaveAttribute('href', `/releases/${NUMBER}`);
+    expect(await screen.findByRole('link', { name: NUMBER })).toHaveAttribute('href', `/releases/${NUMBER}`);
     await chooseOption(user, 'Durum', 'Sürüyor');
     await waitFor(() => expect(api.calls.some((c) => new URL(c.url).searchParams.get('status') === 'in_progress')).toBe(true));
   });

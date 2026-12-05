@@ -7,10 +7,10 @@ import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import trTR from '@astryxdesign/core/locales/tr-TR.generated.js';
 import { Theme } from '@astryxdesign/core/theme';
-import { neutralTheme } from '@astryxdesign/theme-neutral/built';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { defaultThemeSlug, themes } from '../../astryx-themes';
 import { AreaLink } from '../navigation/AreaLink';
 
 import { useColorMode } from './colorMode';
@@ -31,7 +31,9 @@ const ASTRYX_TEXT_KEYS = {
 } as const;
 
 /**
- * Astryx context for the app (ADR-0027). The theme mode follows the app color mode, so the header menu controls it.
+ * Astryx context for the app (ADR-0027). The app theme extends the neutral theme and underlines links,
+ * because the neutral link color alone does not set links apart from text.
+ * The theme mode follows the app color mode, so the header menu controls it.
  */
 export function AstryxProvider({ children }: { children: ReactNode }) {
   const { resolved } = useColorMode();
@@ -39,7 +41,7 @@ export function AstryxProvider({ children }: { children: ReactNode }) {
   const overrides = useMemo(() => ({ [ASTRYX_LOCALE]: Object.fromEntries(Object.entries(ASTRYX_TEXT_KEYS).map(([key, textKey]) => [key, t(textKey)])) }), [t]);
   return (
     <InternationalizationProvider locale={ASTRYX_LOCALE} messages={ASTRYX_MESSAGES} overrides={overrides}>
-      <Theme theme={neutralTheme} mode={resolved}>
+      <Theme theme={themes[defaultThemeSlug]} mode={resolved}>
         <LinkProvider component={AreaLink}>{children}</LinkProvider>
       </Theme>
     </InternationalizationProvider>

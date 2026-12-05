@@ -28,6 +28,9 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) :
             case DirectoryUnavailableException:
                 await ApiProblem.WriteAsync(context, StatusCodes.Status503ServiceUnavailable, ErrorCodes.AuthDirectoryUnavailable);
                 break;
+            case FileScanUnavailableException:
+                await ApiProblem.WriteAsync(context, StatusCodes.Status503ServiceUnavailable, ErrorCodes.AttachmentScanUnavailable);
+                break;
             case AuthenticationFailedException:
                 await ApiProblem.WriteAsync(context, StatusCodes.Status401Unauthorized, ErrorCodes.InvalidCredentials);
                 break;

@@ -42,7 +42,7 @@ describe('my tickets', () => {
     await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('status')).toBe('open'));
     await waitFor(() => expect(listCalls(api).some((c) => new URL(c.url).searchParams.get('status') === 'open')).toBe(true));
 
-    await user.click((await screen.findAllByRole('link', { name: new RegExp(`Aç.*${LIST_ITEM.number}`) }))[0] as HTMLElement);
+    await user.click((await screen.findAllByRole('link', { name: LIST_ITEM.number }))[0] as HTMLElement);
     await waitFor(() => expect(router.state.location.pathname).toBe(`/tickets/${INCIDENT.number}`));
     expect(await trail().findByRole('link', { name: 'Kayıtlarım' })).toHaveAttribute('href', '/tickets?status=open');
   });

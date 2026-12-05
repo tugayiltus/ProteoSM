@@ -47,7 +47,7 @@ export function FigureCard({ report, figure, filter }: FigureCardProps) {
       <article aria-labelledby={titleId} aria-describedby={view.headline !== null ? headlineId : undefined}>
         <VStack gap={2}>
           <Heading level={2} id={titleId}>
-            {!hasList ? title : <Link href={figureListHref(report, figure.metric, filter)}>{title}</Link>}
+            {!hasList ? title : <Link type="inherit" href={figureListHref(report, figure.metric, filter)}>{title}</Link>}
           </Heading>
           {view.headline !== null && (
             <Text type="display-3" color="accent" id={headlineId}>

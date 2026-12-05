@@ -9,7 +9,7 @@ internal sealed class AuthSettingsConfiguration : IEntityTypeConfiguration<AuthS
 {
     public void Configure(EntityTypeBuilder<AuthSettings> builder)
     {
-        builder.ToTable("auth_settings");
+        builder.ToTable("auth_settings", table => table.HasCheckConstraint("ck_auth_settings_method", SnakeCaseEnumConversion<LoginMethod>.CheckSql("method")));
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.Version).IsRowVersion();

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
+using ProteoSM.Application.Common;
 using ProteoSM.Application.Common.Paging;
 using ProteoSM.Domain.Common;
 
@@ -15,7 +16,7 @@ public sealed class ListTeamsHandler(IAppDbContext db)
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var key = TurkishText.ToSearchKey(query.Search);
-            teams = teams.Where(t => t.NormalizedName.Contains(key));
+            teams = teams.Where(t => EF.Functions.Like(t.NormalizedName, LikePattern.Containing(key), LikePattern.EscapeText));
         }
 
         if (query.IsActive is { } isActive)

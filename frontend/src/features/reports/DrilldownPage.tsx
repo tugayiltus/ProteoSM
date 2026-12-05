@@ -19,6 +19,7 @@ import { translateOr } from '../../shared/i18n/dynamic';
 import { formatDate, formatDateTime } from '../../shared/lib/format';
 import { readPageParam } from '../../shared/lib/pageParam';
 import { DataList, type DataColumn } from '../../shared/list/DataList';
+import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { PageHeader } from '../../shared/navigation/PageHeader';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { assetPath, changePath, licencePath, problemPath, reportPath, taskPath, ticketPath } from '../../shared/routes';
@@ -326,6 +327,7 @@ function Drilldown({ report, metric }: { report: ReportName; metric: string }) {
   const page = readPageParam(params.get(DRILL_PARAM.page));
   const bucketName = useBucketName(report, selection, filter);
   const backQuery = filterQuery(filter).toString();
+  useBreadcrumbLabel('reportList', metricLabel(metric));
 
   const changePage = (next: number) =>
     setParams((current) => {

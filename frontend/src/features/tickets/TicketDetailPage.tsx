@@ -18,6 +18,7 @@ import { formatDateTime } from '../../shared/lib/format';
 import { useIsPhone } from '../../shared/list/useIsPhone';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
 import { useReturnTo } from '../../shared/navigation/returnTo';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { RATE_PARAM, RATE_PARAM_ON, ROUTES } from '../../shared/routes';
 import { isItStaffOrAdmin, useSession } from '../auth/session';
@@ -119,7 +120,7 @@ function TicketDetail({ number }: { number: string }) {
     return <LoadingState />;
   }
   if (ticket.isError) {
-    return <ErrorState error={ticket.error} onRetry={() => void ticket.refetch()} />;
+    return <RecordLoadError routeId="ticketDetail" error={ticket.error} onRetry={() => void ticket.refetch()} />;
   }
   const item = ticket.data;
   const sla: SlaLoad = ticket.isRefetchError ? { status: 'error' } : { status: 'ready', sla: item.sla };

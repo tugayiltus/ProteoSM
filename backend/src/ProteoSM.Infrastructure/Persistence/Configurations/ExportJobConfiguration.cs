@@ -34,6 +34,9 @@ internal sealed class ExportJobConfiguration : IEntityTypeConfiguration<ExportJo
         builder.HasIndex(j => new { j.CreatedBy, j.CreatedAt });
         builder.HasIndex(j => j.Status);
 
+        // The claim scans only open rows; the plain status index grows with every finished export.
+        builder.HasIndex(j => j.Id).HasFilter("status IN ('pending', 'running')").HasDatabaseName("ix_export_jobs_open");
+
         builder.HasOne<User>().WithMany().HasForeignKey(j => j.CreatedBy).OnDelete(DeleteBehavior.Restrict);
     }
 }

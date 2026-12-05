@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import adminHtml from '../../../admin/index.html?raw';
 import indexHtml from '../../../index.html?raw';
+import colorModeScript from '../../../public/color-mode.js?raw';
 import { stubSystemColorScheme } from '../../test/colorMode';
 
 import { applyColorMode, COLOR_MODE_STORAGE_KEY, readStoredMode, resetColorModeForTests, resolveMode, setColorMode, THEME_COLORS, useColorMode } from './colorMode';
@@ -95,7 +97,10 @@ describe('color mode', () => {
   });
 
   it('applies the stored color mode before the first paint with the shared storage key', () => {
-    expect(indexHtml).toContain(`localStorage.getItem('${COLOR_MODE_STORAGE_KEY}')`);
-    expect(indexHtml).toContain('colorScheme');
+    expect(colorModeScript).toContain(`localStorage.getItem('${COLOR_MODE_STORAGE_KEY}')`);
+    expect(colorModeScript).toContain('colorScheme');
+    for (const page of [indexHtml, adminHtml]) {
+      expect(page).toContain('<script src="/color-mode.js"></script>');
+    }
   });
 });

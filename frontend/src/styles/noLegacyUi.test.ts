@@ -25,8 +25,11 @@ const LEGACY_MARKER = /coreui|tailwind|bootstrap/i;
 
 /** Every non-test source file as raw text, keyed by path; the glob runs at build time, so the test sees the real tree. */
 const sources = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}'], { query: '?raw', import: 'default', eager: true });
-/** Styles come from Astryx and the theme; the app ships no style sheet of its own. Lazy, so only the paths load. */
-const styleSheets = import.meta.glob('../**/*.{css,scss,sass}');
+/**
+ * Styles come from Astryx and the theme; the app ships no style sheet of its own. Lazy, so only the paths load.
+ * `src/themes/` is the theme editor's generated output, so it is the theme and not an app style sheet.
+ */
+const styleSheets = import.meta.glob(['../**/*.{css,scss,sass}', '!../themes/**']);
 
 const offenders = (pattern: RegExp) =>
   Object.entries(sources)

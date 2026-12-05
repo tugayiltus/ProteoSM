@@ -130,6 +130,19 @@ describe('ticket header', () => {
     expect(await within(assets).findByText('Bağlı cihaz yok.')).toBeInTheDocument();
     expect(within(assets).getByRole('button', { name: 'Cihaz bağla' })).toBeInTheDocument();
   });
+
+  it.each([
+    ['links a linked device for IT staff', IT_ME, true],
+    ['shows a linked device as text to the requester', EMPLOYEE_ME, false],
+  ])('%s', async (_case, me, linked) => {
+    const asset = { assetId: 'asset-3', assetTag: 'ASSET-2026-0003', type: 'laptop', brand: 'Lenovo', model: 'T14', linkedAt: '2026-11-20T09:00:00Z' };
+    mockApi({ 'GET /api/v1/auth/me': { status: 200, body: me }, ...detailRoutes(INCIDENT), [`GET /api/v1/tickets/${INCIDENT.number}/assets`]: { status: 200, body: [asset] } } as never);
+    renderRoute(`/tickets/${INCIDENT.number}`);
+
+    const assets = await screen.findByRole('region', { name: 'Bağlı cihazlar' });
+    expect(await within(assets).findByText('ASSET-2026-0003 · Lenovo T14')).toBeInTheDocument();
+    expect(within(assets).queryByRole('link', { name: 'ASSET-2026-0003 · Lenovo T14' }) !== null).toBe(linked);
+  });
 });
 
 describe('SLA line states', () => {

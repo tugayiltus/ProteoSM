@@ -1,5 +1,5 @@
 /**
- * @input Nothing, a message, or an error with an optional retry.
+ * @input Nothing, a message, or an error with an optional retry (not offered for a 4xx answer).
  * @output Loading, empty and error states with Turkish text.
  * @position Inside a page region or card, in place of its content.
  */
@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { describeError } from '../api/errorMessage';
+import { isClientError } from '../api/errors';
 
 /** Height of one skeleton row: one table row, so the list does not jump when data arrives. */
 const SKELETON_ROW_HEIGHT = 'var(--size-element-lg, 2.5rem)';
@@ -47,7 +48,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
     <Banner
       status="error"
       title={describeError(error)}
-      endContent={onRetry && <Button label={t('actions.retry')} variant="secondary" onClick={onRetry} />}
+      endContent={onRetry !== undefined && !isClientError(error) && <Button label={t('actions.retry')} variant="secondary" onClick={onRetry} />}
     />
   );
 }

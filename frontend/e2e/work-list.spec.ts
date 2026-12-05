@@ -27,7 +27,7 @@ test('a technician finds the risky ticket in the SLA risk view, sees its due tim
     const counter = page.getByRole('link', { name: /^SLA riski/ });
     await page.goto('/workspace');
     await expect(counter).toBeVisible();
-    const row = page.getByRole('link', { name: /Aç.*INC-/ });
+    const row = page.getByRole('link', { name: /^INC-\d+-\d+$/ });
     await expect(async () => {
       await page.goto(viewUrl);
       await expect(page.getByRole('heading', { name: RISK_VIEW_TITLE })).toBeVisible();

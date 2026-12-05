@@ -22,17 +22,21 @@ public static class DurationStats
         return stats is null ? (null, 0) : (stats.Average, stats.Count);
     }
 
-    /// <summary>Median of <paramref name="seconds"/> (the mean of the two middle values for an even count); no values gives null. Read in memory: a median has no portable SQL form.</summary>
+    /// <summary>
+    /// Median of <paramref name="seconds"/> (the mean of the two middle values for an even count); no values gives null.
+    /// The database counts and returns only the middle values: Npgsql has no <c>percentile_cont</c> translation.
+    /// </summary>
     public static async Task<double?> MedianAsync(IQueryable<long> seconds, CancellationToken cancellationToken)
     {
-        var sorted = await seconds.OrderBy(s => s).ToListAsync(cancellationToken);
-        if (sorted.Count == 0)
+        var count = await seconds.CountAsync(cancellationToken);
+        if (count == 0)
         {
             return null;
         }
 
-        var middle = sorted.Count / 2;
-        return sorted.Count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2d;
+        var isOdd = count % 2 == 1;
+        var middle = await seconds.OrderBy(s => s).Skip((count - 1) / 2).Take(isOdd ? 1 : 2).ToListAsync(cancellationToken);
+        return middle.Average(s => (double)s);
     }
 
     /// <summary>Count and the sums of the two per-row second expressions, as plain aggregates (EF cannot group a constructor projection).</summary>

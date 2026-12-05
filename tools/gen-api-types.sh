@@ -16,6 +16,8 @@ KEYS_ROOT="$(mktemp -d)"
 trap 'rm -rf "$FILES_ROOT" "$KEYS_ROOT"' EXIT
 export Files__RootPath="$FILES_ROOT"
 export DataProtection__KeysPath="$KEYS_ROOT"
+# ...and FileScanning:Mode outside Development (ADR-0061); the generator scans nothing.
+export FileScanning__Mode="None"
 dotnet build backend/src/ProteoSM.Api --nologo -p:OpenApiGenerateDocuments=true
 cd frontend
 npx openapi-typescript "$OPENAPI_FILE" -o "$SCHEMA_FILE"

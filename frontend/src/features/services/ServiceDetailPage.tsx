@@ -19,6 +19,7 @@ import { PageHeader } from '../../shared/navigation/PageHeader';
 import { useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { ActiveToken } from '../../shared/page/ActiveToken';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { assetPath, changePath, problemPath, ROUTES, serviceFilteredPath, ticketPath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -161,7 +162,7 @@ function ServiceDetailView({ id }: { id: string }) {
     return <LoadingState />;
   }
   if (service.isError) {
-    return <ErrorState error={service.error} onRetry={() => void service.refetch()} />;
+    return <RecordLoadError routeId="serviceDetail" error={service.error} onRetry={() => void service.refetch()} />;
   }
   return (
     <VStack gap={4}>

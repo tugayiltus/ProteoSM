@@ -81,6 +81,15 @@ export function GlobalSearch() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Synchronizes the debounce timer with the component's life: a search still waiting when the header unmounts never navigates.
+  useEffect(
+    () => () => {
+      latest.current += 1;
+      clearTimeout(timer.current);
+    },
+    [],
+  );
+
   const source = useMemo<SearchSource<ResultItem>>(() => {
     /** Settles the superseded wait with no items, so the palette never keeps a spinner for it. */
     const cancel = () => {

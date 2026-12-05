@@ -37,7 +37,7 @@ describe('licences', () => {
     const { user } = renderRoute('/licences');
     const table = await screen.findByRole('table', { name: 'Lisans listesi' });
     expect(within(table).getByText('2 / 5')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Aç Office Yıllık plan' })).toHaveAttribute('href', '/licences/lic-1');
+    expect(screen.getByRole('link', { name: 'Yıllık plan' })).toHaveAttribute('href', '/licences/lic-1');
     await chooseOption(user, 'Tür', 'Cihaz başına');
     await chooseOption(user, 'Durum', 'Dolu');
     await waitFor(() =>
@@ -79,6 +79,15 @@ describe('licences', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Ata' }));
     await waitFor(() => expect(api.calls.find((c) => c.method === 'POST')).toBeDefined());
     expect(await bodyOf(api.calls.find((c) => c.method === 'POST'))).toEqual({ userId: 'u-1', assetId: null });
+  });
+
+  it('links a device seat to the device and leaves a user seat as text', async () => {
+    const deviceSeat = { ...SEAT, id: 'seat-2', userId: null, userName: null, assetId: 'asset-7', assetTag: 'ASSET-2026-0007', targetAvailable: true };
+    mockApi(routes(IT_ME, { 'GET /api/v1/licences/lic-1/assignments': page([SEAT, deviceSeat]) }));
+    renderRoute('/licences/lic-1');
+    expect(await screen.findByRole('link', { name: 'ASSET-2026-0007' })).toHaveAttribute('href', '/assets/asset-7');
+    expect(screen.getAllByText('Ayşe Kaya')).not.toHaveLength(0);
+    expect(screen.queryByRole('link', { name: 'Ayşe Kaya' })).not.toBeInTheDocument();
   });
 
   it('shows the key to an admin only after a confirmation', async () => {

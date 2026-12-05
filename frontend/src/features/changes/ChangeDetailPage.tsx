@@ -14,7 +14,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 
-import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { LoadingState } from '../../shared/feedback/States';
 import { formatDateTime } from '../../shared/lib/format';
 import { useIsPhone } from '../../shared/list/useIsPhone';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
@@ -22,6 +22,7 @@ import { PageHeader } from '../../shared/navigation/PageHeader';
 import { linkState, useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { assetPath, releasePath, ROUTES } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -196,7 +197,7 @@ function ChangeDetailView({ number }: { number: string }) {
   }
 
   if (change.isError) {
-    return <ErrorState error={change.error} onRetry={() => void change.refetch()} />;
+    return <RecordLoadError routeId="changeDetail" error={change.error} onRetry={() => void change.refetch()} />;
   }
 
   const { detail, summary } = change.data;

@@ -15,8 +15,9 @@ Every command below runs from the repository root on the host. `tools/compose.sh
 | `nginx` | `nginx:stable` | TLS on `HTTPS_PORT` (default 443); `HTTP_PORT` (default 80) redirects to HTTPS; proxies to `api:8080`. |
 | `backup` | `proteosm-backup` | Nightly backup at `BACKUP_TIME`, then the off-server copy when configured; reports both to `/admin/system`. |
 | `restore` | `proteosm-backup` | Profile `restore` only; started by `tools/restore.sh`. |
+| `clamav` | `clamav/clamav:stable` | Profile `clamav` only: virus scanner for uploads (ADR-0061), volume `clamav` for signatures. Internal network only. |
 
-Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `/data/files`), `keys` (Data Protection key ring; `/data/keys`), `backups` (archives, unless `BACKUP_HOST_DIR` is set).
+Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `/data/files`), `keys` (Data Protection key ring; `/data/keys`), `backups` (archives, unless `BACKUP_HOST_DIR` is set), `clamav` (virus signatures, profile `clamav` only; not backed up, it downloads them again).
 
 `proteosm-backup` is `postgres:17` plus `age` and `rclone` (ADR-0057). `proteosm-api` and `proteosm-worker` run as the non-root `app` user (uid 1654) and contain no secrets. All settings come from `deploy/.env` at run time.
 
@@ -52,10 +53,18 @@ Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `
    | `EMAIL_MODE` | `Smtp` in production; `Pickup` writes `.eml` files to `/data/files/email-pickup` (test hosts). |
    | `EMAIL_FROM` | Sender, e.g. `ProteoSM <no-reply@example.com>`. |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USE_STARTTLS`, `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP relay (`Email:Smtp:*`). |
+   | `FILE_SCAN_MODE` | Required. `ClamAv` scans every upload with the `clamav` service and refuses uploads (503) while it is down; `None` accepts type-checked files without a malware scan (ADR-0061). |
+   | `COMPOSE_PROFILES` | `clamav` together with `FILE_SCAN_MODE=ClamAv`; otherwise unset. |
+   | `CLAMAV_HOST` | Optional `clamd` host for `ClamAv` mode; default `clamav` (the Compose service). |
    | `BACKUP_TIME`, `BACKUP_RETENTION_DAYS` | Nightly backup time (`HH:MM` in `TZ`, default `02:30`) and retention in days (default 14). |
    | `BACKUP_HOST_DIR` | Optional absolute host folder for archives; empty means the `backups` volume. |
 
    `deploy/.env` is git-ignored. It holds the database and SMTP passwords: keep it readable by the operator account only.
+
+   Virus scanning (ADR-0061): with `FILE_SCAN_MODE=ClamAv`, also set `COMPOSE_PROFILES=clamav` in `deploy/.env`,
+   so `tools/deploy.sh`, `tools/restore.sh` and every `tools/compose.sh` call run the `clamav` service. It needs about 1.5 GB of memory and outbound HTTPS to the ClamAV
+   signature mirrors; its first start downloads the signatures and takes a few minutes (health check
+   `clamdcheck.sh`). Until it answers, uploads get 503 and `/api/v1/health` reports `degraded`.
 
    `Files:RootPath=/data/files` and `DataProtection:KeysPath=/data/keys` are set in the images and need no entry.
 3. Put the certificate in place. nginx reads exactly `deploy/certs/proteosm.crt` (certificate with its chain) and `deploy/certs/proteosm.key` (private key), mounted read-only. Both are git-ignored.
@@ -238,7 +247,7 @@ Run it after an update that changes the images or the backup scripts, and period
 
 - Service state: `tools/compose.sh ps`.
 - Logs: `tools/compose.sh logs [-f] [service…]`, e.g. `tools/compose.sh logs -f api worker`, `tools/compose.sh logs migrate`, `tools/compose.sh logs backup`. The API and Worker log the resolved file store root at startup (`File store root: …`).
-- Health: `curl -fsS https://<host>/api/v1/health` answers `{"status":"ok"}`, or `degraded` when a Worker job's last heartbeat is older than three times its interval. It is anonymous and shows nothing else. Compose uses the same probe inside the network for `api`'s health status.
+- Health: `curl -fsS https://<host>/api/v1/health` answers `{"status":"ok"}`, or `degraded` when a Worker job's last heartbeat is older than three times its interval, or, with `FILE_SCAN_MODE=ClamAv`, when `clamd` does not answer `PING`. It is anonymous and shows nothing else. Compose uses the same probe inside the network for `api`'s health status.
 - `/admin/system` (admin sign-in; Yönetim > Sistem): every Worker job with instance, last run, last error, interval and a stale flag. A stale job or a `lastError` points to `tools/compose.sh logs worker`.
 - Email: `/admin/email-deliveries` lists deliveries by status; a `failed` one can be retried there after the cause is fixed.
 

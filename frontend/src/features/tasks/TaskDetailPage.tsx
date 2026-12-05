@@ -13,7 +13,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 
-import { ErrorState, LoadingState } from '../../shared/feedback/States';
+import { LoadingState } from '../../shared/feedback/States';
 import { formatDate, formatDateTime } from '../../shared/lib/format';
 import { useIsPhone } from '../../shared/list/useIsPhone';
 import { useBreadcrumbLabel } from '../../shared/navigation/breadcrumbLabels';
@@ -21,6 +21,7 @@ import { PageHeader } from '../../shared/navigation/PageHeader';
 import { linkState, useReturnTo } from '../../shared/navigation/returnTo';
 import { ROUTE_META } from '../../shared/navigation/routeMeta';
 import { StateLink } from '../../shared/navigation/StateLink';
+import { RecordLoadError } from '../../shared/page/RecordLoadError';
 import { SectionCard } from '../../shared/page/SectionCard';
 import { changePath, ROUTES, ticketPath } from '../../shared/routes';
 import { Icons } from '../../shared/ui/icons';
@@ -127,7 +128,7 @@ function TaskDetailView({ number }: { number: string }) {
   }
 
   if (task.isError) {
-    return <ErrorState error={task.error} onRetry={() => void task.refetch()} />;
+    return <RecordLoadError routeId="taskDetail" error={task.error} onRetry={() => void task.refetch()} />;
   }
 
   const item = task.data;

@@ -118,9 +118,3 @@ public sealed class FileStoreRootLog(LocalFileStore store, ILogger<FileStoreRoot
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
-
-/// <summary>Development scanner: files that passed the type check are clean. Replace with a real scanner in production.</summary>
-public sealed class DevelopmentFileScanner : IFileScanner
-{
-    public Task<bool> IsCleanAsync(string storageKey, CancellationToken cancellationToken) => Task.FromResult(true);
-}

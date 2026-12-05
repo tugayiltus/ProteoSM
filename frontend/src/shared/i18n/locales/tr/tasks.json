@@ -21,7 +21,6 @@
     "statusFilter": "Durum",
     "priorityFilter": "Öncelik",
     "all": "Tümü",
-    "open": "Aç",
     "new": "Yeni görev",
     "columns": {
       "number": "Numara",

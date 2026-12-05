@@ -26,13 +26,19 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
   Profilim, Yazılımlarım, Yazılımlar and a report drill-down list; SLA eskalasyonu shows the Genel ayarlar shot.
 - Pilot seed: two VPN service SLA targets (7/24), a global SLA escalation contact and two mails in the review queue.
 
+## Done on 2026-12-05 (branch `feature/review-fixes`)
+
+- Review fixes: security headers (ADR-0060), CI API contract check, record load errors with a way back, report
+  drill-down breadcrumb names its figure, warnings for secrets that no longer decrypt, ClamAV scanner proposed (ADR-0061).
+- List rows open their record from the number, tag or name; linked devices, licence device seats and skipped
+  incidents of a bulk completion link to their record. The app theme underlines links.
+- Guide: asset tag format and import columns corrected, label printing and QR scanning described, list texts say
+  the number or name opens the record; shots of Giriş, Şifremi unuttum and the label page added to the shot list.
+
 ## Queued (small, needs the owner's go-ahead)
 
-- Guide text and shots for asset label printing (`/assets/labels`) and the QR scan page (`/scan/asset/:id`): the
-  screens exist, the guide does not mention them.
-- Guide shots of the sign-in screens (Giriş, Şifremi unuttum, Şifre belirle, first sign-in password change): the shot
-  run signs in before every shot, so it needs a signed-out step.
-- The breadcrumb of a report drill-down list (`/reports/:report/list`) ends in "…" instead of the figure name.
+- Guide shots of Şifre belirle and the first sign-in password change: both need a valid token or a temporary
+  password, which the shot run does not have.
 
 ## Open check
 

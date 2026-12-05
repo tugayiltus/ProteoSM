@@ -54,6 +54,8 @@ export LOAD_LEVELS="${LOAD_LEVELS:-1,2,5}"
 export LOAD_LEVEL_SECONDS="${LOAD_LEVEL_SECONDS:-60}"
 export LOAD_BURST="${LOAD_BURST:-50}"
 readonly DRAIN_TIMEOUT_SECONDS="${LOAD_DRAIN_TIMEOUT_SECONDS:-600}"
+# Same as BatchDrain.MaxBatchesPerRun: the mail jobs send at most this many batches per run.
+readonly MAX_BATCHES_PER_RUN=10
 LOAD_TAG="LOAD-$(date +%Y%m%d%H%M%S)"
 export LOAD_TAG
 export LOAD_BASE_URL="$API_URL"
@@ -84,6 +86,10 @@ wait_for() {
 sql() { psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -tAc "$1"; }
 worker_setting() { node -e "console.log(require('./$WORKER_SETTINGS').Worker.Jobs['$1'].IntervalSeconds)"; }
 pending_mail() { sql "select (select count(*) from notification_outbox where status = 'pending') + (select count(*) from email_deliveries where status = 'pending')"; }
+# One outbox event becomes one mail per recipient, so events and mails are reported apart.
+pending_events() { sql "select count(*) from notification_outbox where status = 'pending'"; }
+pending_deliveries() { sql "select count(*) from email_deliveries where status = 'pending'"; }
+pickup_count() { find "$Email__PickupFolder" -type f | wc -l | tr -d ' '; }
 
 mkdir -p "$LOG_DIR"
 dotnet build backend/src/ProteoSM.Api -c Release --nologo -v quiet
@@ -130,6 +136,9 @@ cp "$result" "$LOG_DIR/load-result.txt"
 # Mail backlog: the time until the Worker has sent everything the seed and the run queued.
 drain_started=$SECONDS
 mail_after_run="$(pending_mail)"
+events_after_run="$(pending_events)"
+deliveries_after_run="$(pending_deliveries)"
+files_at_drain_start="$(pickup_count)"
 drained="no"
 while ((SECONDS - drain_started < DRAIN_TIMEOUT_SECONDS)); do
   if [[ "$(pending_mail)" == "0" ]]; then drained="yes"; break; fi
@@ -137,6 +146,7 @@ while ((SECONDS - drain_started < DRAIN_TIMEOUT_SECONDS)); do
 done
 drain_seconds=$((SECONDS - drain_started))
 mail_left="$(pending_mail)"
+files_at_drain_end="$(pickup_count)"
 kill "$sampler_pid" 2>/dev/null || true
 sampler_pid=""
 
@@ -146,11 +156,12 @@ burst_list="$(sed "s/[^,][^,]*/'&'/g" <<<"$burst_numbers")"
 burst_unique="$(sql "select count(distinct number) from tickets where number in ($burst_list)")"
 burst_without_two_sla="$(sql "select count(*) from tickets t where t.number in ($burst_list) and (select count(*) from sla_instances s where s.ticket_id = t.id) <> 2")"
 duplicate_deliveries="$(sql "select count(*) from (select outbox_id, recipient_user_id from email_deliveries group by 1, 2 having count(*) > 1) d")"
-pickup_files="$(find "$Email__PickupFolder" -type f | wc -l | tr -d ' ')"
+pickup_files="$files_at_drain_end"
 failed_mail="$(sql "select count(*) from email_deliveries where status = 'failed'")"
 tickets_after="$(sql "select count(*) from tickets")"
 readonly SECONDS_PER_MINUTE=60
-send_rate=$((pickup_files * SECONDS_PER_MINUTE / (drain_seconds > 0 ? drain_seconds : 1)))
+# Only the files written during the drain, over the drain time: the files of the load phase are not part of it.
+send_rate=$(((files_at_drain_end - files_at_drain_start) * SECONDS_PER_MINUTE / (drain_seconds > 0 ? drain_seconds : 1)))
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   machine="$(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) logical cores, $(( $(sysctl -n hw.memsize) / 1073741824 )) GiB RAM, macOS $(sw_vers -productVersion)"
@@ -176,7 +187,7 @@ mkdir -p "$(dirname "$OUTPUT_FILE")"
   echo
   echo "- Target: local Release API and Worker, database \`$DB_NAME\`, all on one machine (no network, no browser rendering)."
   echo "- Machine: $machine."
-  echo "- Data before the run: $tickets_before tickets, $assets_before assets, $mail_before mails waiting to be sent."
+  echo "- Data before the run: $tickets_before tickets, $assets_before assets, $mail_before mail items (outbox events and mails) waiting to be sent."
   echo "- Assumed pilot: $LOAD_PILOT_USERS users (owner decision 2026-12-04; the real headcount replaces it on the target server). 15% act as IT staff, 85% as employees."
   echo "- Each virtual user repeats one operation, then waits 1–4 s. Each level runs $LOAD_LEVEL_SECONDS s. Seeded accounts are shared, so several virtual users can sign in as the same person."
   echo "- Times are wall-clock milliseconds from request to the last byte of the body. Errors count every answer of 400 or more."
@@ -203,8 +214,8 @@ mkdir -p "$(dirname "$OUTPUT_FILE")"
   echo "## Checks"
   echo
   echo "- Burst: $burst_count employees created an incident at the same moment; $burst_failed failed; $burst_unique distinct numbers; $burst_without_two_sla tickets without exactly two SLA instances."
-  echo "- Mail backlog: $mail_after_run mails waiting after the load; drained: $drained after $drain_seconds s, $mail_left still waiting (timeout $DRAIN_TIMEOUT_SECONDS s, production job intervals); $pickup_files mail files written; $failed_mail deliveries failed; $duplicate_deliveries duplicate deliveries per event and recipient."
-  echo "- Mail send rate while draining: about $send_rate mails per minute (EmailSender batch and interval from \`$WORKER_SETTINGS\`)."
+  echo "- Mail backlog: $mail_after_run items waiting after the load ($events_after_run outbox events, each one mail per recipient, and $deliveries_after_run mails); drained: $drained after $drain_seconds s, $mail_left still waiting (timeout $DRAIN_TIMEOUT_SECONDS s, production job intervals); $pickup_files mail files written; $failed_mail deliveries failed; $duplicate_deliveries duplicate deliveries per event and recipient."
+  echo "- Mail send rate while draining: about $send_rate mails per minute, $((files_at_drain_end - files_at_drain_start)) mail files in $drain_seconds s (EmailSender batch and interval from \`$WORKER_SETTINGS\`; ceiling: batch x $MAX_BATCHES_PER_RUN batches per run)."
   echo "- Tickets: $tickets_before before, $tickets_after after the run."
   echo
   echo "## Not covered yet"

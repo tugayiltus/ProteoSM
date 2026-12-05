@@ -54,6 +54,7 @@ flowchart LR
     files[("[Container: volume files]<br/>Attachments, export files")]
     keys[("[Container: volume keys]<br/>Data Protection key ring")]
     backup["[Container: proteosm-backup]<br/>backup / restore<br/>encrypted off-server copy"]
+    clamav["[Container: clamav/clamav, profile clamav]<br/>clamd<br/>virus scan of uploads"]
   end
   user -->|"HTTPS :443"| nginx
   mon -->|"HTTPS :443"| nginx
@@ -67,6 +68,7 @@ flowchart LR
   worker --- keys
   backup -->|"pg_dump / restore"| db
   backup -->|"age-encrypted copy (rclone: S3 or SFTP)"| offsite
+  api -->|"clamd INSTREAM, TCP :3310"| clamav
   api -->|"OIDC / LDAP"| dir
   worker -->|"SMTP"| smtp
   worker -->|"IMAP"| imap
@@ -82,6 +84,7 @@ flowchart LR
 | File store | Docker volume `files` (`Files:RootPath`) | Attachments and export files; Worker writes exports the API serves (ADR-0012, ADR-0020) | `deploy/compose.yaml` |
 | Key ring | Docker volume `keys` (`DataProtection:KeysPath`) | Data Protection keys shared by API and Worker (ADR-0024) | `deploy/compose.yaml` |
 | backup / restore | `proteosm-backup` (`postgres:17` + `age`, `rclone`) | Nightly backup at `BACKUP_TIME`, then an age-encrypted copy to S3 or SFTP when `BACKUP_OFFSITE_PATH` is set; reports both into `worker_heartbeats`; `restore` profile used by `tools/restore.sh` (ADR-0025, ADR-0057) | `deploy/backup/` |
+| clamav (optional) | `clamav/clamav:stable`, Compose profile `clamav` | `clamd` scans each upload before it is stored as `Clean`; uploads fail closed with 503 while it is down (ADR-0061) | `deploy/compose.yaml` |
 
 Inside the backend the layers are Domain, Application, Infrastructure, with API and Worker as hosts
 (modular monolith, ADR-0001). The README architecture table lists them.

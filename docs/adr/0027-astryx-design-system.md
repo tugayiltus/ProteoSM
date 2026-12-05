@@ -57,3 +57,9 @@ Two setup choices differ from the Astryx defaults:
 - Astryx is beta (`0.7.x`); a minor bump may break APIs. The version range stays below `0.8.0`, and every bump runs `npx astryx upgrade --from <old> --apply` plus the full gates.
 - Astryx comes from a single vendor; a stop in development would leave the project on a frozen version.
 - Mixed CoreUI and Astryx screens may look inconsistent during the migration.
+
+## Amendment 2026-12-05
+
+The app now uses the generated theme module with its own theme on top of the neutral theme, which underlines
+links (ADR-0062). The installed neutral `fonts.css` ships local font files, so the "No generated theme module"
+exception above no longer applies.

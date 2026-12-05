@@ -45,6 +45,8 @@ export const ERROR_CODES = {
 } as const;
 
 const NETWORK_STATUS = 0;
+const HTTP_CLIENT_ERROR_MIN = 400;
+const HTTP_SERVER_ERROR_MIN = 500;
 const NETWORK_CODE = 'network';
 
 export class ApiError extends Error {
@@ -95,6 +97,11 @@ export function toApiError(status: number, body: unknown): ApiError {
   const code = typeof problem.code === 'string' ? problem.code : ERROR_CODES.unexpected;
   const testDetail = typeof problem.testDetail === 'string' ? problem.testDetail : null;
   return new ApiError(status, code, readFieldErrors(problem.errors), testDetail);
+}
+
+/** True for a 4xx answer: the same request gives the same answer, so a retry does not help. */
+export function isClientError(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= HTTP_CLIENT_ERROR_MIN && error.status < HTTP_SERVER_ERROR_MIN;
 }
 
 /** True when the server refused a write because the row changed after the client read it. */

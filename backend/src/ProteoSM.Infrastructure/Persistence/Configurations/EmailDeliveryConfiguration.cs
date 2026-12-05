@@ -32,6 +32,9 @@ internal sealed class EmailDeliveryConfiguration : IEntityTypeConfiguration<Emai
         builder.HasIndex(d => new { d.OutboxId, d.RecipientUserId }).IsUnique();
         builder.HasIndex(d => d.Status);
 
+        // The claim scans only open rows; the plain status index grows with every sent mail.
+        builder.HasIndex(d => d.Id).HasFilter("status IN ('pending', 'sending')").HasDatabaseName("ix_email_deliveries_open");
+
         // notification_outbox rows are never deleted in normal operation, but a delivery is owned by the event
         // that created it, unlike the ticket/user ids OutboxEvent itself deliberately leaves unconstrained.
         builder.HasOne<OutboxEvent>().WithMany().HasForeignKey(d => d.OutboxId).OnDelete(DeleteBehavior.Cascade);
