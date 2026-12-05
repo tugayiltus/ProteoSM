@@ -14,7 +14,8 @@ internal sealed class AddProblemNoteValidator : AbstractValidator<AddProblemNote
 
 /// <summary>
 /// An internal note in the problem history. It needs no version and only touches <see cref="Problem.UpdatedAt"/>, so a
-/// note never conflicts with a state change (same as task comments).
+/// note never fails on a state change. The touch changes the row version, so a later versioned action from an older
+/// screen gets a conflict (same as task comments; intended).
 /// </summary>
 public sealed class AddProblemNoteHandler(IAppDbContext db, IValidator<AddProblemNoteCommand> validator, ProblemScope scope, TimeProvider clock)
 {
