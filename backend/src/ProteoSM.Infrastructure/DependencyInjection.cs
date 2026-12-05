@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -81,8 +82,8 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// FileScanning:Mode picks the scanner (ADR-0061). Outside Development a missing mode, or ClamAv without a host,
-    /// fails the host at startup, like a missing Files:RootPath.
+    /// FileScanning:Mode picks the scanner (ADR-0061). Outside Development a missing mode fails the host at startup,
+    /// like a missing Files:RootPath; so does ClamAv without a host, a valid port or a positive timeout.
     /// </summary>
     private static void AddFileScanning(IServiceCollection services)
     {
@@ -92,6 +93,9 @@ public static class DependencyInjection
                 $"'{FileScanMode.ClamAv}' to scan uploads, or '{FileScanMode.None}' to accept them unscanned.")
             .Validate(options => options.Mode != FileScanMode.ClamAv || !string.IsNullOrWhiteSpace(options.ClamAv.Host),
                 $"{FileScanningOptions.SectionName}:{nameof(FileScanningOptions.ClamAv)}:{nameof(ClamAvOptions.Host)} must be set when the mode is '{FileScanMode.ClamAv}'.")
+            .Validate(options => options.Mode != FileScanMode.ClamAv
+                    || (options.ClamAv.Port is >= IPEndPoint.MinPort + 1 and <= IPEndPoint.MaxPort && options.ClamAv.TimeoutSeconds > 0),
+                $"{FileScanningOptions.SectionName}:{nameof(FileScanningOptions.ClamAv)} needs a port from 1 to {IPEndPoint.MaxPort} and a positive {nameof(ClamAvOptions.TimeoutSeconds)}.")
             .ValidateOnStart();
         services.AddSingleton<NoFileScanner>();
         services.AddSingleton<ClamAvFileScanner>();

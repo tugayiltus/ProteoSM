@@ -63,12 +63,22 @@ public sealed class ClamAvFileScanner(IFileStore files, IOptions<FileScanningOpt
     private const string FoundSuffix = " FOUND";
     private const string PongReply = "PONG";
     private const int ReplyBufferBytes = 256;
+    private const int MaxReplyBytes = 4 * 1024;
+
+    /// <summary>The anonymous health probe waits at most this long, so a hung clamd cannot outlast the probe timeout.</summary>
+    private static readonly TimeSpan HealthPingTimeout = TimeSpan.FromSeconds(2);
+
+    /// <summary>Health probes reuse a ping result this long, so callers cannot open one clamd connection per request.</summary>
+    private static readonly TimeSpan AvailabilityCacheTime = TimeSpan.FromSeconds(10);
 
     // The "z" prefix makes clamd read the command and write its reply terminated by a zero byte.
     private static readonly byte[] InStreamCommand = "zINSTREAM\0"u8.ToArray();
     private static readonly byte[] PingCommand = "zPING\0"u8.ToArray();
 
     private readonly ClamAvOptions settings = options.Value.ClamAv;
+    private readonly Lock availabilityLock = new();
+    private long? availabilityCheckedAt;
+    private bool lastAvailable;
 
     public async Task<bool> IsCleanAsync(string storageKey, CancellationToken cancellationToken)
     {
@@ -79,7 +89,7 @@ public sealed class ClamAvFileScanner(IFileStore files, IOptions<FileScanningOpt
             await stream.WriteAsync(InStreamCommand, ct);
             var buffer = new byte[LengthPrefixBytes + ChunkBytes];
             int read;
-            while ((read = await file.ReadAsync(buffer.AsMemory(LengthPrefixBytes, ChunkBytes), ct)) > 0)
+            while ((read = await ReadStoredAsync(file, buffer.AsMemory(LengthPrefixBytes, ChunkBytes), storageKey, ct)) > 0)
             {
                 BinaryPrimitives.WriteUInt32BigEndian(buffer, (uint)read);
                 await stream.WriteAsync(buffer.AsMemory(0, LengthPrefixBytes + read), ct);
@@ -87,7 +97,7 @@ public sealed class ClamAvFileScanner(IFileStore files, IOptions<FileScanningOpt
 
             BinaryPrimitives.WriteUInt32BigEndian(buffer, 0);
             await stream.WriteAsync(buffer.AsMemory(0, LengthPrefixBytes), ct);
-        }, cancellationToken);
+        }, TimeSpan.FromSeconds(settings.TimeoutSeconds), cancellationToken);
 
         if (reply == CleanReply)
         {
@@ -106,21 +116,51 @@ public sealed class ClamAvFileScanner(IFileStore files, IOptions<FileScanningOpt
 
     public async Task<bool> IsAvailableAsync(CancellationToken cancellationToken)
     {
+        lock (availabilityLock)
+        {
+            if (availabilityCheckedAt is { } checkedAt && Environment.TickCount64 - checkedAt < (long)AvailabilityCacheTime.TotalMilliseconds)
+            {
+                return lastAvailable;
+            }
+        }
+
+        bool available;
         try
         {
-            return await ExchangeAsync((stream, ct) => stream.WriteAsync(PingCommand, ct).AsTask(), cancellationToken) == PongReply;
+            available = await ExchangeAsync((stream, ct) => stream.WriteAsync(PingCommand, ct).AsTask(), HealthPingTimeout, cancellationToken) == PongReply;
         }
         catch (FileScanUnavailableException)
         {
             // ExchangeAsync has logged the cause.
-            return false;
+            available = false;
+        }
+
+        lock (availabilityLock)
+        {
+            lastAvailable = available;
+            availabilityCheckedAt = Environment.TickCount64;
+        }
+
+        return available;
+    }
+
+    /// <summary>A read error of the stored file is a local disk fault, not a scanner outage, so it must not become a 503.</summary>
+    private static async ValueTask<int> ReadStoredAsync(Stream file, Memory<byte> buffer, string storageKey, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await file.ReadAsync(buffer, cancellationToken);
+        }
+        catch (IOException exception)
+        {
+            throw new InvalidOperationException($"Stored file {storageKey} could not be read for its scan.", exception);
         }
     }
 
-    private async Task<string> ExchangeAsync(Func<NetworkStream, CancellationToken, Task> send, CancellationToken cancellationToken)
+    private async Task<string> ExchangeAsync(Func<NetworkStream, CancellationToken, Task> send, TimeSpan limit, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+        timeout.CancelAfter(limit);
         try
         {
             using var client = new TcpClient();
@@ -148,10 +188,16 @@ public sealed class ClamAvFileScanner(IFileStore files, IOptions<FileScanningOpt
             reply.Write(buffer, 0, end < 0 ? read : end);
             if (end >= 0)
             {
-                break;
+                return Encoding.ASCII.GetString(reply.ToArray()).Trim();
+            }
+
+            if (reply.Length > MaxReplyBytes)
+            {
+                throw new IOException($"clamd sent more than {MaxReplyBytes} bytes without ending its reply.");
             }
         }
 
-        return Encoding.ASCII.GetString(reply.ToArray()).Trim();
+        // A reply cut off before its terminator is not a verdict, even when its text reads "stream: OK".
+        throw new IOException("clamd closed the connection before the end of its reply.");
     }
 }

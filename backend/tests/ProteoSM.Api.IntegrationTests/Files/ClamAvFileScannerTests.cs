@@ -51,6 +51,28 @@ public sealed class ClamAvFileScannerTests
     }
 
     [Fact]
+    public async Task Reply_cut_off_before_its_terminator_gives_no_verdict()
+    {
+        await using var daemon = FakeClamd.Start("stream: OK", terminate: false);
+
+        await Assert.ThrowsAsync<FileScanUnavailableException>(() => ScannerFor(daemon.Port).IsCleanAsync(Key, Ct));
+    }
+
+    [Fact]
+    public async Task Health_probes_reuse_the_last_ping_result()
+    {
+        ClamAvFileScanner scanner;
+        await using (var daemon = FakeClamd.Start("PONG"))
+        {
+            scanner = ScannerFor(daemon.Port);
+            Assert.True(await scanner.IsAvailableAsync(Ct));
+        }
+
+        // The fake daemon took its one connection and stopped; a second ping would fail.
+        Assert.True(await scanner.IsAvailableAsync(Ct));
+    }
+
+    [Fact]
     public async Task Closed_port_gives_no_verdict_and_reports_unavailable()
     {
         var scanner = ScannerFor(ClosedPort());
@@ -107,11 +129,11 @@ public sealed class ClamAvFileScannerTests
 
         public Task<byte[]> StreamedAsync => streamed.Task;
 
-        public static FakeClamd Start(string reply)
+        public static FakeClamd Start(string reply, bool terminate = true)
         {
             var daemon = new FakeClamd();
             daemon.listener.Start();
-            daemon.serving = daemon.ServeAsync(reply);
+            daemon.serving = daemon.ServeAsync(terminate ? reply + "\0" : reply);
             return daemon;
         }
 
@@ -126,7 +148,7 @@ public sealed class ClamAvFileScannerTests
                 streamed.SetResult(await ReadChunksAsync(stream));
             }
 
-            await stream.WriteAsync(Encoding.ASCII.GetBytes(reply + "\0"), Ct);
+            await stream.WriteAsync(Encoding.ASCII.GetBytes(reply), Ct);
         }
 
         private static async Task<string> ReadCommandAsync(NetworkStream stream)

@@ -14,6 +14,8 @@ public sealed class FileScanningSetupTests
 {
     private const string ModeKey = "FileScanning:Mode";
     private const string HostKey = "FileScanning:ClamAv:Host";
+    private const string PortKey = "FileScanning:ClamAv:Port";
+    private const string TimeoutKey = "FileScanning:ClamAv:TimeoutSeconds";
 
     [Fact]
     public void Missing_mode_fails_outside_development()
@@ -27,6 +29,17 @@ public sealed class FileScanningSetupTests
     public void ClamAv_mode_without_a_host_fails()
     {
         using var provider = Build(Environments.Production, new() { [ModeKey] = nameof(FileScanMode.ClamAv) });
+
+        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<FileScanningOptions>>().Value);
+    }
+
+    [Theory]
+    [InlineData("PortKey", "0")]
+    [InlineData("TimeoutKey", "0")]
+    public void ClamAv_mode_with_a_bad_port_or_timeout_fails(string setting, string value)
+    {
+        var key = setting == "PortKey" ? PortKey : TimeoutKey;
+        using var provider = Build(Environments.Production, new() { [ModeKey] = nameof(FileScanMode.ClamAv), [HostKey] = "clamav", [key] = value });
 
         Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<FileScanningOptions>>().Value);
     }
