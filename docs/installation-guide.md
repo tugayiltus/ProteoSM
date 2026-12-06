@@ -17,7 +17,7 @@ Bütün komutlar sunucuda, deponun kök klasöründe çalıştırılır.
 | Sunucu adı (DNS) | Kullanıcıların açacağı adres, örneğin `proteosm.sirket.com`. Sertifika bu adla eşleşmeli. |
 | TLS sertifikası | Sertifika (zinciriyle birlikte) ve özel anahtar dosyası. Deneme sunucusunda kendinden imzalı sertifika üretilebilir. |
 | Portlar | Sunucuya gelen 80 ve 443 (TCP) açık olmalı. |
-| E-posta sunucusu (SMTP) | Sunucu adı, port, kullanıcı adı, şifre ve gönderen adres. Sunucudan SMTP sunucusuna çıkış açık olmalı. |
+| E-posta sunucusu (SMTP) | Sunucu adı, port, kullanıcı adı, şifre ve gönderen adres. Sunucudan SMTP sunucusuna çıkış açık olmalı. Microsoft 365 hesabı dakikada 30 e-posta ve günde 10.000 alıcıya kadar gönderir; daha fazlası için bu sınırı olmayan bir posta aktarıcısı (relay) kullanın. |
 | İç ağ aralığı | Docker iç ağı varsayılan olarak `172.28.0.0/24` kullanır. Bu aralık şirkette kullanılıyorsa başka bir aralık seçin. |
 | İlk yönetici | İlk yönetici hesabı için e-posta adresi, ad ve soyad. |
 | Sunucu dışı yedek yeri (önerilir) | S3 uyumlu depolama veya SFTP sunucusu. Sunucu kaybolursa yedekler orada kalır. |

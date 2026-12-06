@@ -40,6 +40,8 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
 - Database pool capped per process (`DB_POOL_SIZE`, default 40); the capacity run passes at 5x.
 - `EMAIL_BATCH_SIZE` in `deploy/.env` sets the send batch; the template turns the ClamAV scan on, the drills turn it off.
 - Guide shots of Şifre belirle and the first sign-in password change.
+- Mail backlog: the 5x capacity backlog drains at the EmailSender ceiling (about 1000 a minute); in production the SMTP relay limits first (one session per mail; Microsoft 365: 30 a minute, 10,000 recipients a day per mailbox). Operations manual and installation guide name the limit; no code change.
+- The kept E2E failures of 2026-12-05 (`work-list`, `navigation`, `mobile-360`) ran between `c456ff74` (open column removed) and `951e587e` (tests open records from the number): both waited for the removed "Aç" link. Not a product fault.
 
 ## Open check
 
