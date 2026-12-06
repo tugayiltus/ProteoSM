@@ -54,8 +54,9 @@ Volumes: `pgdata` (database), `files` (attachments, export files, pickup mail; `
    | `EMAIL_MODE` | `Smtp` in production; `Pickup` writes `.eml` files to `/data/files/email-pickup` (test hosts). |
    | `EMAIL_FROM` | Sender, e.g. `ProteoSM <no-reply@example.com>`. |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USE_STARTTLS`, `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP relay (`Email:Smtp:*`). |
+   | `EMAIL_BATCH_SIZE` | Optional, default 50. Mails per send batch; one run sends at most 10 batches every 30 s, so 50 gives about 1000 mails a minute. Raise it only when the SMTP relay accepts that rate and one batch still sends within the 60 s lease (`Worker:Jobs:EmailSender:LeaseSeconds`), else another run may take the same mails; a backlog after a burst drains at this rate (`docs/release/capacity.md`). |
    | `FILE_SCAN_MODE` | Required. `ClamAv` scans every upload with the `clamav` service and refuses uploads (503) while it is down; `None` accepts type-checked files without a malware scan (ADR-0061). |
-   | `COMPOSE_PROFILES` | `clamav` together with `FILE_SCAN_MODE=ClamAv`; otherwise unset. |
+   | `COMPOSE_PROFILES` | `clamav` together with `FILE_SCAN_MODE=ClamAv`; otherwise unset. The template sets both (scan on by default); the drills switch them off for their throw-away stacks. |
    | `CLAMAV_HOST` | Optional `clamd` host for `ClamAv` mode; default `clamav` (the Compose service). |
    | `BACKUP_TIME`, `BACKUP_RETENTION_DAYS` | Nightly backup time (`HH:MM` in `TZ`, default `02:30`) and retention in days (default 14). |
    | `BACKUP_HOST_DIR` | Optional absolute host folder for archives; empty means the `backups` volume. |

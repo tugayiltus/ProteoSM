@@ -53,6 +53,7 @@ sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=smoke-$(openssl rand -hex 12)/
     -e "s/^HTTP_PORT=.*/HTTP_PORT=$HTTP_PORT/" \
     -e "s#^PROTEOSM_SUBNET=.*#PROTEOSM_SUBNET=$SUBNET#" \
     -e "s/^EMAIL_MODE=.*/EMAIL_MODE=Pickup/" \
+    -e "s/^FILE_SCAN_MODE=.*/FILE_SCAN_MODE=None/" -e "/^COMPOSE_PROFILES=/d" \
     -e "s/^BACKUP_HOST_DIR=.*/BACKUP_HOST_DIR=/" \
     deploy/.env.example > "$work/smoke.env"
 

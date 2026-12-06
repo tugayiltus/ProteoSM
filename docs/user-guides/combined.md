@@ -23,6 +23,9 @@ Yöneticiniz hesabınızı açarken iki yoldan birini seçer:
   2. **Yeni şifre** ve **Yeni şifre (tekrar)** alanlarına aynı şifreyi yazın.
   3. **Şifreyi kaydet** düğmesine basın.
   4. **Giriş sayfasına git** bağlantısıyla giriş ekranına geçin.
+
+  ![Şifre belirle ekranı](images/set-password-desktop.png)
+
 - **Geçici şifre göster**: Yöneticiniz size bir geçici şifre verir. İlk girişte bu şifreyi değiştirmeniz istenir (aşağıya bakın).
 
 Bağlantı sınırlı bir süre geçerlidir. Süresi dolduysa giriş ekranındaki **Şifremi unuttum** bağlantısıyla yenisini isteyin.
@@ -44,6 +47,8 @@ Geçici şifre ile girdiyseniz **Şifre değiştir** ekranı açılır ve "İlk 
 1. **Mevcut şifre** alanına size verilen geçici şifreyi yazın.
 2. **Yeni şifre** ve **Yeni şifre (tekrar)** alanlarına yeni şifrenizi yazın.
 3. **Şifreyi değiştir** düğmesine basın.
+
+![İlk girişte şifre değiştirme](images/change-password-first-desktop.png)
 
 Şifre en az 12 karakter olmalı, harf ve rakam içermelidir. Yeni şifre eskisiyle aynı olamaz.
 

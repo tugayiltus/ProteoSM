@@ -120,6 +120,7 @@ sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=drill-$(openssl rand -hex 12)/
     -e "s/^HTTPS_PORT=.*/HTTPS_PORT=$HTTPS_PORT/" -e "s/^HTTP_PORT=.*/HTTP_PORT=$HTTP_PORT/" \
     -e "s#^PROTEOSM_SUBNET=.*#PROTEOSM_SUBNET=$SUBNET#" -e "s/^EMAIL_MODE=.*/EMAIL_MODE=Pickup/" \
     -e "s/^BACKUP_HOST_DIR=.*/BACKUP_HOST_DIR=/" -e "s/^# \(PROTEOSM_DEPLOYMENT=pilot\)/\1/" \
+    -e "s/^FILE_SCAN_MODE=.*/FILE_SCAN_MODE=None/" -e "/^COMPOSE_PROFILES=/d" \
     "$worktree/deploy/.env.example" > "$work/drill.env"
 old up -d >/dev/null 2>&1
 wait_healthy || { echo "The N-1 stack did not become healthy" >&2; exit 1; }
