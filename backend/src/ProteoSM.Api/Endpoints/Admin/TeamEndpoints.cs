@@ -18,6 +18,8 @@ internal static class TeamEndpoints
         teams.MapGet("/{id:guid}", GetAsync).ProducesProblem(StatusCodes.Status404NotFound);
         teams.MapPost("", CreateAsync).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status409Conflict);
         teams.MapPut("/{id:guid}", UpdateAsync).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status409Conflict);
+        teams.MapGet("/{id:guid}/deactivation-impact", async (Guid id, GetTeamDeactivationImpactHandler h, CancellationToken ct) => TypedResults.Ok(await h.HandleAsync(id, ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound);
         teams.MapPost("/{id:guid}/deactivate", DeactivateAsync).ProducesProblem(StatusCodes.Status409Conflict);
         teams.MapPost("/{id:guid}/reactivate", ReactivateAsync).ProducesProblem(StatusCodes.Status409Conflict);
         teams.MapPost("/{id:guid}/members", AddMemberAsync).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);

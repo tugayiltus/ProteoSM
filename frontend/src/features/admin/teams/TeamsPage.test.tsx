@@ -97,4 +97,20 @@ describe('TeamsPage', () => {
     const body: unknown = await api.calls.find((c) => c.method === 'PUT')?.clone().json();
     expect(body).toEqual({ version: 3, name: 'Saha', isDefaultIntake: false, escalationUserId: 'm-2' });
   });
+
+  it('keeps the intake flag on until another team takes it', async () => {
+    const intake = { ...TEAM, isDefaultIntake: true, escalationUserId: null, escalationUserName: null };
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/admin/teams': { status: 200, body: pageOf([intake]) },
+      'GET /api/v1/admin/users': { status: 200, body: pageOf([CANDIDATE]) },
+    });
+    const { user } = renderRoute('/admin/teams');
+
+    await user.click((await screen.findAllByRole('button', { name: /^Düzenle/ }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('switch', { name: /Yeni kayıtları bu ekip alsın/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(dialog).getByText(/Değiştirmek için başka bir ekipte/)).toBeInTheDocument();
+  });
 });

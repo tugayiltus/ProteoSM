@@ -27,6 +27,7 @@ import { ActiveToken } from '../../../shared/page/ActiveToken';
 import { RecordActions } from '../../../shared/page/RecordActions';
 import { Icons } from '../../../shared/ui/icons';
 import { recordActionLabel } from '../../../shared/ui/recordActionLabel';
+import { DeactivationImpact } from '../shared/deactivationImpact';
 
 import { useSetTeamActive, useTeams, type TeamItem } from './api';
 import { TeamFormDialog } from './TeamFormDialog';
@@ -65,6 +66,7 @@ export function TeamsPage() {
     <RecordActions
       name={team.name}
       isActive={team.isActive}
+      toggleDisabledReason={team.isActive && team.isDefaultIntake ? t('teams.intakeCannotDeactivate') : undefined}
       onEdit={() => setForm({ team })}
       onToggle={() => {
         setActive.reset();
@@ -126,6 +128,7 @@ export function TeamsPage() {
         <ConfirmDialog
           title={toggling.isActive ? tc('actions.deactivate') : tc('actions.reactivate')}
           message={toggling.isActive ? t('teams.confirmDeactivate', { name: toggling.name }) : t('teams.confirmReactivate', { name: toggling.name })}
+          details={toggling.isActive ? <DeactivationImpact kind="teams" id={toggling.id} /> : undefined}
           confirmLabel={tc('actions.confirm')}
           variant={toggling.isActive ? 'danger' : 'primary'}
           isPending={setActive.isPending}

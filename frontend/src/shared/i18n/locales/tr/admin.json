@@ -124,7 +124,9 @@
     "memberAdded": "{{name}} ekibe eklendi.",
     "memberRemoved": "{{name}} ekipten çıkarıldı.",
     "memberSavedNote": "Değişiklik hemen kaydedildi ve denetim kaydına yazıldı.",
-    "memberRule": "Yalnızca IT personeli ve yöneticiler ekibe eklenebilir. Ekle ve Çıkar işlemleri anında kaydedilir."
+    "memberRule": "Yalnızca IT personeli ve yöneticiler ekibe eklenebilir. Ekle ve Çıkar işlemleri anında kaydedilir.",
+    "intakeCannotDeactivate": "Yeni kayıtları bu ekip alıyor. Önce başka bir ekibi kayıt alan ekip yapın.",
+    "intakeLocked": "Yeni kayıtları bu ekip alıyor. Değiştirmek için başka bir ekipte bu seçeneği açın."
   },
   "services": {
     "title": "Hizmetler",
@@ -1018,14 +1020,19 @@
       "active_models": "{{count}} aktif model",
       "assets": "{{count}} varlık",
       "active_children": "{{count}} aktif alt kategori",
-      "open_tickets": "{{count}} açık kayıt"
+      "open_tickets": "{{count}} açık kayıt",
+      "pending_approvals": "{{count}} bekleyen onay",
+      "escalation_teams": "{{count}} ekipte SLA eskalasyon alıcısı",
+      "approver_departments": "{{count}} departmanda onaylayıcı",
+      "members": "{{count}} ekip üyesi"
     },
     "service": {
       "assets": "{{count}} bağlı varlık",
       "tickets": "{{count}} açık olay ve talep",
       "changes": "{{count}} açık değişiklik",
       "problems": "{{count}} açık problem"
-    }
+    },
+    "reassignNote": "Pasifleştirmek bu işleri başka birine devretmez. Gerekirse önce yeniden atayın."
   },
   "inboundMailSettings": {
     "intro": "Yanıtların okunduğu ortak posta kutusu. Talep sahibinin bir bildirim e-postasına verdiği yanıt kayda yorum olarak eklenir; diğer e-postalar incelemeye gider.",

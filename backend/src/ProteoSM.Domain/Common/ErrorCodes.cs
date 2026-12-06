@@ -200,6 +200,7 @@ public static class ErrorCodes
     public const string ServiceOptionTitleTaken = "service_options.title_taken";
 
     public const string TeamNameTaken = "teams.name_taken";
+    public const string TeamIsIntake = "teams.is_intake";
     public const string MembershipExists = "teams.membership_exists";
     public const string MemberInactive = "teams.member_inactive";
     public const string MemberRoleInvalid = "teams.member_role_invalid";

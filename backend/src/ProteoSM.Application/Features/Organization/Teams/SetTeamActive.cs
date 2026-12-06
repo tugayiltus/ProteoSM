@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Domain.Audit;
+using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Application.Features.Organization.Teams;
 
@@ -22,8 +23,13 @@ public sealed class SetTeamActiveHandler(IAppDbContext db, IAuditLog audit)
             }
             else
             {
+                // Without an intake team, every new ticket without a service fails (CreateTicket).
+                if (team.IsDefaultIntake)
+                {
+                    throw new DomainException(ErrorCodes.TeamIsIntake, "The intake team cannot be deactivated; make another team the intake team first.");
+                }
+
                 team.Deactivate();
-                team.ClearDefaultIntake();
             }
 
             audit.Record(command.IsActive ? AuditActions.TeamReactivated : AuditActions.TeamDeactivated, AuditEntityTypes.Team, team.Id);

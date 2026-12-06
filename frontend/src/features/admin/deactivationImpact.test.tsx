@@ -121,3 +121,65 @@ describe('deactivating a service', () => {
     expect(within(dialog).getByText('0 açık problem')).toBeInTheDocument();
   });
 });
+
+describe('deactivating a user or a team', () => {
+  const PAGE = (items: unknown[]) => ({ items, page: 1, pageSize: 20, totalCount: items.length });
+  const USER = { id: ID, firstName: 'İlker', lastName: 'Işık', email: 'ilker@example.com', role: 'it_staff', isActive: true, departmentId: null, departmentName: null, locationId: null, locationName: null, version: 7 };
+  const TEAM = { id: ID, name: 'Saha Destek', isActive: true, isDefaultIntake: false, memberCount: 2, version: 3 };
+
+  it('shows the work that waits on the user and asks for a reassignment', async () => {
+    mockApi(
+      routes({
+        'GET /api/v1/admin/users': { status: 200, body: PAGE([USER]) },
+        [`GET /api/v1/admin/users/${ID}/deactivation-impact`]: {
+          status: 200,
+          body: {
+            counts: [
+              { key: 'open_tickets', count: 3 },
+              { key: 'pending_approvals', count: 2 },
+              { key: 'escalation_teams', count: 1 },
+              { key: 'approver_departments', count: 1 },
+            ],
+          },
+        },
+      }),
+    );
+    const { user } = renderRoute('/admin/users');
+
+    await user.click((await screen.findAllByRole('button', { name: /^Pasifleştir İlker Işık/ }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+
+    for (const text of ['3 açık kayıt', '2 bekleyen onay', '1 ekipte SLA eskalasyon alıcısı', '1 departmanda onaylayıcı']) {
+      expect(await within(dialog).findByText(text)).toBeInTheDocument();
+    }
+    expect(within(dialog).getByText(/başka birine devretmez/)).toBeInTheDocument();
+  });
+
+  it('shows the open records and members of the team', async () => {
+    mockApi(
+      routes({
+        'GET /api/v1/admin/teams': { status: 200, body: PAGE([TEAM]) },
+        [`GET /api/v1/admin/teams/${ID}/deactivation-impact`]: {
+          status: 200,
+          body: { counts: [{ key: 'open_tickets', count: 4 }, { key: 'members', count: 2 }] },
+        },
+      }),
+    );
+    const { user } = renderRoute('/admin/teams');
+
+    await user.click((await screen.findAllByRole('button', { name: /^Pasifleştir Saha Destek/ }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(await within(dialog).findByText('4 açık kayıt')).toBeInTheDocument();
+    expect(within(dialog).getByText('2 ekip üyesi')).toBeInTheDocument();
+  });
+
+  it('does not let the admin deactivate the intake team', async () => {
+    mockApi(routes({ 'GET /api/v1/admin/teams': { status: 200, body: PAGE([{ ...TEAM, isDefaultIntake: true }]) } }));
+    renderRoute('/admin/teams');
+
+    for (const button of await screen.findAllByRole('button', { name: /^Pasifleştir Saha Destek/ })) {
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+    }
+  });
+});

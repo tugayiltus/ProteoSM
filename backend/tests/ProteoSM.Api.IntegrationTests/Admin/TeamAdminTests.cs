@@ -103,4 +103,34 @@ public sealed class TeamAdminTests(ApiFactory factory) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(ErrorCodes.ConcurrencyConflict, await ApiClient.ReadCodeAsync(second));
     }
+
+    [Fact]
+    public async Task Intake_team_keeps_its_flag_until_another_team_takes_it()
+    {
+        var admin = await AdminAsync();
+        var first = await MarkIntakeAsync(admin, await CreateTeamAsync(admin, "Servis Masası"));
+
+        using var deactivate = await admin.PostAsync($"{TeamsPath}/{Id(first)}/deactivate", new { version = Version(first) });
+        using var clear = await admin.PutAsync($"{TeamsPath}/{Id(first)}", new { version = Version(first), name = "Servis Masası", isDefaultIntake = false });
+
+        Assert.Equal(ErrorCodes.TeamIsIntake, await ApiClient.ReadCodeAsync(deactivate));
+        Assert.Equal(ErrorCodes.TeamIsIntake, await ApiClient.ReadCodeAsync(clear));
+
+        await MarkIntakeAsync(admin, await CreateTeamAsync(admin, "Saha Destek"));
+        using var current = await admin.GetAsync($"{TeamsPath}/{Id(first)}");
+        var moved = await admin.ReadJsonAsync<JsonElement>(current);
+        using var deactivateMoved = await admin.PostAsync($"{TeamsPath}/{Id(first)}/deactivate", new { version = Version(moved) });
+
+        Assert.False(moved.GetProperty("isDefaultIntake").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, deactivateMoved.StatusCode);
+    }
+
+    private static uint Version(JsonElement team) => team.GetProperty("version").GetUInt32();
+
+    private static async Task<JsonElement> MarkIntakeAsync(ApiClient admin, JsonElement team)
+    {
+        using var response = await admin.PutAsync($"{TeamsPath}/{Id(team)}", new { version = Version(team), name = team.GetProperty("name").GetString(), isDefaultIntake = true });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await admin.ReadJsonAsync<JsonElement>(response);
+    }
 }
