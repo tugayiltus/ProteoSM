@@ -55,8 +55,7 @@ public sealed class UpdateTeamHandler(IAppDbContext db, IValidator<UpdateTeamCom
     {
         if (!intake)
         {
-            team.ClearDefaultIntake();
-            return;
+            throw new DomainException(ErrorCodes.TeamIsIntake, "The intake flag moves only by marking another team; it cannot be cleared.");
         }
 
         if (!team.IsActive)

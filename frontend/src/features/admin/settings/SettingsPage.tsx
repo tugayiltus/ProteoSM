@@ -16,6 +16,7 @@ import { describeError } from '../../../shared/api/errorMessage';
 import { ERROR_CODES } from '../../../shared/api/errors';
 import { FormAlert } from '../../../shared/feedback/FormAlert';
 import { ErrorState, LoadingState } from '../../../shared/feedback/States';
+import { UnsavedChangesGuard } from '../../../shared/feedback/UnsavedChangesGuard';
 import { FormNumberInput, FormSelector } from '../../../shared/form/formFields';
 import { PageHeader } from '../../../shared/navigation/PageHeader';
 import { ROUTE_META } from '../../../shared/navigation/routeMeta';
@@ -46,7 +47,12 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
   const update = useUpdateSystemSettings();
   const contacts = useEscalationContactOptions({ id: settings.escalationUserId, label: t('settings.inactiveContact', { name: settings.escalationUserName ?? '' }) });
   // After a conflict the fields the user did not touch follow the server, so a retry reverts nothing unseen.
-  const { control, handleSubmit, reset } = useForm<FormValues>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isDirty },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     values: valuesOf(settings),
     resetOptions: { keepDirtyValues: true },
@@ -65,6 +71,7 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
   );
   return (
     <form noValidate onSubmit={(event) => void onSubmit(event)}>
+      <UnsavedChangesGuard when={isDirty} />
       <VStack gap={4}>
         <FormAlert message={update.error ? describeError(update.error) : null} />
         <FormNumberInput control={control} name="licenceNoticeDays" label={t('settings.licenceNoticeDays')} description={`${t('settings.licenceNoticeHint')} ${t('settings.affects')}: ${t('settings.licenceFlow')}.`} units={t('settings.unit')} isIntegerOnly isRequired />

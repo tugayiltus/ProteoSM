@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN_ME, mockApi } from '../../../test/mockApi';
@@ -95,5 +95,31 @@ describe('SettingsPage', () => {
     await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
     const body: unknown = await api.calls.find((c) => c.method === 'PUT')?.clone().json();
     expect(body).toEqual({ licenceNoticeDays: 30, warrantyWindowDays: 90, escalationUserId: 'u-2', version: 7 });
+  });
+
+  it('asks before leaving with unsaved values and not after the save', async () => {
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      [`GET ${PATH}`]: { status: 200, body: SETTINGS },
+      [`PUT ${PATH}`]: { status: 200, body: { ...SETTINGS, licenceNoticeDays: 45, version: 8 } },
+    });
+    const { router, user } = renderRoute('/admin/settings');
+
+    const notice = await screen.findByLabelText(/Lisans bitiş uyarısı/);
+    await user.clear(notice);
+    await user.type(notice, '45');
+    // The number field commits its draft on blur, as a click on a link does.
+    await user.tab();
+    await act(() => router.navigate('/admin'));
+    const dialog = await screen.findByRole('dialog', { name: 'Kaydedilmemiş değişiklikler' });
+    await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }));
+    expect(router.state.location.pathname).toBe('/admin/settings');
+
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+    expect((await screen.findAllByText('Ayarlar kaydedildi.')).length).toBeGreaterThan(0);
+    await act(() => router.navigate('/admin'));
+    expect(router.state.location.pathname).toBe('/admin');
+    // Waits for the lazy page, so no render runs after the test environment closes.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Genel bakış' })).toBeInTheDocument();
   });
 });

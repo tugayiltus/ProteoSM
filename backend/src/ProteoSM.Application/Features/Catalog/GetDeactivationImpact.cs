@@ -14,11 +14,15 @@ public static class DeactivationCounts
     public const string Assets = "assets";
     public const string ActiveChildren = "active_children";
     public const string OpenTickets = "open_tickets";
+    public const string PendingApprovals = "pending_approvals";
+    public const string EscalationTeams = "escalation_teams";
+    public const string ApproverDepartments = "approver_departments";
+    public const string Members = "members";
 }
 
 public sealed record ImpactCount(string Key, int Count);
 
-/// <summary>Records that still point at a catalog entry. Deactivating the entry never changes them.</summary>
+/// <summary>Records that still point at a catalog entry, user or team. Deactivating it never changes them.</summary>
 public sealed record DeactivationImpact(IReadOnlyList<ImpactCount> Counts);
 
 public sealed class GetBrandDeactivationImpactHandler(IAppDbContext db)

@@ -10,12 +10,13 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Text } from '@astryxdesign/core/Text';
 import { useToast } from '@astryxdesign/core/Toast';
 import { VStack } from '@astryxdesign/core/VStack';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { describeError } from '../../../shared/api/errorMessage';
 import { FormAlert } from '../../../shared/feedback/FormAlert';
 import { ErrorState, LoadingState } from '../../../shared/feedback/States';
+import { UnsavedChangesGuard } from '../../../shared/feedback/UnsavedChangesGuard';
 import { DataList, type DataColumn } from '../../../shared/list/DataList';
 import { PageHeader } from '../../../shared/navigation/PageHeader';
 import { ROUTE_META } from '../../../shared/navigation/routeMeta';
@@ -105,7 +106,10 @@ function toServiceTargets(rows: readonly ServiceTargetDraft[], defaults: readonl
   return targets;
 }
 
-function PolicyForm({ policy }: { policy: PolicyDetail }) {
+/** Each form reports whether it holds unsaved edits; the page keeps one leave guard, since a router allows one blocker. */
+type DirtyReport = (isDirty: boolean) => void;
+
+function PolicyForm({ policy, onDirtyChange }: { policy: PolicyDetail; onDirtyChange: DirtyReport }) {
   const { t } = useTranslation('admin');
   const { t: tt } = useTranslation('tickets');
   const showToast = useToast();
@@ -161,6 +165,13 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
     const overrides = policy.targets.filter(isRequestTypeTarget);
     create.mutate({ targets: [...targets, ...serviceTargets, ...overrides], pauseRules }, { onSuccess: () => showToast({ body: t('slaPolicy.saved') }) });
   };
+
+  const changes = diffTargets(policy.targets, cells);
+  const pauseChanges = diffPauses(policy.pauseRules, pauses);
+  const servicesChanged = JSON.stringify(serviceRows) !== JSON.stringify(toServiceDrafts(policy.targets));
+  const isDirty = changes.length > 0 || pauseChanges.length > 0 || servicesChanged;
+  // Synchronizes the page's leave guard with this draft.
+  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
 
   const alert = invalid ? t('slaPolicy.invalid') : create.error ? describeError(create.error) : null;
   const rowLabel = ({ kind, priority }: TargetRow) => `${tt(`kinds.${kind}`)} · ${tt(`priorities.${priority}`)}`;
@@ -243,9 +254,9 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
           </VStack>
         </SectionCard>
         <PolicyChangeSummary
-          changes={diffTargets(policy.targets, cells)}
-          pauseChanges={diffPauses(policy.pauseRules, pauses)}
-          servicesChanged={JSON.stringify(serviceRows) !== JSON.stringify(toServiceDrafts(policy.targets))}
+          changes={changes}
+          pauseChanges={pauseChanges}
+          servicesChanged={servicesChanged}
         />
         <HStack hAlign="end">
           <Button type="submit" label={t('slaPolicy.save')} variant="primary" isLoading={create.isPending} />
@@ -255,15 +266,19 @@ function PolicyForm({ policy }: { policy: PolicyDetail }) {
   );
 }
 
-function ProblemTargetsForm({ data }: { data: ProblemTargetsDto }) {
+function ProblemTargetsForm({ data, onDirtyChange }: { data: ProblemTargetsDto; onDirtyChange: DirtyReport }) {
   const { t } = useTranslation('admin');
   const { t: tp } = useTranslation('problems');
   const showToast = useToast();
   const update = useUpdateProblemTargets();
-  const [cells, setCells] = useState<Record<string, CellDraft>>(() =>
+  const [saved] = useState<Record<string, CellDraft>>(() =>
     Object.fromEntries(data.targets.map((x) => [x.impact, { minutes: x.targetMinutes, percent: x.warningPercent }])),
   );
+  const [cells, setCells] = useState(saved);
   const [invalid, setInvalid] = useState(false);
+  const isDirty = JSON.stringify(cells) !== JSON.stringify(saved);
+  // Synchronizes the page's leave guard with this draft.
+  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
 
   const setCell = (impact: string, change: Partial<CellDraft>) =>
     setCells((current) => ({ ...current, [impact]: { ...(current[impact] ?? { minutes: null, percent: null }), ...change } }));
@@ -332,6 +347,8 @@ export function SlaPolicyPage() {
   const { t } = useTranslation('admin');
   const policy = useSlaPolicy();
   const problemTargets = useProblemTargets();
+  const [policyDirty, setPolicyDirty] = useState(false);
+  const [problemDirty, setProblemDirty] = useState(false);
   return (
     <VStack gap={4}>
       <PageHeader
@@ -341,10 +358,11 @@ export function SlaPolicyPage() {
       />
       {policy.isPending && <LoadingState rows={SKELETON_ROWS} />}
       {policy.isError && <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />}
-      {policy.data && <PolicyForm key={policy.data.versionId} policy={policy.data} />}
+      {policy.data && <PolicyForm key={policy.data.versionId} policy={policy.data} onDirtyChange={setPolicyDirty} />}
       {problemTargets.isPending && <LoadingState rows={PROBLEM_SKELETON_ROWS} />}
       {problemTargets.isError && <ErrorState error={problemTargets.error} onRetry={() => void problemTargets.refetch()} />}
-      {problemTargets.data && <ProblemTargetsForm key={problemTargets.data.version} data={problemTargets.data} />}
+      {problemTargets.data && <ProblemTargetsForm key={problemTargets.data.version} data={problemTargets.data} onDirtyChange={setProblemDirty} />}
+      <UnsavedChangesGuard when={policyDirty || problemDirty} />
     </VStack>
   );
 }

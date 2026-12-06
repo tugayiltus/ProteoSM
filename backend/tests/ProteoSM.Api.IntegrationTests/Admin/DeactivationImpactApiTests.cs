@@ -73,6 +73,30 @@ public sealed class DeactivationImpactApiTests(ApiFactory factory) : IAsyncLifet
     }
 
     [Fact]
+    public async Task A_user_and_a_team_report_the_work_that_waits_on_them()
+    {
+        var world = await TicketWorld.CreateAsync(factory);
+        var incident = await TicketWorld.CreateIncidentAsync(world.Employee);
+        using var claim = await world.Desk.PostAsync(TicketWorld.PathOf(incident, "claim"), new { version = TicketWorld.VersionOf(incident) });
+        await world.CreateRequestAsync(world.Employee, approval: true);
+
+        var desk = await CountsAsync(world.Admin, $"{AdminPath}/users/{world.DeskUser.Id}{Suffix}");
+        var approver = await CountsAsync(world.Admin, $"{AdminPath}/users/{world.AdminUser.Id}{Suffix}");
+        var team = await CountsAsync(world.Admin, $"{AdminPath}/teams/{world.ServiceDesk.Id}{Suffix}");
+        var idle = await CountsAsync(world.Admin, $"{AdminPath}/teams/{world.FieldTeam.Id}{Suffix}");
+
+        Assert.Equal(HttpStatusCode.OK, claim.StatusCode);
+        Assert.Equal(1, desk[DeactivationCounts.OpenTickets]);
+        Assert.Equal(0, desk[DeactivationCounts.PendingApprovals]);
+        Assert.Equal(1, approver[DeactivationCounts.PendingApprovals]);
+        Assert.Equal(1, approver[DeactivationCounts.ApproverDepartments]);
+        Assert.Equal(0, approver[DeactivationCounts.EscalationTeams]);
+        Assert.Equal(2, team[DeactivationCounts.OpenTickets]);
+        Assert.Equal(1, team[DeactivationCounts.Members]);
+        Assert.Equal(0, idle[DeactivationCounts.OpenTickets]);
+    }
+
+    [Fact]
     public async Task An_unknown_entry_is_not_found_and_only_admins_may_ask()
     {
         var (admin, _) = await ApiClient.LoginAsNewUserAsync(factory, UserRole.Admin, "admin@example.com");

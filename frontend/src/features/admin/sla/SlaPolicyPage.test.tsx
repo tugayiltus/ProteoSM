@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN_ME, mockApi } from '../../../test/mockApi';
@@ -208,5 +208,31 @@ describe('SlaPolicyPage', () => {
     expect(await screen.findByText('Hedef: 30 dk → 90 dk (1 sa 30 dk)')).toBeInTheDocument();
     expect(screen.getByText('Duraklatma kuralı değişiyor.')).toBeInTheDocument();
     expect(screen.queryByText('Hedeflerde ve duraklatma kurallarında değişiklik yok.')).not.toBeInTheDocument();
+  });
+
+  it('asks before leaving with unsaved targets and not after the save', async () => {
+    mockApi({
+      'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
+      'GET /api/v1/admin/sla/policy': { status: 200, body: policy(1) },
+      'POST /api/v1/admin/sla/policy': { status: 201, body: policy(2) },
+    });
+    const { router, user } = renderRoute('/admin/sla/policy');
+
+    const field = await screen.findByLabelText('Arıza P1 · Kritik İlk yanıt Hedef (dk)');
+    await user.clear(field);
+    await user.type(field, '45');
+    // The number field commits its draft on blur, as a click on a link does.
+    await user.tab();
+    await act(() => router.navigate('/admin'));
+    const dialog = await screen.findByRole('dialog', { name: 'Kaydedilmemiş değişiklikler' });
+    await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }));
+    expect(router.state.location.pathname).toBe('/admin/sla/policy');
+
+    await user.click(screen.getByRole('button', { name: 'Yeni sürüm olarak kaydet' }));
+    expect(await screen.findByText('Geçerli sürüm: 2')).toBeInTheDocument();
+    await act(() => router.navigate('/admin'));
+    expect(router.state.location.pathname).toBe('/admin');
+    // Waits for the lazy page, so no render runs after the test environment closes.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Genel bakış' })).toBeInTheDocument();
   });
 });

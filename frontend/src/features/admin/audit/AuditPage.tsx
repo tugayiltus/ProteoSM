@@ -1,5 +1,5 @@
 /**
- * @input Nothing; entity type and page come from the URL query.
+ * @input Nothing; entity type, action, actor, date range and page come from the URL query.
  * @output The audit event list with Turkish action names and the old and new values per event.
  * @position `/admin/audit`, inside the admin shell.
  */

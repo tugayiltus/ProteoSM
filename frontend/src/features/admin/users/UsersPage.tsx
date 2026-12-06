@@ -27,6 +27,7 @@ import { ActiveToken } from '../../../shared/page/ActiveToken';
 import { RecordActions } from '../../../shared/page/RecordActions';
 import { Icons } from '../../../shared/ui/icons';
 import { recordActionLabel } from '../../../shared/ui/recordActionLabel';
+import { DeactivationImpact } from '../shared/deactivationImpact';
 
 import { useResetUserPassword, useSetUserActive, useUsers, type CredentialDelivery, type UserListItem, type UserRole } from './api';
 import { LinkSentDialog, ResetPasswordDialog } from './CredentialNoticeDialogs';
@@ -223,6 +224,7 @@ export function UsersPage() {
         <ConfirmDialog
           title={confirmText.label}
           message={confirmText.message}
+          details={pending.kind === 'deactivate' ? <DeactivationImpact kind="users" id={pending.user.id} /> : undefined}
           confirmLabel={tc('actions.confirm')}
           variant={pending.kind === 'deactivate' ? 'danger' : 'primary'}
           isPending={setActive.isPending}

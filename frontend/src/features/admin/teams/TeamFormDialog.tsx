@@ -68,7 +68,7 @@ export function TeamFormDialog({ team, onClose }: { team: TeamItem | null; onClo
       onClose={onClose}
     >
       <FormTextInput control={control} name="name" label={t('teams.fields.name')} autoComplete="off" />
-      {team !== null && <FormSwitch control={control} name="isDefaultIntake" label={t('teams.fields.isDefaultIntake')} description={t('teams.intakeHint')} />}
+      {team !== null && <FormSwitch control={control} name="isDefaultIntake" label={t('teams.fields.isDefaultIntake')} description={t(team.isDefaultIntake ? 'teams.intakeLocked' : 'teams.intakeHint')} isDisabled={team.isDefaultIntake} />}
       {team !== null && (
         <FormSelector
           control={control}

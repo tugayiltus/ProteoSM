@@ -56,7 +56,8 @@
     "membership_exists": "Kullanıcı zaten bu ekipte.",
     "member_inactive": "Pasif kullanıcı ekibe eklenemez.",
     "member_role_invalid": "Ekibe yalnızca IT personeli ve yöneticiler eklenebilir.",
-    "escalation_contact_invalid": "Eskalasyon alıcısı aktif bir yönetici veya IT personeli olmalıdır."
+    "escalation_contact_invalid": "Eskalasyon alıcısı aktif bir yönetici veya IT personeli olmalıdır.",
+    "is_intake": "Bu ekip yeni kayıtları alıyor. Önce başka bir ekibi \"Yeni kayıtları bu ekip alsın\" olarak işaretleyin."
   },
   "assets": {
     "invalid_transition": "Bu işlem cihazın mevcut durumunda yapılamaz.",
