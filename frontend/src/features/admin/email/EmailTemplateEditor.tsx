@@ -1,6 +1,6 @@
 /**
  * @input One email template and a close callback.
- * @output A form dialog for the subject and body, with the variables the event allows.
+ * @output A form dialog for the subject and body, with the variables the event allows; leaving the page with edits asks first.
  * @position Opened from the email template list.
  */
 import { Heading } from '@astryxdesign/core/Heading';
@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { applyServerErrors, describeError, isHandledByFields } from '../../../shared/api/errorMessage';
 import { ERROR_CODES } from '../../../shared/api/errors';
 import { FormDialog } from '../../../shared/feedback/FormDialog';
+import { UnsavedChangesGuard } from '../../../shared/feedback/UnsavedChangesGuard';
 import { FormTextArea, FormTextInput } from '../../../shared/form/formFields';
 
 import { useUpdateEmailTemplate, type EmailTemplateItem } from './api';
@@ -76,30 +77,34 @@ export function EmailTemplateEditor({ template, onClose }: EmailTemplateEditorPr
   };
 
   return (
-    <FormDialog
-      isDirty={isDirty}
-      title={`${t('emailTemplates.edit')}: ${title}`}
-      submitLabel={tc('actions.save')}
-      isPending={update.isPending}
-      alert={alert}
-      width={DIALOG_WIDTH}
-      onSubmit={(event) => void onSubmit(event)}
-      onClose={close}
-    >
-      <FormTextInput control={control} name="subject" label={t('emailTemplates.fields.subject')} autoComplete="off" isRequired />
-      <FormTextArea control={control} name="body" label={t('emailTemplates.fields.body')} rows={BODY_ROWS} isRequired />
-      <VStack gap={1} role="region" aria-labelledby={variablesId}>
-        <Heading level={3} id={variablesId}>
-          {t('emailTemplates.variables.title')}
-        </Heading>
-        <Text type="supporting">{t('emailTemplates.variables.hint')}</Text>
-        <List density="compact">
-          {template.allowedVariables.map((name) => (
-            <ListItem key={name} label={<Text type="code">{`${VARIABLE_OPEN}${name}${VARIABLE_CLOSE}`}</Text>} />
-          ))}
-        </List>
-      </VStack>
-      <TemplatePreview subject={draft.subject ?? ''} body={draft.body ?? ''} allowedVariables={template.allowedVariables} />
-    </FormDialog>
+    <>
+      {/* The dialog guards its own close; this covers browser back and closing the tab. */}
+      <UnsavedChangesGuard when={isDirty && !update.isPending} />
+      <FormDialog
+        isDirty={isDirty}
+        title={`${t('emailTemplates.edit')}: ${title}`}
+        submitLabel={tc('actions.save')}
+        isPending={update.isPending}
+        alert={alert}
+        width={DIALOG_WIDTH}
+        onSubmit={(event) => void onSubmit(event)}
+        onClose={close}
+      >
+        <FormTextInput control={control} name="subject" label={t('emailTemplates.fields.subject')} autoComplete="off" isRequired />
+        <FormTextArea control={control} name="body" label={t('emailTemplates.fields.body')} rows={BODY_ROWS} isRequired />
+        <VStack gap={1} role="region" aria-labelledby={variablesId}>
+          <Heading level={3} id={variablesId}>
+            {t('emailTemplates.variables.title')}
+          </Heading>
+          <Text type="supporting">{t('emailTemplates.variables.hint')}</Text>
+          <List density="compact">
+            {template.allowedVariables.map((name) => (
+              <ListItem key={name} label={<Text type="code">{`${VARIABLE_OPEN}${name}${VARIABLE_CLOSE}`}</Text>} />
+            ))}
+          </List>
+        </VStack>
+        <TemplatePreview subject={draft.subject ?? ''} body={draft.body ?? ''} allowedVariables={template.allowedVariables} />
+      </FormDialog>
+    </>
   );
 }

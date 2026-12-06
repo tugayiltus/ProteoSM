@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN_ME, mockApi, type MockRoutes } from '../../../test/mockApi';
@@ -121,5 +121,18 @@ describe('EmailTemplatesPage', () => {
 
     expect(await within(dialog).findByText(/kayıt reddedilir: ratingUrl/)).toBeInTheDocument();
     expect(api.calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+
+  it('asks before the browser leaves the page with an edited template', async () => {
+    setup();
+    const { router, user } = renderRoute('/admin/email-templates');
+
+    await user.click((await screen.findAllByRole('button', { name: /^Düzenle/ }))[0]!);
+    const editor = await screen.findByRole('dialog');
+    await user.type(within(editor).getByLabelText(/^Konu/), ' (güncel)');
+    await act(() => router.navigate('/admin'));
+
+    expect(await screen.findByRole('dialog', { name: 'Kaydedilmemiş değişiklikler' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/admin/email-templates');
   });
 });
