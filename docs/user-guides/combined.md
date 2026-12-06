@@ -1381,7 +1381,7 @@ Listede **Kullanıcı ara** alanıyla ada, soyada veya e-postaya göre arayın; 
 ### Düzenleme, pasifleştirme, şifre sıfırlama
 
 - **Düzenle**: Ad, e-posta, rol, departman ve lokasyonu değiştirir. Rol değişince kullanıcının oturumu kapanır. Rolü değiştirmeden önce form neyin olacağını yazar: değişiklik denetim kaydına yazılır, ekip üyelikleri otomatik değişmez; **Çalışan** rolündeki kişi yeni bir ekibe eklenemez.
-- **Pasifleştir**: Kullanıcı artık giremez; açık oturumu hemen kapanır ve e-posta almaz. **Aktifleştir** ile geri açılır.
+- **Pasifleştir**: Kullanıcı artık giremez; açık oturumu hemen kapanır ve e-posta almaz. **Aktifleştir** ile geri açılır. Onay penceresi kişiyi bekleyen işleri sayar: üzerindeki açık kayıtlar, bekleyen onaylar, SLA eskalasyon alıcısı olduğu ekipler ve onaylayıcısı olduğu departmanlar. Pasifleştirmek bu işleri başka birine devretmez; gerekirse önce yeniden atayın.
 - **Şifre sıfırla**: Aynı iki iletim yolundan birini seçerek yeni şifre verir. Kullanıcının açık oturumu kapanır.
 
 Sistemdeki son aktif yönetici pasifleştirilemez ve rolü değiştirilemez.
@@ -1421,6 +1421,8 @@ Lokasyonlar ağaç şeklindedir: örneğin "Merkez Ofis" altında "Zemin Kat", "
 Var olan bir ekibi düzenlerken **SLA eskalasyon alıcısı** seçebilirsiniz. Boşsa genel alıcı kullanılır (bkz. [SLA eskalasyonu](#yönetim-sla)).
 
 **Üye ekle** ve **Çıkar** işlemleri anında kaydedilir ve denetim kaydına yazılır; sayfa "… ekibe eklendi." veya "… ekipten çıkarıldı." der. Ekibe yalnızca **IT personeli** ve **Yönetici** rolündeki aktif kullanıcılar eklenebilir. Bir kişi birden fazla ekipte olabilir.
+
+Bir ekibi **Pasifleştir** ile kapatırken onay penceresi ekibin açık kayıt ve üye sayısını gösterir. Kayıt alan ekip pasifleştirilemez ve **Yeni kayıtları bu ekip alsın** kutusu onun için kapalıdır: bu ekip olmadan çalışanlar kayıt açamaz. Önce başka bir ekipte bu kutuyu işaretleyin; işaret o ekibe geçer.
 
 ## Giriş yöntemi
 
@@ -1584,6 +1586,8 @@ Değişiklikleri **Yeni sürüm olarak kaydet** ile kaydedin. Sayfanın üstünd
 
 Hedefler 1 veya daha büyük, uyarı yüzdesi 1 ile 99 arasında olmalıdır.
 
+Kaydetmeden sayfadan çıkmak isterseniz **Kaydedilmemiş değişiklikler** penceresi sorar: **Sayfadan çık** değişiklikleri bırakır, **Vazgeç** sayfada kalır.
+
 ### Hizmete özel hedefler
 
 Bir hizmetin talepleri için farklı süre gerekiyorsa **Hizmete özel hedefler** bölümünde **Hedef ekle** düğmesine basın. **Hizmet**, **Tür**, **Öncelik** ve hedef süreyi seçin. Uyarı yüzdesi aynı satırın varsayılan hedefinden alınır.
@@ -1641,7 +1645,7 @@ Her bildirim türünün bir şablonu vardır: "Kayıt oluşturuldu", "Kamuya aç
 3. Kayıt numarası, kişi adı gibi değişen bilgiler için **Kullanılabilir değişkenler** listesindeki değişkenleri kullanın. Değişkenleri çift süslü parantez içinde yazın, örneğin `{{ticketNumber}}`. Listede olmayan bir değişken yazarsanız şablon kaydedilmez.
 4. **Kaydet** düğmesine basın.
 
-Değişiklik bundan sonra gönderilen e-postalarda geçerli olur.
+Değişiklik bundan sonra gönderilen e-postalarda geçerli olur. Kaydetmeden sayfadan çıkmak isterseniz **Kaydedilmemiş değişiklikler** penceresi sorar.
 
 Düzenleme penceresindeki **Önizleme** değişkenleri örnek değerlerle doldurup şablonun nasıl görüneceğini gösterir. Önizleme e-posta göndermez ve şablonu kaydetmez. Bu olayda kullanılamayan bir değişken yazdıysanız önizleme bunları adıyla sayar; kayıt bu durumda reddedilir.
 
@@ -1735,7 +1739,7 @@ Kesinti veya bakım gibi herkesi ilgilendiren bir mesajı **Duyurular** sayfası
 - **Garanti raporu penceresi**: bitiş tarihi seçilmediğinde garanti raporu kaç gün ileriye bakar.
 - **SLA eskalasyon alıcısı**: SLA hedefi aşılan kayıt için ek bir e-posta alır. Ekibin kendi alıcısı varsa o kullanılır. Yalnızca aktif yönetici veya IT personeli seçilebilir. Kayıtlı alıcı sonradan pasif olduysa adının yanında "(pasif)" yazar.
 
-Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu, eskalasyon alıcısı için SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi.
+Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın; kaydetmeden çıkmak isterseniz sayfa önce sorar. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu, eskalasyon alıcısı için SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi.
 
 ## İzleme kaynakları
 

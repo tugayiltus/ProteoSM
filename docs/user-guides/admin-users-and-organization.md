@@ -38,7 +38,7 @@ Listede **Kullanıcı ara** alanıyla ada, soyada veya e-postaya göre arayın; 
 ### Düzenleme, pasifleştirme, şifre sıfırlama
 
 - **Düzenle**: Ad, e-posta, rol, departman ve lokasyonu değiştirir. Rol değişince kullanıcının oturumu kapanır. Rolü değiştirmeden önce form neyin olacağını yazar: değişiklik denetim kaydına yazılır, ekip üyelikleri otomatik değişmez; **Çalışan** rolündeki kişi yeni bir ekibe eklenemez.
-- **Pasifleştir**: Kullanıcı artık giremez; açık oturumu hemen kapanır ve e-posta almaz. **Aktifleştir** ile geri açılır.
+- **Pasifleştir**: Kullanıcı artık giremez; açık oturumu hemen kapanır ve e-posta almaz. **Aktifleştir** ile geri açılır. Onay penceresi kişiyi bekleyen işleri sayar: üzerindeki açık kayıtlar, bekleyen onaylar, SLA eskalasyon alıcısı olduğu ekipler ve onaylayıcısı olduğu departmanlar. Pasifleştirmek bu işleri başka birine devretmez; gerekirse önce yeniden atayın.
 - **Şifre sıfırla**: Aynı iki iletim yolundan birini seçerek yeni şifre verir. Kullanıcının açık oturumu kapanır.
 
 Sistemdeki son aktif yönetici pasifleştirilemez ve rolü değiştirilemez.
@@ -78,6 +78,8 @@ Lokasyonlar ağaç şeklindedir: örneğin "Merkez Ofis" altında "Zemin Kat", "
 Var olan bir ekibi düzenlerken **SLA eskalasyon alıcısı** seçebilirsiniz. Boşsa genel alıcı kullanılır (bkz. [SLA eskalasyonu](admin-sla.md)).
 
 **Üye ekle** ve **Çıkar** işlemleri anında kaydedilir ve denetim kaydına yazılır; sayfa "… ekibe eklendi." veya "… ekipten çıkarıldı." der. Ekibe yalnızca **IT personeli** ve **Yönetici** rolündeki aktif kullanıcılar eklenebilir. Bir kişi birden fazla ekipte olabilir.
+
+Bir ekibi **Pasifleştir** ile kapatırken onay penceresi ekibin açık kayıt ve üye sayısını gösterir. Kayıt alan ekip pasifleştirilemez ve **Yeni kayıtları bu ekip alsın** kutusu onun için kapalıdır: bu ekip olmadan çalışanlar kayıt açamaz. Önce başka bir ekipte bu kutuyu işaretleyin; işaret o ekibe geçer.
 
 ## Giriş yöntemi
 

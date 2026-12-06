@@ -44,6 +44,8 @@ Değişiklikleri **Yeni sürüm olarak kaydet** ile kaydedin. Sayfanın üstünd
 
 Hedefler 1 veya daha büyük, uyarı yüzdesi 1 ile 99 arasında olmalıdır.
 
+Kaydetmeden sayfadan çıkmak isterseniz **Kaydedilmemiş değişiklikler** penceresi sorar: **Sayfadan çık** değişiklikleri bırakır, **Vazgeç** sayfada kalır.
+
 ### Hizmete özel hedefler
 
 Bir hizmetin talepleri için farklı süre gerekiyorsa **Hizmete özel hedefler** bölümünde **Hedef ekle** düğmesine basın. **Hizmet**, **Tür**, **Öncelik** ve hedef süreyi seçin. Uyarı yüzdesi aynı satırın varsayılan hedefinden alınır.
