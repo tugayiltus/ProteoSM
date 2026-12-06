@@ -232,5 +232,7 @@ describe('SlaPolicyPage', () => {
     expect(await screen.findByText('Geçerli sürüm: 2')).toBeInTheDocument();
     await act(() => router.navigate('/admin'));
     expect(router.state.location.pathname).toBe('/admin');
+    // Waits for the lazy page, so no render runs after the test environment closes.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Genel bakış' })).toBeInTheDocument();
   });
 });
