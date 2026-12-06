@@ -13,7 +13,7 @@ Her bildirim türünün bir şablonu vardır: "Kayıt oluşturuldu", "Kamuya aç
 3. Kayıt numarası, kişi adı gibi değişen bilgiler için **Kullanılabilir değişkenler** listesindeki değişkenleri kullanın. Değişkenleri çift süslü parantez içinde yazın, örneğin `{{ticketNumber}}`. Listede olmayan bir değişken yazarsanız şablon kaydedilmez.
 4. **Kaydet** düğmesine basın.
 
-Değişiklik bundan sonra gönderilen e-postalarda geçerli olur.
+Değişiklik bundan sonra gönderilen e-postalarda geçerli olur. Kaydetmeden sayfadan çıkmak isterseniz **Kaydedilmemiş değişiklikler** penceresi sorar.
 
 Düzenleme penceresindeki **Önizleme** değişkenleri örnek değerlerle doldurup şablonun nasıl görüneceğini gösterir. Önizleme e-posta göndermez ve şablonu kaydetmez. Bu olayda kullanılamayan bir değişken yazdıysanız önizleme bunları adıyla sayar; kayıt bu durumda reddedilir.
 
@@ -107,7 +107,7 @@ Kesinti veya bakım gibi herkesi ilgilendiren bir mesajı **Duyurular** sayfası
 - **Garanti raporu penceresi**: bitiş tarihi seçilmediğinde garanti raporu kaç gün ileriye bakar.
 - **SLA eskalasyon alıcısı**: SLA hedefi aşılan kayıt için ek bir e-posta alır. Ekibin kendi alıcısı varsa o kullanılır. Yalnızca aktif yönetici veya IT personeli seçilebilir. Kayıtlı alıcı sonradan pasif olduysa adının yanında "(pasif)" yazar.
 
-Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu, eskalasyon alıcısı için SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi.
+Değerler 1 ile 365 gün arasında olabilir. **Kaydet** düğmesine basın; kaydetmeden çıkmak isterseniz sayfa önce sorar. Her ayarın altında **Etkilediği akış** yazar: lisans uyarısı için lisans bitiş uyarısı e-postaları ve **Lisanslar** ekranı, garanti penceresi için **Raporlar** içindeki garanti raporu, eskalasyon alıcısı için SLA ihlali eskalasyon e-postası ve kayıt zaman çizelgesi.
 
 ## İzleme kaynakları
 

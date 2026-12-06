@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { ADMIN_ME, mockApi } from '../../../test/mockApi';
 import { renderRoute } from '../../../test/renderRoute';
 
+// A static page with no data or lazy chunk: nothing renders after the test environment closes.
+const STATIC_PAGE = '/no-such-page';
 const PATH = '/api/v1/admin/system-settings';
 const SETTINGS = { licenceNoticeDays: 30, warrantyWindowDays: 90, version: 7 };
 
@@ -110,16 +112,15 @@ describe('SettingsPage', () => {
     await user.type(notice, '45');
     // The number field commits its draft on blur, as a click on a link does.
     await user.tab();
-    await act(() => router.navigate('/admin'));
+    await act(() => router.navigate(STATIC_PAGE));
     const dialog = await screen.findByRole('dialog', { name: 'Kaydedilmemiş değişiklikler' });
     await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }));
     expect(router.state.location.pathname).toBe('/admin/settings');
 
     await user.click(screen.getByRole('button', { name: 'Kaydet' }));
     expect((await screen.findAllByText('Ayarlar kaydedildi.')).length).toBeGreaterThan(0);
-    await act(() => router.navigate('/admin'));
-    expect(router.state.location.pathname).toBe('/admin');
-    // Waits for the lazy page, so no render runs after the test environment closes.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Genel bakış' })).toBeInTheDocument();
+    await act(() => router.navigate(STATIC_PAGE));
+    expect(router.state.location.pathname).toBe(STATIC_PAGE);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sayfa bulunamadı' })).toBeInTheDocument();
   });
 });

@@ -7,6 +7,8 @@ import { chooseOption } from '../../../test/select';
 
 const MINUTES: Record<string, [number, number]> = { p1: [30, 240], p2: [60, 480], p3: [240, 1620], p4: [480, 2700] };
 const OVERRIDE = { kind: 'request', priority: 'p3', requestTypeId: 'rt-1', metric: 'resolution', targetMinutes: 100, warningPercent: 50, alwaysOpen: false };
+// A static page with no data or lazy chunk: nothing renders after the test environment closes.
+const STATIC_PAGE = '/no-such-page';
 const SAP_ID = '0198c1d2-0000-7000-8000-000000000001';
 const MAIL_ID = '0198c1d2-0000-7000-8000-000000000002';
 const SERVICE_ROW = { kind: 'incident', priority: 'p1', requestTypeId: null, serviceId: SAP_ID, alwaysOpen: true, warningPercent: 75 };
@@ -223,16 +225,15 @@ describe('SlaPolicyPage', () => {
     await user.type(field, '45');
     // The number field commits its draft on blur, as a click on a link does.
     await user.tab();
-    await act(() => router.navigate('/admin'));
+    await act(() => router.navigate(STATIC_PAGE));
     const dialog = await screen.findByRole('dialog', { name: 'Kaydedilmemiş değişiklikler' });
     await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }));
     expect(router.state.location.pathname).toBe('/admin/sla/policy');
 
     await user.click(screen.getByRole('button', { name: 'Yeni sürüm olarak kaydet' }));
     expect(await screen.findByText('Geçerli sürüm: 2')).toBeInTheDocument();
-    await act(() => router.navigate('/admin'));
-    expect(router.state.location.pathname).toBe('/admin');
-    // Waits for the lazy page, so no render runs after the test environment closes.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Genel bakış' })).toBeInTheDocument();
+    await act(() => router.navigate(STATIC_PAGE));
+    expect(router.state.location.pathname).toBe(STATIC_PAGE);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sayfa bulunamadı' })).toBeInTheDocument();
   });
 });
