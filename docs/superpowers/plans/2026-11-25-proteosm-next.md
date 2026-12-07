@@ -43,6 +43,15 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
 - Mail backlog: the 5x capacity backlog drains at the EmailSender ceiling (about 1000 a minute); in production the SMTP relay limits first (one session per mail; Microsoft 365: 30 a minute, 10,000 recipients a day per mailbox). Operations manual and installation guide name the limit; no code change.
 - The kept E2E failures of 2026-12-05 (`work-list`, `navigation`, `mobile-360`) ran between `c456ff74` (open column removed) and `951e587e` (tests open records from the number): both waited for the removed "Aç" link. Not a product fault.
 
+## Done on 2026-12-06 and 2026-12-07 (PR #8, #9, #10)
+
+- Admin panel review fixes: the default intake team cannot be deactivated or lose its flag (409 `teams.is_intake`);
+  user and team deactivation show their impact (open tickets, pending approvals, escalation teams, members);
+  `AdminAccessTests` calls every `/api/v1/admin` endpoint as IT staff and employee and expects 403; SLA policy,
+  general settings and email templates ask before leaving with unsaved changes.
+- `capabilities.md`, the admin guide pages and `combined.pdf` describe those changes.
+- `docs/release/acceptance.md` maps the phase 7–9 criteria A1–A9 to the tests that prove them; all nine pass.
+
 ## Open check
 
 - One E2E run on 2026-11-25 stayed on the login page after a successful sign-in (`frontend/e2e/tasks.spec.ts`, `mobile-360`). Cause unknown; not seen since. `tools/e2e.sh` keeps the trace and the API, Worker and preview logs of a failed test in `tmp/e2e-failures/`, so the next occurrence can be diagnosed.
