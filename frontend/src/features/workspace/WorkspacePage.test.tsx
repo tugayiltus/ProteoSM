@@ -45,7 +45,6 @@ describe('WorkspacePage', () => {
     expect(await within(views).findByText(String(MINE_TOTAL))).toBeInTheDocument();
     expect(await within(views).findByRole('link', { name: /^Atanmamış/ })).toHaveAttribute('href', '/workspace/queue?queue=unassigned');
     expect(await within(views).findByRole('link', { name: /^SLA riski/ })).toHaveAttribute('href', '/workspace/queue?queue=sla_risk');
-    expect(within(views).getByRole('button', { name: OTHERS })).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(within(views).getByRole('link', { name: /Atanmamış/ }));
     await waitFor(() => expect(router.state.location.search).toBe('?queue=unassigned'));
@@ -82,26 +81,23 @@ describe('WorkspacePage', () => {
     await waitFor(() => expect(api.calls.some((c) => new URL(c.url).pathname === '/api/v1/work-items' && new URL(c.url).searchParams.get('page') === '2')).toBe(true));
   });
 
-  it('opens the other queues from the "Diğer kuyruklar" toggle', async () => {
+  it('shows the other queue cards without a click, also on a queue page', async () => {
     mockApi(routes());
     const { user, router } = renderRoute('/workspace');
 
-    const toggle = await screen.findByRole('button', { name: OTHERS });
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(await screen.findByText('5 kayıt')).toBeInTheDocument();
+    expect(await within(await screen.findByRole('region', { name: OTHERS })).findByText('5 kayıt')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: OTHERS })).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /Ekiplerim/ }));
 
     await waitFor(() => expect(router.state.location.search).toBe('?queue=team'));
     expect((await screen.findAllByRole('heading', { name: 'Ekibimin arıza ve talepleri' })).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: OTHERS })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: OTHERS })).toBeInTheDocument();
   });
 
   it('shows the inbound mail queue among the other queues with the count of messages to review', async () => {
     mockApi(routes({ 'GET /api/v1/inbound-mail': { status: 200, body: { items: [], page: 1, pageSize: 1, totalCount: INBOUND_REVIEW_TOTAL } } }));
     const { user, router } = renderRoute('/workspace');
 
-    await user.click(await screen.findByRole('button', { name: OTHERS }));
     await user.click(await screen.findByRole('link', { name: 'Gelen e-postalar 2 e-posta inceleme bekliyor' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/inbound-mail'));
@@ -109,9 +105,8 @@ describe('WorkspacePage', () => {
 
   it('leaves the inbound mail card out for staff outside the intake team', async () => {
     mockApi(routes({ 'GET /api/v1/inbound-mail': { status: 404, body: { code: 'not_found' } } }));
-    const { user } = renderRoute('/workspace');
+    renderRoute('/workspace');
 
-    await user.click(await screen.findByRole('button', { name: OTHERS }));
     expect(await screen.findByText('5 kayıt')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('link', { name: /Gelen e-postalar/ })).not.toBeInTheDocument());
   });
@@ -135,7 +130,7 @@ describe('WorkspacePage', () => {
     for (const name of [/^Atanmamış/, /^SLA riski/, /^Atanmamış/]) {
       await user.click(await screen.findByRole('link', { name }));
       await waitFor(() => expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'page'));
-      expect(screen.getAllByRole('button', { name: OTHERS })).toHaveLength(1);
+      expect(screen.getAllByRole('region', { name: OTHERS })).toHaveLength(1);
     }
   });
 
@@ -163,18 +158,16 @@ describe('WorkspacePage', () => {
         'GET /api/v1/changes': (request: Request) => ({ status: 200, body: { items: [], page: 1, pageSize: 1, totalCount: new URL(request.url).searchParams.get('queue') === 'this_week' ? 6 : 2 } }),
       }),
     );
-    const { user } = renderRoute('/workspace');
+    renderRoute('/workspace');
 
-    await user.click(await screen.findByRole('button', { name: OTHERS }));
     const card = await screen.findByRole('link', { name: 'Bu hafta uygulanacak 6 değişiklik' });
     expect(card).toHaveAttribute('href', '/changes?queue=this_week');
   });
 
   it('shows the team problems card with its total and links to the queue', async () => {
     const api = mockApi(routes({ 'GET /api/v1/problems': { status: 200, body: { items: [], page: 1, pageSize: 1, totalCount: 4 } } }));
-    const { user } = renderRoute('/workspace');
+    renderRoute('/workspace');
 
-    await user.click(await screen.findByRole('button', { name: OTHERS }));
     const card = await screen.findByRole('link', { name: 'Ekibimin problemleri 4 problem' });
     expect(card).toHaveAttribute('href', '/problems?queue=team_open');
     expect(api.calls.some((c) => c.url.includes('/api/v1/problems') && new URL(c.url).searchParams.get('queue') === 'team_open')).toBe(true);
