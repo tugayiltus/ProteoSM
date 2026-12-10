@@ -128,6 +128,17 @@ describe('WorkspacePage', () => {
     expect(api.calls.some((c) => new URL(c.url).searchParams.get('queue') === 'sla_risk' && new URL(c.url).searchParams.get('pageSize') === '20')).toBe(true);
   });
 
+  it('keeps one view bar when the user switches between the counted views', async () => {
+    mockApi(routes());
+    const { user } = renderRoute('/workspace/queue?queue=sla_risk');
+
+    for (const name of [/^Atanmamış/, /^SLA riski/, /^Atanmamış/]) {
+      await user.click(await screen.findByRole('link', { name }));
+      await waitFor(() => expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'page'));
+      expect(screen.getAllByRole('button', { name: OTHERS })).toHaveLength(1);
+    }
+  });
+
   it('keeps old queue links working', async () => {
     mockApi(routes());
     renderRoute('/workspace/queue');

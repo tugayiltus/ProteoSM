@@ -45,7 +45,8 @@ export function QueuePage() {
   return (
     <VStack gap={4}>
       <PageHeader icon={ROUTE_META.workspace.icon} titleOverride={t('workspace.title')} />
-      <WorkViewBar key={queueView(scope)} view={queueView(scope)} />
+      {/* The prefix keeps this key different from the key of the sibling TicketList. */}
+      <WorkViewBar key={`view-${queueView(scope)}`} view={queueView(scope)} />
       <Heading level={2}>{t(`workspace.listTitles.${scope}`)}</Heading>
       <TicketList key={scope} queue={isAll ? undefined : queue} showWorkColumns title={t(`workspace.listTitles.${scope}`)} />
     </VStack>
