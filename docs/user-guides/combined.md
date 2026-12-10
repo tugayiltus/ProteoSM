@@ -430,13 +430,12 @@ Menüden **İş listem** sayfasını açın. Sayfa en üstte üç sayaçlı gör
 | **Bana atanan** | Size atanmış arıza, talep, görev ve değişikliklerin tek listesi. Sayfa bununla açılır. |
 | **Atanmamış** | Ekiplerinizde henüz kimsenin üzerine almadığı arıza ve talepler. |
 | **SLA riski** | SLA hedefi yaklaşan veya geçmiş açık arıza ve talepler; hedef zamanı en yakın olan en üstte. Önce bunlara bakın. |
-| **Diğer kuyruklar** | Düğmeye basınca diğer kuyruk kartları açılır (aşağıya bakın). |
 
 Düğmedeki rozet kayıt sayısını gösterir; sayı alınamazsa "sayı alınamadı" yazar. Listenin başlığı hangi görünümde olduğunuzu söyler (örneğin "Atanmamış arıza ve talepler"). Arıza ve talep satırlarında **Bitiş tarihi** sütunu, çalışan SLA sayaçlarından hedefi en yakın olanı gösterir.
 
 ![İş listem](images/workspace-desktop.png)
 
-**Diğer kuyruklar** düğmesi şu kartları açar; bir karta basınca o kuyruk açılır:
+Görünüm düğmelerinin altında diğer kuyrukların kartları durur; bir karta basınca o kuyruk açılır:
 
 | Kart | İçindekiler |
 |---|---|
@@ -453,7 +452,7 @@ Süren bir kritik kesinti varsa İş listem'de **Süren kesintiler** bölümü g
 
 ## Kuyruk
 
-Kuyrukta kayıtlar tablo halinde görünür: numara, konu, tür, durum, öncelik, ekip, atanan kişi ve **Son tarih** (SLA hedef zamanı ya da sonucu). Üstteki üç görünüm düğmesi kuyruk sayfalarında da durur.
+Kuyrukta kayıtlar tablo halinde görünür: numara, konu, tür, durum, öncelik, ekip, atanan kişi ve **Son tarih** (SLA hedef zamanı ya da sonucu). Üstteki üç görünüm düğmesi ve kuyruk kartları arıza ve talep kuyruklarının sayfalarında da durur.
 
 - **Numara veya konu ara**, **Durum** ve **Öncelik** ile listeyi daraltın.
 - Kaydı açmak için kayıt numarasına basın.
@@ -554,7 +553,7 @@ Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arıza
 
 ## Gelen e-postalar
 
-Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Diğer kuyruklar** altındaki **Gelen e-postalar** kartına basın.
+Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Gelen e-postalar** kartına basın.
 
 Listede **Gönderen**, **Konu**, **Neden**, **Kayıt** ve **Geliş zamanı** görünür. Nedenler: Gönderen tanınmıyor, Kayıt bulunamadı, Gönderen, kaydın talep sahibi değil, Kayıt kapalı, Şüpheli ileti, İleti boş, İleti çok büyük, Gönderen doğrulanamadı. "Gönderen doğrulanamadı", konuda kayıt numarası olsa bile e-postanın bir bildirim e-postasına yanıt olarak gelmediği anlamına gelir; gönderene güvenip güvenmeyeceğinize siz karar verin.
 
