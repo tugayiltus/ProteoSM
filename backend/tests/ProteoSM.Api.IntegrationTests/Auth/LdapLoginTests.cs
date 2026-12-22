@@ -1,11 +1,15 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
+using ProteoSM.Application.Common;
+using ProteoSM.Application.Features.Auth;
+using ProteoSM.Application.Features.Auth.Directory;
 using ProteoSM.Domain.Common;
 
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
-/// <summary>Active Directory sign-in through the LDAP port (fake directory; ADR-0030).</summary>
+/// <summary>Active Directory sign-in through the LDAP port (fake directory; ADR-0063).</summary>
 [Collection(ApiCollection4.Name)]
 public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
 {
@@ -122,5 +126,80 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
         {
             response.Dispose();
         }
+    }
+
+    [Fact]
+    public async Task Three_directories_sign_in_their_own_person_with_the_same_user_name()
+    {
+        var providers = await ThreeDirectoriesAsync();
+
+        var users = new List<Guid>();
+        foreach (var (id, number) in providers)
+        {
+            users.Add((await SignInAsync(id, "ayse", $"şifre-{number}")).UserId);
+        }
+
+        Assert.Equal(providers.Count, users.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task A_wrong_password_is_tried_at_the_chosen_directory_only()
+    {
+        var providers = await ThreeDirectoriesAsync();
+        var chosen = providers[1].Id;
+
+        // The password of the first directory: right there, wrong at the chosen one.
+        await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(chosen, "ayse", "şifre-0"));
+
+        Assert.Equal([chosen], factory.LdapDirectory.CalledProviders.Distinct());
+        Assert.Equal(1, factory.LdapDirectory.BindAttempts);
+    }
+
+    [Fact]
+    public async Task A_lock_at_one_directory_does_not_lock_the_name_at_another()
+    {
+        var providers = await ThreeDirectoriesAsync();
+        for (var i = 0; i < LockThreshold; i++)
+        {
+            await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(providers[0].Id, "ayse", "yanlış"));
+        }
+
+        await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(providers[0].Id, "ayse", "şifre-0"));
+        await SignInAsync(providers[1].Id, "ayse", "şifre-1");
+    }
+
+    [Fact]
+    public async Task A_disabled_directory_is_never_called()
+    {
+        var provider = await TestProviders.AddLdapAsync(factory, "Kapalı");
+        await using (var db = factory.Database.CreateDbContext())
+        {
+            (await db.AuthProviders.SingleAsync(p => p.Id == provider.Id, Ct)).Disable(DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(provider.Id, "ahmet.yilmaz", Password));
+
+        Assert.Empty(factory.LdapDirectory.CalledProviders);
+    }
+
+    private async Task<List<(Guid Id, int Number)>> ThreeDirectoriesAsync()
+    {
+        const int count = 3;
+        var providers = new List<(Guid, int)>();
+        for (var i = 0; i < count; i++)
+        {
+            var provider = await TestProviders.AddLdapAsync(factory, $"Dizin {i}", TestProviders.Default($"dizin{i}.com"));
+            factory.LdapDirectory.Add("ayse", $"ayse@dizin{i}.com", $"şifre-{i}", providerId: provider.Id);
+            providers.Add((provider.Id, i));
+        }
+
+        return providers;
+    }
+
+    private async Task<SessionUser> SignInAsync(Guid providerId, string identifier, string password)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<LdapLoginHandler>().HandleAsync(new LdapLoginCommand(providerId, identifier, password), Ct);
     }
 }

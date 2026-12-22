@@ -135,6 +135,7 @@ public sealed class LdapApiContractTests(LdapContractFixture fixture) : IClassFi
         Assert.True((await admin.ReadJsonAsync<JsonElement>(test)).GetProperty("ok").GetBoolean());
         using var switched = await SwitchAsync(admin);
         Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
+        await TestProviders.AddLdapAsync(factory, "Active Directory", new LdapServerAddress(server.Host, server.Port), server.Security, server.BaseDn, server.BindDn, server.BindPassword);
     }
 
     private static async Task SaveAsync(ApiClient admin, LdapDirectoryServer server)

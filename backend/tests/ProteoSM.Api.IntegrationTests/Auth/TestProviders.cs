@@ -1,4 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
+using ProteoSM.Application.Abstractions;
 using ProteoSM.Domain.Auth;
 
 namespace ProteoSM.Api.IntegrationTests.Auth;
@@ -14,13 +16,15 @@ internal static class TestProviders
         AddAsync(factory, AuthProvider.CreateEntra(name, new EntraProviderValues(tenantId, "istemci-1", "cipher"), DateTimeOffset.UtcNow), domains);
 
     public static Task<AuthProvider> AddLdapAsync(ApiFactory factory, string name, params ProviderDomainValue[] domains) =>
-        AddAsync(
-            factory,
-            AuthProvider.CreateLdap(
-                name,
-                new LdapProviderValues([new LdapServerAddress("dc1.sirket.local", 636)], LdapSecurity.Ldaps, "DC=x", "CN=svc", "cipher", null, LdapAttributeMap.ActiveDirectory, 10),
-                DateTimeOffset.UtcNow),
-            domains);
+        AddLdapAsync(factory, name, new LdapServerAddress("dc1.sirket.local", 636), LdapSecurity.Ldaps, "DC=x", "CN=svc", "svc-pass", domains);
+
+    public static Task<AuthProvider> AddLdapAsync(
+        ApiFactory factory, string name, LdapServerAddress server, LdapSecurity security, string baseDn, string bindDn, string bindPassword, params ProviderDomainValue[] domains)
+    {
+        var secrets = factory.Services.GetRequiredService<IAuthSecretProtector>();
+        var values = new LdapProviderValues([server], security, baseDn, bindDn, secrets.Protect(bindPassword), null, LdapAttributeMap.ActiveDirectory, 10);
+        return AddAsync(factory, AuthProvider.CreateLdap(name, values, DateTimeOffset.UtcNow), domains);
+    }
 
     private static async Task<AuthProvider> AddAsync(ApiFactory factory, AuthProvider provider, ProviderDomainValue[] domains)
     {

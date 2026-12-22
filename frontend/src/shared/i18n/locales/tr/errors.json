@@ -30,6 +30,7 @@
     "directory_unavailable": "Dizin sunucusuna ulaşılamıyor. Daha sonra yeniden deneyin.",
     "no_local_password": "Şirket hesabınızla giriş yapıyorsunuz; şifrenizi şirket hesabınızdan değiştirin.",
     "ldap_bind_failed": "Servis hesabı ile bağlanılamadı. Bağlanma DN'ini ve şifresini kontrol edin.",
+    "ldap_certificate_invalid": "Dizin sunucusunun sertifikası geçerli değil. Sunucu adını ve sertifikayı veren kurumu kontrol edin.",
     "ldap_base_dn_not_found": "Arama kökü (Base DN) dizinde bulunamadı.",
     "ldap_unique_id_not_permanent": "Benzersiz kimlik için değişmeyen bir alan seçin (örneğin objectGUID veya entryUUID).",
     "entra_tenant_not_found": "Bu kiracı kimliği (Tenant ID) Microsoft'ta bulunamadı.",

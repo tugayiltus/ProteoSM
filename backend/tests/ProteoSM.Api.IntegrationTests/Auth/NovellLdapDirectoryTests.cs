@@ -12,17 +12,19 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// </summary>
 public sealed class NovellLdapDirectoryTests
 {
+    private static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(10);
     private const string Prefix = "TEST_LDAP_";
 
     private static string? Env(string name) => TestEnvironment.Get(Prefix + name);
 
     private static LdapConnectionSettings? Settings() =>
         Env("HOST") is { } host
-            ? new LdapConnectionSettings(host, int.Parse(Env("PORT") ?? "636", System.Globalization.CultureInfo.InvariantCulture),
-                Enum.Parse<LdapSecurity>(Env("SECURITY") ?? nameof(LdapSecurity.Ldaps), ignoreCase: true), Env("BASE_DN")!, Env("BIND_DN")!, Env("BIND_PASSWORD")!, null)
+            ? new LdapConnectionSettings(Guid.Empty, [new LdapServerAddress(host, int.Parse(Env("PORT") ?? "636", System.Globalization.CultureInfo.InvariantCulture))],
+                Enum.Parse<LdapSecurity>(Env("SECURITY") ?? nameof(LdapSecurity.Ldaps), ignoreCase: true), Env("BASE_DN")!, Env("BIND_DN")!, Env("BIND_PASSWORD")!, null,
+                LdapAttributeMap.ActiveDirectory, OperationTimeout)
             : null;
 
-    private static NovellLdapDirectory Directory() => new(NullLogger<NovellLdapDirectory>.Instance);
+    private static NovellLdapDirectory Directory() => new(new LdapServerSelector(TimeProvider.System), NullLogger<NovellLdapDirectory>.Instance);
 
     [Fact]
     public async Task The_service_account_reaches_the_base_dn()
@@ -58,18 +60,5 @@ public sealed class NovellLdapDirectoryTests
         var result = await Directory().FindAsync(settings!, "*)(objectClass=*", TestContext.Current.CancellationToken);
 
         Assert.Equal(LdapStatus.NotFound, result.Status);
-    }
-
-    [Fact]
-    public async Task A_directory_that_never_answers_is_unavailable_within_the_time_limit()
-    {
-        // 10.255.255.1 is a non-routable address: a connection there hangs instead of being refused.
-        var settings = new LdapConnectionSettings("10.255.255.1", 636, LdapSecurity.Ldaps, "DC=x", "CN=svc", "x", null);
-        var started = System.Diagnostics.Stopwatch.StartNew();
-
-        var match = await Directory().FindAsync(settings, "ahmet", TestContext.Current.CancellationToken);
-
-        Assert.Equal(LdapStatus.Unavailable, match.Status);
-        Assert.True(started.Elapsed < NovellLdapDirectory.OperationTimeout + TimeSpan.FromSeconds(5), started.Elapsed.ToString());
     }
 }

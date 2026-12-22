@@ -16,6 +16,7 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// </summary>
 public sealed class LdapOutageContractTests(LdapContractFixture fixture) : IClassFixture<LdapContractFixture>, IAsyncLifetime
 {
+    private static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(10);
     private const string LdapLoginPath = "/api/v1/auth/login/ldap";
     private const string NotStopped = "The test directory is not stopped (tools/directory-contract-test.sh sets " + LdapDirectoryServer.StoppedVariable + ").";
 
@@ -44,7 +45,7 @@ public sealed class LdapOutageContractTests(LdapContractFixture fixture) : IClas
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, login.StatusCode);
         Assert.Equal(ErrorCodes.AuthDirectoryUnavailable, await ApiClient.ReadCodeAsync(login));
-        Assert.True(started.Elapsed < NovellLdapDirectory.OperationTimeout * 2, started.Elapsed.ToString());
+        Assert.True(started.Elapsed < OperationTimeout * 2, started.Elapsed.ToString());
     }
 
     private static async Task ActivateAsync(LdapContractFactory factory, LdapDirectoryServer server)
@@ -58,5 +59,6 @@ public sealed class LdapOutageContractTests(LdapContractFixture fixture) : IClas
         settings.MarkTested(LoginMethod.Ldap);
         settings.SwitchTo(LoginMethod.Ldap, now);
         await db.SaveChangesAsync(Ct);
+        await TestProviders.AddLdapAsync(factory, "Active Directory", new LdapServerAddress(server.Host, server.Port), server.Security, server.BaseDn, server.BindDn, server.BindPassword);
     }
 }

@@ -20,6 +20,8 @@ public sealed class LoginProviderTester(IAuthSecretProtector secrets, ILdapDirec
         _ => new AuthSettingsTestResult(true, null),
     };
 
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);
+
     private async Task<AuthSettingsTestResult> TestLdapAsync(AuthSettings settings, CancellationToken cancellationToken)
     {
         if (settings.LdapHost.Length == 0 || settings.LdapBindPasswordProtected is null)
@@ -27,8 +29,9 @@ public sealed class LoginProviderTester(IAuthSecretProtector secrets, ILdapDirec
             return new AuthSettingsTestResult(false, ErrorCodes.AuthLdapBindFailed);
         }
 
-        var test = await ldap.TestAsync(new LdapConnectionSettings(settings.LdapHost, settings.LdapPort, settings.LdapSecurity, settings.LdapBaseDn,
-            settings.LdapBindDn, secrets.Unprotect(settings.LdapBindPasswordProtected), settings.LdapUserFilter), cancellationToken);
+        var test = await ldap.TestAsync(new LdapConnectionSettings(Guid.Empty, [new LdapServerAddress(settings.LdapHost, settings.LdapPort)], settings.LdapSecurity, settings.LdapBaseDn,
+            settings.LdapBindDn, secrets.Unprotect(settings.LdapBindPasswordProtected), settings.LdapUserFilter,
+            LdapAttributeMap.ActiveDirectory, DefaultTimeout), cancellationToken);
         return new AuthSettingsTestResult(test.Ok, test.ErrorCode);
     }
 

@@ -49,6 +49,7 @@ public static class DependencyInjection
         services.AddSingleton<IMonitoringSecretProtector, MonitoringSecretProtector>();
         services.AddSingleton<ILicenceKeyProtector, LicenceKeyProtector>();
         services.AddSingleton<IEmailSecretProtector, EmailSecretProtector>();
+        services.AddSingleton<Identity.LdapServerSelector>();
         services.AddSingleton<ILdapDirectory, Identity.NovellLdapDirectory>();
         // One client for the occasional connection test; the Worker composes this too, so it lives here, not in ProteoSM.Api.
         services.AddSingleton<IEntraConnectionTester>(_ => new Identity.EntraConnectionTester(new HttpClient()));

@@ -62,9 +62,13 @@ internal static class AuthEndpoints
             : Results.NotFound();
     }
 
-    private static async Task<Ok<LoginResponse>> LdapLoginAsync(LdapLoginRequest request, LdapLoginHandler handler, HttpContext context, CancellationToken cancellationToken)
+    private static async Task<Ok<LoginResponse>> LdapLoginAsync(LdapLoginRequest request, IAppDbContext db, LdapLoginHandler handler, HttpContext context, CancellationToken cancellationToken)
     {
-        var session = await handler.HandleAsync(new LdapLoginCommand(request.Identifier, request.Password), cancellationToken);
+        // The login page does not choose a provider yet: the first enabled one, while LDAP is the login method.
+        var providerId = await db.AuthSettings.AnyAsync(s => s.Method == LoginMethod.Ldap, cancellationToken)
+            ? await db.AuthProviders.Where(p => p.Type == AuthProviderType.Ldap && p.IsEnabled).OrderBy(p => p.DisplayOrder).Select(p => p.Id).FirstOrDefaultAsync(cancellationToken)
+            : Guid.Empty;
+        var session = await handler.HandleAsync(new LdapLoginCommand(providerId, request.Identifier, request.Password), cancellationToken);
         await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, SessionClaims.CreatePrincipal(session));
         return TypedResults.Ok(new LoginResponse(session.MustChangePassword));
     }

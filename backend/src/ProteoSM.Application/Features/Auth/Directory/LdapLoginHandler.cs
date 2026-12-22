@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
@@ -9,8 +11,8 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Application.Features.Auth.Directory;
 
-/// <summary>Windows user name (<c>sAMAccountName</c>) or email (<c>userPrincipalName</c> / <c>mail</c>), and the AD password.</summary>
-public sealed record LdapLoginCommand(string Identifier, string Password);
+/// <summary>A user name or email and the directory password, for the one provider the user signs in with.</summary>
+public sealed record LdapLoginCommand(Guid ProviderId, string Identifier, string Password);
 
 internal sealed class LdapLoginValidator : AbstractValidator<LdapLoginCommand>
 {
@@ -22,8 +24,8 @@ internal sealed class LdapLoginValidator : AbstractValidator<LdapLoginCommand>
 }
 
 /// <summary>
-/// Active Directory sign-in (ADR-0030): only while LDAP is the login method. Every failure answers like an unknown name;
-/// the throttle counts attempts per typed name and per found account. The directory's answer goes through <see cref="DirectorySignInHandler"/>.
+/// LDAP sign-in at one enabled provider (ADR-0063); the password never goes to another one. Every failure answers like an
+/// unknown name; the throttle counts attempts per typed name and per found account, separately for each provider. The directory's answer goes through <see cref="DirectorySignInHandler"/>.
 /// </summary>
 public sealed class LdapLoginHandler(
     IAppDbContext db,
@@ -43,61 +45,64 @@ public sealed class LdapLoginHandler(
         await validator.ValidateAndThrowAsync(command, cancellationToken);
         var now = clock.GetUtcNow();
         var identifier = command.Identifier.Trim();
-        var key = KeyPrefix + identifier.ToLowerInvariant();
-        var settings = await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken);
-        var providerId = await db.AuthProviders.Where(p => p.Type == AuthProviderType.Ldap && p.IsEnabled)
-            .OrderBy(p => p.DisplayOrder).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(cancellationToken);
-        if (settings.Method != LoginMethod.Ldap || settings.LdapBindPasswordProtected is null || providerId is null)
+        var provider = await db.AuthProviders.AsNoTracking()
+            .Include(p => p.Ldap!.Servers)
+            .SingleOrDefaultAsync(p => p.Id == command.ProviderId && p.Type == AuthProviderType.Ldap && p.IsEnabled, cancellationToken);
+        if (provider?.Ldap is not { } settings || LdapConnectionSettings.From(settings, secrets) is not { } connection)
         {
             throw new AuthenticationFailedException();
         }
 
+        var key = ThrottleKey(KeyPrefix, provider.Id, identifier.ToLowerInvariant());
         // Count the typed name first, then the found account, so other spellings of one account share its limit.
         if (!await throttle.TryAttemptAsync(key, now, cancellationToken))
         {
-            await FailAsync(identifier, cancellationToken);
+            await FailAsync(provider, identifier, cancellationToken);
         }
 
-        var connection = new LdapConnectionSettings(settings.LdapHost, settings.LdapPort, settings.LdapSecurity, settings.LdapBaseDn, settings.LdapBindDn,
-            secrets.Unprotect(settings.LdapBindPasswordProtected), settings.LdapUserFilter);
         var match = await directory.FindAsync(connection, identifier, cancellationToken);
         ThrowIfUnavailable(match.Status);
         if (match.Status != LdapStatus.Ok || match.Person is null || match.DistinguishedName is null)
         {
-            await FailAsync(identifier, cancellationToken);
+            await FailAsync(provider, identifier, cancellationToken);
         }
 
         var person = match.Person!;
-        var accountKey = AccountKeyPrefix + person.UniqueId;
+        var accountKey = ThrottleKey(AccountKeyPrefix, provider.Id, person.UniqueId);
         if (!await throttle.TryAttemptAsync(accountKey, now, cancellationToken))
         {
-            await FailAsync(identifier, cancellationToken);
+            await FailAsync(provider, identifier, cancellationToken);
         }
 
         var password = await directory.CheckPasswordAsync(connection, match.DistinguishedName!, command.Password, cancellationToken);
         ThrowIfUnavailable(password);
         if (password != LdapStatus.Ok)
         {
-            await FailAsync(identifier, cancellationToken);
+            await FailAsync(provider, identifier, cancellationToken);
         }
 
         await throttle.ResetAsync(key, cancellationToken);
         await throttle.ResetAsync(accountKey, cancellationToken);
         return await signIn.HandleAsync(
-            new DirectoryIdentity(providerId.Value, AuthorityKeys.Ldap(providerId.Value), person.UniqueId, person.Email, person.FirstName, person.LastName), cancellationToken);
+            new DirectoryIdentity(provider.Id, AuthorityKeys.Ldap(provider.Id), person.UniqueId, person.Email, person.FirstName, person.LastName), cancellationToken);
     }
 
+    /// <summary>Hashed, because a typed name or an id of the directory can be longer than the key column.</summary>
+    private static string ThrottleKey(string prefix, Guid providerId, string value) =>
+        $"{prefix}{providerId:N}:{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)))}";
+
+    /// <summary>An invalid certificate is also "unavailable" for the user; the log names the cause for the admin.</summary>
     private static void ThrowIfUnavailable(LdapStatus status)
     {
-        if (status == LdapStatus.Unavailable)
+        if (status is LdapStatus.Unavailable or LdapStatus.CertificateInvalid)
         {
             throw new DirectoryUnavailableException();
         }
     }
 
-    private async Task FailAsync(string identifier, CancellationToken cancellationToken)
+    private async Task FailAsync(AuthProvider provider, string identifier, CancellationToken cancellationToken)
     {
-        audit.Record(AuditActions.LoginFailed, AuditEntityTypes.User, entityId: null, newValues: new { Identifier = identifier, Source = LoginMethod.Ldap });
+        audit.Record(AuditActions.LoginFailed, AuditEntityTypes.User, entityId: null, newValues: new { Identifier = identifier, Provider = provider.DisplayName, ProviderId = provider.Id });
         await db.SaveChangesAsync(cancellationToken);
         throw new AuthenticationFailedException();
     }

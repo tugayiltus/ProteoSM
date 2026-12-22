@@ -63,8 +63,8 @@
 
 **Produces:** `LdapConnectionSettings(Guid ProviderId, IReadOnlyList<LdapServer> Servers, LdapSecurity Security, string BaseDn, string BindDn, string BindPassword, string? UserFilter, LdapAttributeMap Attributes, TimeSpan Timeout)`; `LdapLoginCommand(Guid ProviderId, string Identifier, string Password)`; `LdapStatus.CertificateInvalid`.
 
-- [ ] Tests: three providers, a wrong password calls exactly one; failover on refused connection and timeout; no failover on a wrong password, missing user or invalid certificate; a failed server is skipped for 60 s; the filter is escaped with custom attributes; the throttle locks per provider; a test checks every server.
-- [ ] Code, tests green, commit `feat(auth): several LDAP providers with failover between their own servers`.
+- [x] Tests: three providers, a wrong password calls exactly one; failover on refused connection and timeout; no failover on a wrong password, missing user or invalid certificate; a failed server is skipped for 60 s; the filter is escaped with custom attributes; the throttle locks per provider; a test checks every server.
+- [x] Code, tests green, commit `feat(auth): several LDAP providers with failover between their own servers`.
 
 ### Task 4: OIDC per provider
 

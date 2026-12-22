@@ -2,8 +2,36 @@ using ProteoSM.Domain.Auth;
 
 namespace ProteoSM.Application.Abstractions;
 
-/// <summary>Connection to the company Active Directory; the bind password is already unprotected (ADR-0030).</summary>
-public sealed record LdapConnectionSettings(string Host, int Port, LdapSecurity Security, string BaseDn, string BindDn, string BindPassword, string? UserFilter);
+/// <summary>
+/// Connection to one LDAP provider; its servers are replicas, asked in order. The bind password is already unprotected.
+/// <see cref="Timeout"/> limits each step on each server (ADR-0063).
+/// </summary>
+public sealed record LdapConnectionSettings(
+    Guid ProviderId,
+    IReadOnlyList<LdapServerAddress> Servers,
+    LdapSecurity Security,
+    string BaseDn,
+    string BindDn,
+    string BindPassword,
+    string? UserFilter,
+    LdapAttributeMap Attributes,
+    TimeSpan Timeout)
+{
+    /// <summary>The stored settings of a provider, ready to connect; null while no bind password is stored.</summary>
+    public static LdapConnectionSettings? From(LdapProviderSettings settings, IAuthSecretProtector secrets) =>
+        settings.BindPasswordProtected is not { } bindPassword
+            ? null
+            : new LdapConnectionSettings(
+                settings.ProviderId,
+                [.. settings.Servers.OrderBy(s => s.Position).Select(s => new LdapServerAddress(s.Host, s.Port))],
+                settings.Security,
+                settings.BaseDn,
+                settings.BindDn,
+                secrets.Unprotect(bindPassword),
+                settings.UserFilter,
+                new LdapAttributeMap(settings.UsernameAttribute, settings.EmailAttribute, settings.FirstNameAttribute, settings.LastNameAttribute, settings.UniqueIdAttribute),
+                TimeSpan.FromSeconds(settings.TimeoutSeconds));
+}
 
 /// <summary>The outcome of a lookup or a password check.</summary>
 public enum LdapStatus
@@ -12,6 +40,7 @@ public enum LdapStatus
     NotFound,
     InvalidCredentials,
     Unavailable,
+    CertificateInvalid,
 }
 
 /// <summary>The user fields of a directory entry; <see cref="UniqueId"/> never changes or passes to another person.</summary>
@@ -24,7 +53,7 @@ public sealed record LdapEntryMatch(LdapStatus Status, string? DistinguishedName
 public sealed record LdapTestResult(bool Ok, string? ErrorCode);
 
 /// <summary>
-/// Active Directory in two steps (ADR-0030): find the user by Windows user name or email with the service account, then
+/// An LDAP directory in two steps (ADR-0063): find the user by Windows user name or email with the service account, then
 /// check the password by binding as that entry. Splitting them lets the caller throttle on the found account, not only on
 /// the typed name.
 /// </summary>
@@ -34,5 +63,6 @@ public interface ILdapDirectory
 
     Task<LdapStatus> CheckPasswordAsync(LdapConnectionSettings settings, string distinguishedName, string password, CancellationToken cancellationToken);
 
+    /// <summary>Checks every server of the provider; one failure fails the test.</summary>
     Task<LdapTestResult> TestAsync(LdapConnectionSettings settings, CancellationToken cancellationToken);
 }
