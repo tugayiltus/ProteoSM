@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222175449_AuthProvidersBackfill";
+    public override string LastMigrationId => "20261222204435_AuthProvidersBackfill";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -678,8 +678,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("provider_id");
 
-                b.HasKey("Domain")
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_default");
+
+                b.HasKey("Domain", "ProviderId")
                     .HasName("pk_auth_provider_domains");
+
+                b.HasIndex("Domain")
+                    .IsUnique()
+                    .HasDatabaseName("ux_auth_provider_domains_one_default")
+                    .HasFilter("is_default");
 
                 b.HasIndex("ProviderId")
                     .HasDatabaseName("ix_auth_provider_domains_provider_id");

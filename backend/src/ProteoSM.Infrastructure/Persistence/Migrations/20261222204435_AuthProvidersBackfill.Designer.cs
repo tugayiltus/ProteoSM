@@ -13,8 +13,8 @@ using ProteoSM.Infrastructure.Persistence;
 namespace ProteoSM.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261222175449_AuthProvidersBackfill")]
-partial class _20261222175449_AuthProvidersBackfill
+[Migration("20261222204435_AuthProvidersBackfill")]
+partial class _20261222204435_AuthProvidersBackfill
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -676,8 +676,17 @@ partial class _20261222175449_AuthProvidersBackfill
                     .HasColumnType("uuid")
                     .HasColumnName("provider_id");
 
-                b.HasKey("Domain")
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_default");
+
+                b.HasKey("Domain", "ProviderId")
                     .HasName("pk_auth_provider_domains");
+
+                b.HasIndex("Domain")
+                    .IsUnique()
+                    .HasDatabaseName("ux_auth_provider_domains_one_default")
+                    .HasFilter("is_default");
 
                 b.HasIndex("ProviderId")
                     .HasDatabaseName("ix_auth_provider_domains_provider_id");

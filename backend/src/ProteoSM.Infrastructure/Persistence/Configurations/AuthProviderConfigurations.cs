@@ -31,9 +31,10 @@ internal sealed class AuthProviderDomainConfiguration : IEntityTypeConfiguration
     public void Configure(EntityTypeBuilder<AuthProviderDomain> builder)
     {
         builder.ToTable("auth_provider_domains");
-        // The key itself keeps a domain from leading to two providers.
-        builder.HasKey(d => d.Domain);
+        builder.HasKey(d => new { d.Domain, d.ProviderId });
         builder.Property(d => d.Domain).HasMaxLength(EmailDomain.MaxLength).ValueGeneratedNever();
+        // Automatic routing has one target per domain; alternatives are picked by hand.
+        builder.HasIndex(d => d.Domain).IsUnique().HasFilter("is_default").HasDatabaseName("ux_auth_provider_domains_one_default");
     }
 }
 

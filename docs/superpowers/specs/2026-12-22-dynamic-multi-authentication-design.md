@@ -37,7 +37,7 @@ issuer, audience, signature, state and nonce checks; RFC 4515 escaping; no plain
 | # | Risk | Answer |
 | --- | --- | --- |
 | R1 | The authentication middleware initializes every request-handler scheme on every request. One broken provider (for example a secret that no longer decrypts) would fail the whole application. | The scheme provider returns OIDC schemes only for paths under `/api/v1/auth/oidc/` |
-| R2 | Account takeover: the admin of directory B creates an account with the email of a user of directory A | No automatic link when the user already has an identity, or when another provider owns the email domain (section 7) |
+| R2 | Account takeover: the admin of directory B creates an account with the email of a user of directory A | No automatic link when the user already has an identity, or when the provider is not the default of the email domain (section 7) |
 | R3 | An existing Entra registration knows only the redirect URI `/api/v1/auth/oidc/callback` | The migrated provider keeps that path; new providers get their own |
 | R4 | Password sent to several directories; AD account lockout | One provider per attempt; after a password was sent, no second server is tried |
 | R5 | SSRF through the authority or discovery URL and the endpoints named in the discovery document | HTTPS only, no redirects, address check at connect time (section 9) |
@@ -77,10 +77,28 @@ How A works:
 
 1. The user types an email or user name. `POST /api/v1/auth/route` answers from the domain only. It never reads
    `users`, so it cannot tell whether an account exists.
-2. Domain matches an OIDC provider: redirect. Domain matches an LDAP provider: password field.
-3. No domain, or no match: exactly one usable provider is used directly; with several, the user picks from their names.
-4. The chosen provider alone decides. No fallback to another provider or to Local.
-5. Success creates the same ProteoSM session as today.
+2. The domain has an enabled default provider: OIDC redirects, LDAP shows the password field. Enabled alternatives of
+   that domain, if any, are offered as a manual choice ("another way to sign in"); an OIDC default then waits for a click
+   instead of redirecting at once.
+3. The domain is mapped but its default is missing or disabled: the user picks from the enabled alternatives. With none,
+   the general message. An alternative is never started on its own, not even when it is the only one left.
+4. No domain, or an unmapped one: exactly one usable provider is used directly; with several, the user picks from their names.
+5. The chosen provider alone decides. No fallback to another provider or to Local after a failure of any kind.
+6. Success creates the same ProteoSM session as today.
+
+### Several providers for one domain
+
+Added on 2026-12-22 at the owner's request; it replaces "one domain, one provider".
+
+- A domain may be mapped to several providers. At most one of them is the default for automatic routing.
+- Every other mapping is an alternative that an admin has authorised for that domain. No mapping means not allowed.
+- The server checks this at every sign-in, for known identities too, and not only on the login page: when the email domain
+  is mapped to any provider, enabled or not, the signing provider must be mapped to it. Picking another provider by
+  hand, or calling its address directly, is refused.
+- Security of an alternative: ProteoSM does not see the MFA policy of a provider. Therefore a new mapping to a domain
+  that already has one starts as "not authorised" until the admin confirms a warning that the alternative may lack the
+  MFA of the default provider. The confirmation is part of the request, and it is audited.
+- Local is never an alternative for a domain with an enabled external provider. The emergency admin sign-in stays.
 
 An installation with one provider keeps its present one-step form, so nothing changes for its users.
 
@@ -96,7 +114,7 @@ forgot-password mails go only to admins and local users; the "set your password"
 | Table | Main columns | Constraints |
 | --- | --- | --- |
 | `auth_providers` | `id`, `type` (local, ldap, entra, oidc), `display_name`, `is_enabled`, `display_order`, `config_version`, `tested_version`, `last_test_at`, `last_test_ok`, `last_test_error`, `last_successful_test_at`, `created_at`, `updated_at` | Unique display name; one `local` row; `xmin` |
-| `auth_provider_domains` | `provider_id`, `domain` (lower case, punycode) | **Unique `domain`** over all providers, enabled or not |
+| `auth_provider_domains` | `domain` (lower case, punycode), `provider_id`, `is_default` | Key (`domain`, `provider_id`); **unique `domain` where `is_default`**, over all providers, enabled or not |
 | `ldap_provider_settings` | `provider_id`, `security`, `base_dn`, `bind_dn`, `bind_password_protected`, `user_filter`, `username_attribute`, `email_attribute`, `first_name_attribute`, `last_name_attribute`, `unique_id_attribute`, `timeout_seconds` | 1:1 |
 | `ldap_provider_servers` | `provider_id`, `position`, `host`, `port` | Unique (`provider_id`, `position`) |
 | `oidc_provider_settings` | `provider_id`, `tenant_id` (Entra), `authority`, `discovery_url`, `client_id`, `client_secret_protected`, `scopes`, claim names, `require_verified_email`, `uses_legacy_callback` | 1:1; at most one legacy callback |
@@ -105,14 +123,15 @@ forgot-password mails go only to admins and local users; the "set your password"
 `authority_key` and `subject_id`: OIDC uses the verified issuer and `sub`; Entra uses `entra:{tid}` and `oid`; LDAP uses
 `ldap:{providerId}` and `objectGUID` or the configured permanent id.
 
-The domain list serves routing and, for OIDC, the allowed-domain check. Two lists would have to be equal in every valid setup.
+The domain list serves routing and the allowed-domain check of section 5. Two lists would have to be equal in every valid
+setup. An OIDC provider accepts only mapped domains; an LDAP provider also accepts a domain that no provider has.
 
 ### Migration
 
 Two migrations: `AuthProviders` (schema) and `AuthProvidersBackfill` (data).
 
 1. Create the `local` row; enabled only when the present method is Local.
-2. A configured Entra section becomes one `entra` provider with its allowed domains and `uses_legacy_callback = true`.
+2. A configured Entra section becomes one `entra` provider with its allowed domains, each as the default, and `uses_legacy_callback = true`.
 3. A configured LDAP section becomes one `ldap` provider with one server and today's AD attributes.
 4. The provider of the active method is enabled and counts as tested. Others are disabled and need a new test.
 5. Encrypted values are copied unchanged; the Data Protection purpose `ProteoSM.AuthSettings` stays, so they still decrypt.
@@ -126,16 +145,18 @@ are unknown to them and are made again by email. `tools/rollback-drill.sh` prove
 
 ## 7. Identity mapping rules
 
-In this order, all checks before any change:
+In this order, all checks before any change. The domain rule of section 5 comes first and applies to every case; the
+24-hour permission does not lift it.
 
 1. Known (`authority_key`, `subject_id`): that user signs in. Name and email follow the directory; role and
    organization do not change.
 2. No known identity, email belongs to an existing user: link only when all hold:
    - the user has no external identity yet;
-   - the email domain is not mapped to another provider, and for OIDC is in this provider's list;
+   - this provider is the default of the email domain, or (LDAP only) no provider has the domain; an alternative needs
+     the 24-hour permission below;
    - the user is active;
    - the user is not an admin with a local password, unless an admin allowed the link for that user (valid 24 hours).
-3. No user with that email: create an employee, under the same domain rules.
+3. No user with that email: create an employee; an authorised alternative may do this too.
 4. Otherwise refuse with the general message, and write the reason to the audit log.
 
 A person who needs a second identity gets it through the same 24-hour permission on the user screen. The screen lists
@@ -182,7 +203,7 @@ password. While Local is disabled, that admin cannot be deactivated or demoted e
 | Issuer | Discovery issuer must match the configured authority; Entra accepts one tenant id, not `common` |
 | Brute force | Per-IP limits stay, also on `/auth/route`. LDAP lock per provider and name, and per provider and account; the key is hashed, so its column does not change |
 | Error texts | One general sign-in error; "directory unreachable" stays separate and never names a user |
-| Audit | Create, change (field names only), test, enable, disable, remove, link, unlink, refused link, sign-in with provider |
+| Audit | Create, change (field names only), test, enable, disable, remove, link, unlink, refused link, domain mapping and default changes, sign-in with provider |
 
 ## 10. API
 
@@ -202,7 +223,9 @@ Removed: `/admin/auth-settings*`, `/auth/method`, `/auth/oidc/start`. Only our o
   and actions; empty, loading and error states from `src/shared/feedback`.
 - Add and edit pages for LDAP, Entra and generic OIDC with the bound fields of `src/shared/form`. The redirect URI is
   shown with a copy button. Secrets show only that a value is stored.
-- The login page becomes identifier-first when more than one provider is usable.
+- The domain editor shows for each domain the default and the alternatives, and asks for the MFA confirmation before
+  an alternative is authorised.
+- The login page becomes identifier-first when more than one provider is usable. It names the authorised alternatives.
 - The user screen gets a "Bağlı kimlikler" section.
 - Turkish texts in `locales/tr`; components come from Astryx.
 
@@ -234,7 +257,7 @@ Each package ends with its own tests, `tools/lint.sh` and a review. The old path
 | 3 | LDAP: servers, attributes, failover, throttle per provider | Three independent directories; failover on connection errors only; a wrong password reaches exactly one server |
 | 4 | OIDC: scheme provider, options, generic mapper, address policy | Two Entra tenants and two generic providers together; wrong issuer refused; a broken provider does not affect other requests |
 | 5 | Provider administration: test, enable, disable, remove, guards, audit | Untested settings cannot be enabled; a failed edit leaves the live settings working; changes apply without restart |
-| 6 | Routing, Local rules; removal of the old endpoints | Domain, conflict and unknown-name tests; a disabled provider refuses new sign-ins while an open session continues; emergency admin signs in |
+| 6 | Routing, Local rules; removal of the old endpoints | Domain, default, alternative and unknown-name tests; a disabled provider refuses new sign-ins while an open session continues; emergency admin signs in |
 | 7 | Admin screens, login page, user identities | Frontend tests, contract types regenerated |
 | 8 | E2E, contract tests, rollback drill, `tools/ui-qa.sh`, full `tools/build.sh`, ADR-0063, README and technical docs | All green; anything not run is listed |
 
@@ -245,7 +268,7 @@ Each package ends with its own tests, `tools/lint.sh` and a review. The old path
 | Single LDAP, three LDAPs, LDAP with SSO | API integration with the fake directory; Docker contract test |
 | Several servers of one domain, failover, unreachable, invalid certificate | Infrastructure tests against local sockets; Docker contract test |
 | Two Entra tenants, several generic OIDC, invalid issuer | API integration with a local token issuer; Docker contract test |
-| Routing, conflicting domains, same user name in two domains, wrong password | API integration |
+| Routing, two defaults for one domain, authorised and unauthorised alternatives, same user name in two domains, wrong password | API integration |
 | Disabled provider, live configuration change | API integration in one running host, no restart |
 | Emergency admin, last-admin guard | API integration and E2E |
 | Migration, preserved permissions | Migration test from the previous schema; rollback drill |

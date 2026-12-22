@@ -49,7 +49,7 @@ public sealed class AuthProvidersMigrationTests(PostgresDatabase database) : ICl
         Assert.Equal(Tenant, entra.Oidc.TenantId);
         Assert.True(entra.Oidc.UsesLegacyCallback);
         Assert.Equal(OidcProviderSettings.DefaultScopes, entra.Oidc.Scopes);
-        Assert.Equal(["firma.com", "sirket.com"], entra.Domains.Select(d => d.Domain).Order());
+        Assert.Equal([("firma.com", true), ("sirket.com", true)], entra.Domains.Select(d => (d.Domain, d.IsDefault)).Order());
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public sealed class AuthProviderPersistenceTests(PostgresDatabase database) : IC
     {
         await database.ResetAsync();
         var provider = AuthProvider.CreateLdap("Merkez", Values("dc1.local", "dc2.local"), Now);
-        provider.SetDomains(["a.com", "b.com"], Now);
+        provider.SetDomains([new("a.com", IsDefault: true), new("b.com", IsDefault: true)], Now);
         await using (var db = database.CreateDbContext())
         {
             db.AuthProviders.Add(provider);
@@ -27,7 +27,7 @@ public sealed class AuthProviderPersistenceTests(PostgresDatabase database) : IC
         {
             var stored = await db.AuthProviders.Include(p => p.Domains).Include(p => p.Ldap!.Servers).SingleAsync(p => p.Id == provider.Id, Ct);
             stored.UpdateLdap(Values("dc2.local", "dc3.local", "dc1.local"), Now);
-            stored.SetDomains(["b.com", "c.com"], Now);
+            stored.SetDomains([new("b.com", IsDefault: false), new("c.com", IsDefault: true)], Now);
             await db.SaveChangesAsync(Ct);
             stored.UpdateLdap(Values("dc3.local"), Now);
             await db.SaveChangesAsync(Ct);
@@ -36,25 +36,38 @@ public sealed class AuthProviderPersistenceTests(PostgresDatabase database) : IC
         await using var check = database.CreateDbContext();
         var result = await check.AuthProviders.AsNoTracking().Include(p => p.Domains).Include(p => p.Ldap!.Servers).SingleAsync(p => p.Id == provider.Id, Ct);
         Assert.Equal(["dc3.local"], result.Ldap!.Servers.Select(s => s.Host));
-        Assert.Equal(["b.com", "c.com"], result.Domains.Select(d => d.Domain).Order());
+        Assert.Equal([("b.com", false), ("c.com", true)], result.Domains.Select(d => (d.Domain, d.IsDefault)).Order());
     }
 
     [Fact]
-    public async Task The_database_refuses_one_domain_for_two_providers()
+    public async Task One_domain_can_have_a_default_and_an_alternative_provider()
     {
         await database.ResetAsync();
-        await using var db = database.CreateDbContext();
-        var first = AuthProvider.CreateLdap("Merkez", Values("dc1.local"), Now);
-        first.SetDomains(["sirket.com"], Now);
-        db.AuthProviders.Add(first);
-        await db.SaveChangesAsync(Ct);
-        db.ChangeTracker.Clear();
+        await SaveAsync("Merkez", "sirket.com", isDefault: true);
+        await SaveAsync("Fabrika", "SIRKET.com", isDefault: false);
 
-        var second = AuthProvider.CreateLdap("Fabrika", Values("dc9.local"), Now);
-        second.SetDomains(["SIRKET.com"], Now);
-        db.AuthProviders.Add(second);
-        var error = await Assert.ThrowsAsync<DomainException>(() => db.SaveChangesAsync(Ct));
+        await using var db = database.CreateDbContext();
+        Assert.Equal([false, true], await db.AuthProviderDomains.Where(d => d.Domain == "sirket.com").Select(d => d.IsDefault).Order().ToListAsync(Ct));
+    }
+
+    [Fact]
+    public async Task The_database_refuses_two_default_providers_for_one_domain()
+    {
+        await database.ResetAsync();
+        await SaveAsync("Merkez", "sirket.com", isDefault: true);
+
+        var error = await Assert.ThrowsAsync<DomainException>(() => SaveAsync("Fabrika", "SIRKET.com", isDefault: true));
+
         Assert.Equal(ErrorCodes.Duplicate, error.Code);
+    }
+
+    private async Task SaveAsync(string name, string domain, bool isDefault)
+    {
+        await using var db = database.CreateDbContext();
+        var provider = AuthProvider.CreateLdap(name, Values("dc1.local"), Now);
+        provider.SetDomains([new(domain, isDefault)], Now);
+        db.AuthProviders.Add(provider);
+        await db.SaveChangesAsync(Ct);
     }
 
     private static LdapProviderValues Values(params string[] hosts) =>

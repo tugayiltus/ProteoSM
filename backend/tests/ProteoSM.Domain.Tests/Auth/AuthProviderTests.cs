@@ -52,7 +52,7 @@ public sealed class AuthProviderTests
 
         provider.Rename(" Fabrika AD ", Now);
         provider.MoveTo(4, Now);
-        provider.SetDomains(["sirket.com"], Now);
+        provider.SetDomains([new("sirket.com", IsDefault: true)], Now);
 
         Assert.True(provider.IsTested);
         Assert.Equal("Fabrika AD", provider.DisplayName);
@@ -107,14 +107,35 @@ public sealed class AuthProviderTests
     public void Domains_are_stored_once_in_one_form()
     {
         var provider = Ldap();
-        provider.SetDomains(["@Sirket.com ", "sirket.com.", "Şirket.com"], Now);
+        provider.SetDomains([new("@Sirket.com ", IsDefault: false), new("sirket.com.", IsDefault: true), new("Şirket.com", IsDefault: false)], Now);
         Assert.Equal(["sirket.com", "xn--irket-idb.com"], provider.Domains.Select(d => d.Domain));
+    }
+
+    [Fact]
+    public void A_repeated_domain_is_kept_once_and_stays_the_default()
+    {
+        var provider = Ldap();
+
+        provider.SetDomains([new("a.com", IsDefault: true), new("A.com", IsDefault: false), new("b.com", IsDefault: false)], Now);
+
+        Assert.Equal([("a.com", true), ("b.com", false)], provider.Domains.Select(d => (d.Domain, d.IsDefault)));
+    }
+
+    [Fact]
+    public void A_kept_domain_can_become_an_alternative()
+    {
+        var provider = Ldap();
+        provider.SetDomains([new("a.com", IsDefault: true)], Now);
+
+        provider.SetDomains([new("a.com", IsDefault: false)], Now);
+
+        Assert.False(Assert.Single(provider.Domains).IsDefault);
     }
 
     [Fact]
     public void An_invalid_domain_is_refused()
     {
-        var error = Assert.Throws<DomainException>(() => Ldap().SetDomains(["not a domain"], Now));
+        var error = Assert.Throws<DomainException>(() => Ldap().SetDomains([new("not a domain", IsDefault: true)], Now));
         Assert.Equal(ErrorCodes.AuthProviderDomainInvalid, error.Code);
     }
 

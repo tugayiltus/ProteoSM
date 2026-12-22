@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ProteoSM.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261222175433_AuthProviders : Migration
+public partial class _20261222204403_AuthProviders : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -41,11 +41,12 @@ public partial class _20261222175433_AuthProviders : Migration
             columns: table => new
             {
                 domain = table.Column<string>(type: "character varying(253)", maxLength: 253, nullable: false),
-                provider_id = table.Column<Guid>(type: "uuid", nullable: false)
+                provider_id = table.Column<Guid>(type: "uuid", nullable: false),
+                is_default = table.Column<bool>(type: "boolean", nullable: false)
             },
             constraints: table =>
             {
-                table.PrimaryKey("pk_auth_provider_domains", x => x.domain);
+                table.PrimaryKey("pk_auth_provider_domains", x => new { x.domain, x.provider_id });
                 table.ForeignKey(
                     name: "fk_auth_provider_domains_auth_providers_provider_id",
                     column: x => x.provider_id,
@@ -165,6 +166,13 @@ public partial class _20261222175433_AuthProviders : Migration
             name: "ix_auth_provider_domains_provider_id",
             table: "auth_provider_domains",
             column: "provider_id");
+
+        migrationBuilder.CreateIndex(
+            name: "ux_auth_provider_domains_one_default",
+            table: "auth_provider_domains",
+            column: "domain",
+            unique: true,
+            filter: "is_default");
 
         migrationBuilder.CreateIndex(
             name: "ux_auth_providers_display_name",

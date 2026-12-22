@@ -37,13 +37,13 @@
 
 **Produces:**
 - `enum AuthProviderType { Local, Ldap, Entra, Oidc }`
-- `AuthProvider : Entity` with `static readonly Guid LocalId`, `CreateLdap/CreateEntra/CreateOidc(string displayName, …, DateTimeOffset now)`, `Rename`, `UpdateLdap(LdapProviderValues, now)`, `UpdateOidc(OidcProviderValues, now)`, `SetDomains(IReadOnlyList<string>, now)`, `RecordTest(bool ok, string? errorCode, now)`, `Enable(now)`, `Disable(now)`, `bool IsTested`, `int ConfigVersion`, `int? TestedVersion`
+- `AuthProvider : Entity` with `static readonly Guid LocalId`, `CreateLdap/CreateEntra/CreateOidc(string displayName, …, DateTimeOffset now)`, `Rename`, `UpdateLdap(LdapProviderValues, now)`, `UpdateOidc(OidcProviderValues, now)`, `SetDomains(IReadOnlyList<ProviderDomainValue(string Domain, bool IsDefault)>, now)`, `RecordTest(bool ok, string? errorCode, now)`, `Enable(now)`, `Disable(now)`, `bool IsTested`, `int ConfigVersion`, `int? TestedVersion`
 - `EmailDomain.Normalize(string) : string?` and `EmailDomain.Of(string identifier) : string?`
 - `ExternalIdentity.Create(Guid userId, Guid providerId, string authorityKey, string subjectId, now)`; `AuthorityKeys.Entra(tenantId)`, `.Ldap(providerId)`, `.Oidc(issuer)`
 
 - [x] Domain tests: enabling untested throws `auth_providers.not_tested`; any settings change raises `ConfigVersion` and makes `IsTested` false; a rename or domain change does not; Local is always tested; a null secret keeps the stored one; mutable unique id attributes (`mail`, `uid`, `cn`, `sAMAccountName`, `userPrincipalName`) throw; domains normalize to punycode, lower case, distinct.
 - [x] Domain code, tests green.
-- [x] Configurations and migration `AuthProviders` (`tools/add-migration.sh`): unique `domain`, unique (`authority_key`, `subject_id`), unique (`user_id`, `authority_key`), unique (`provider_id`, `position`), check constraints for `type` and `security`.
+- [x] Configurations and migration `AuthProviders` (`tools/add-migration.sh`): key (`domain`, `provider_id`), unique `domain` where `is_default`, unique (`authority_key`, `subject_id`), unique (`user_id`, `authority_key`), unique (`provider_id`, `position`), check constraints for `type` and `security`.
 - [x] Migration tests from `StatusCheckConstraints`: (a) active LDAP plus configured, inactive Entra; (b) active Entra with a linked user; (c) Local, nothing configured gives only the `local` row; (d) linked users with an empty section still get a disabled provider and their identity. Assert ciphertext equal, user row equal, enabled and tested flags per spec section 6.
 - [x] Migration `AuthProvidersBackfill`, tests green; `Down` removes only the new rows.
 - [x] Commit `feat(auth): provider tables and migration of the login settings`.
@@ -54,7 +54,7 @@
 
 **Produces:** `DirectoryIdentity(Guid ProviderId, string AuthorityKey, string SubjectId, string Email, string FirstName, string LastName)`; `User.AllowIdentityLink(now)` (24 hours), `User.CanLinkIdentity(now)`; the permission is used up by one link.
 
-- [ ] Tests: known identity signs in after an email change; first link by email works; refused when the user has another identity, when another provider owns the domain, when an OIDC domain is not listed, when inactive, when an admin has a local password; the permission allows the last case and a second identity once, and not after 24 hours; two parallel first sign-ins create one user; refusals change nothing and are audited.
+- [ ] Tests: known identity signs in after an email change; first link by email works; refused when the user has another identity, when the domain is mapped but not to this provider (known identity too, also when the mapped provider is disabled), when an OIDC domain is not listed, when an authorised alternative meets an existing user without permission, when inactive, when an admin has a local password; the permission allows the admin case, the alternative and a second identity once, not after 24 hours, and never lifts the domain rule; an authorised alternative creates a new employee; two parallel first sign-ins create one user; refusals change nothing and are audited.
 - [ ] Code, tests green, commit `feat(auth): identities per provider and strict account linking`.
 
 ### Task 3: LDAP per provider
@@ -79,9 +79,9 @@
 
 **Files:** create `Application/Features/Auth/Providers/*`, `Api/Endpoints/Admin/AuthProviderEndpoints.cs`; modify `LastAdminGuard.cs`, `AuditActions.cs`, `SerializationLocks.cs`; tests `Auth/AuthProviderAdminTests.cs`.
 
-**Produces:** the endpoints of spec section 10; error codes `auth_providers.not_tested`, `.domain_taken`, `.name_taken`, `.enabled`, `.no_local_admin`.
+**Produces:** the endpoints of spec section 10; error codes `auth_providers.not_tested`, `.domain_default_taken`, `.alternative_not_confirmed`, `.name_taken`, `.enabled`, `.no_local_admin`.
 
-- [ ] Tests: no secret in any response or audit row; enabling untested refused; a failed test of an enabled provider leaves the stored settings unchanged; domain conflict 409, also with a disabled provider; delete only when disabled; no step may leave zero active admins with a local password; stale version 409; changes are used by the next sign-in in the same host; non-admins get 403.
+- [ ] Tests: no secret in any response or audit row; enabling untested refused; a failed test of an enabled provider leaves the stored settings unchanged; a second default for a domain 409, also with a disabled provider; moving the default in one request works; an alternative without the confirmation refused, with it audited; delete only when disabled; no step may leave zero active admins with a local password; stale version 409; changes are used by the next sign-in in the same host; non-admins get 403.
 - [ ] Code under `SerializationLocks.AuthProviders`, tests green, commit `feat(auth): administration of login providers`.
 
 ### Task 6: Routing, Local rules, removal of the old path
@@ -90,7 +90,7 @@
 
 **Produces:** `SignInRouting.RouteAsync(string identifier, ct) : SignInRoute(SignInRouteKind Kind, IReadOnlyList<PublicProvider> Providers)`; `SignInRouting.UsesLocalPasswordAsync(string email, UserRole role, ct) : bool`.
 
-- [ ] Tests: domain routes; same answer for known and unknown users; no domain gives the choice, one provider is used directly; no fallback after a failed provider; Local off refuses non-admins and accepts admins; a user of a mapped domain cannot use a local password or get a reset mail; `CreateUser` follows the same rule; an open session continues after its provider is disabled while a new sign-in is refused; a deactivated user's session ends.
+- [ ] Tests: a domain goes to its default; alternatives are listed, never started on their own; a disabled default leaves only the choice; same answer for known and unknown users; no domain gives the choice, one provider is used directly; no fallback after a failed provider; Local off refuses non-admins and accepts admins; a user of a mapped domain cannot use a local password or get a reset mail; `CreateUser` follows the same rule; an open session continues after its provider is disabled while a new sign-in is refused; a deactivated user's session ends.
 - [ ] Code, tests green, `tools/gen-api-types.sh`, commit `feat(auth): sign-in routing by email domain`.
 
 ### Task 7: Frontend

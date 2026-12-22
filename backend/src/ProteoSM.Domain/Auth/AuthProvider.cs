@@ -88,14 +88,28 @@ public sealed class AuthProvider : Entity
         SettingsChanged(now);
     }
 
-    public void SetDomains(IReadOnlyList<string> domains, DateTimeOffset now)
+    /// <summary>
+    /// Replaces the domain list. The default provider of a domain gets its users automatically; any other mapping is an
+    /// alternative an admin has authorised for that domain (ADR-0063).
+    /// </summary>
+    public void SetDomains(IReadOnlyList<ProviderDomainValue> domains, DateTimeOffset now)
     {
         var wanted = domains
-            .Select(d => EmailDomain.Normalize(d) ?? throw new DomainException(ErrorCodes.AuthProviderDomainInvalid, "This is not a valid email domain."))
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        _domains.RemoveAll(d => !wanted.Contains(d.Domain, StringComparer.Ordinal));
-        _domains.AddRange(wanted.Where(w => !_domains.Exists(d => d.Domain == w)).Select(w => AuthProviderDomain.Create(Id, w)));
+            .GroupBy(d => EmailDomain.Normalize(d.Domain) ?? throw new DomainException(ErrorCodes.AuthProviderDomainInvalid, "This is not a valid email domain."), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Any(d => d.IsDefault), StringComparer.Ordinal);
+        _domains.RemoveAll(d => !wanted.ContainsKey(d.Domain));
+        foreach (var (domain, isDefault) in wanted)
+        {
+            if (_domains.Find(d => d.Domain == domain) is { } kept)
+            {
+                kept.IsDefault = isDefault;
+            }
+            else
+            {
+                _domains.Add(AuthProviderDomain.Create(Id, domain, isDefault));
+            }
+        }
+
         UpdatedAt = now;
     }
 
@@ -149,5 +163,11 @@ public sealed class AuthProviderDomain
     public string Domain { get; private init; } = string.Empty;
     public Guid ProviderId { get; private init; }
 
-    internal static AuthProviderDomain Create(Guid providerId, string domain) => new() { ProviderId = providerId, Domain = domain };
+    /// <summary>At most one provider per domain; the others are alternatives the user may pick by hand.</summary>
+    public bool IsDefault { get; internal set; }
+
+    internal static AuthProviderDomain Create(Guid providerId, string domain, bool isDefault) =>
+        new() { ProviderId = providerId, Domain = domain, IsDefault = isDefault };
 }
+
+public sealed record ProviderDomainValue(string Domain, bool IsDefault);

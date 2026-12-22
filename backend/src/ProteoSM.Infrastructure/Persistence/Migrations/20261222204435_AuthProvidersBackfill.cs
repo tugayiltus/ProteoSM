@@ -8,7 +8,7 @@ namespace ProteoSM.Infrastructure.Persistence.Migrations
     /// Takes the single login method (ADR-0030) over into provider rows (ADR-0063). auth_settings and the two id columns on
     /// users are only read, so the previous version still runs on this schema. Encrypted values are copied as they are.
     /// </summary>
-    public partial class _20261222175449_AuthProvidersBackfill : Migration
+    public partial class _20261222204435_AuthProvidersBackfill : Migration
     {
         private const string LocalId = "00000000-0000-7000-8000-0000000010ca";
         private const string EntraId = "00000000-0000-7000-8000-0000000010e1";
@@ -41,8 +41,8 @@ namespace ProteoSM.Infrastructure.Persistence.Migrations
                 FROM auth_providers p CROSS JOIN auth_settings s
                 WHERE p.id = '{EntraId}';
 
-                INSERT INTO auth_provider_domains (domain, provider_id)
-                SELECT DISTINCT lower(d.domain), p.id
+                INSERT INTO auth_provider_domains (domain, provider_id, is_default)
+                SELECT DISTINCT lower(d.domain), p.id, true
                 FROM auth_providers p CROSS JOIN auth_settings s CROSS JOIN LATERAL unnest(s.entra_allowed_domains) AS d(domain)
                 WHERE p.id = '{EntraId}';
                 """);
