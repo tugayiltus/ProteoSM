@@ -90,8 +90,8 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         Assert.NotNull(tenant);
         Assert.NotEqual(factory.OidcServer.Tenant, tenant, StringComparer.OrdinalIgnoreCase);
         // The tenant is the only fault: with its own tenant configured, the same token would be accepted.
-        Assert.Null(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [AllowedDomain]));
-        Assert.NotNull(EntraIdentityMapper.Map(token, tenant, [AllowedDomain]));
+        Assert.Null(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant, [AllowedDomain]));
+        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, tenant, [AllowedDomain]));
         Assert.False(await UserExistsAsync(factory, MemberEmail));
     }
 
@@ -106,8 +106,8 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         var token = AssertValidTokenRefusedByProteoSM(factory);
         Assert.Equal(factory.OidcServer.Tenant, token.FindFirst(EntraIdentityMapper.TenantClaim)?.Value, StringComparer.OrdinalIgnoreCase);
         // The domain is the only fault: with that domain allowed, the same token would be accepted.
-        Assert.Null(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [AllowedDomain]));
-        Assert.NotNull(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [ForeignDomain]));
+        Assert.Null(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant, [AllowedDomain]));
+        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant, [ForeignDomain]));
         Assert.False(await UserExistsAsync(factory, ForeignDomainEmail));
     }
 

@@ -1,13 +1,11 @@
 using ProteoSM.Application.Abstractions;
-using ProteoSM.Application.Features.Auth.Directory;
-using ProteoSM.Domain.Auth;
 
 namespace ProteoSM.Api.IntegrationTests.Infrastructure;
 
 /// <summary>An in-memory directory: entries answer to their user name or email (any case), with one password each.</summary>
 public sealed class FakeLdapDirectory : ILdapDirectory
 {
-    private readonly List<(string UserName, string Email, string Password, DirectoryIdentity Identity)> _entries = [];
+    private readonly List<(string UserName, string Email, string Password, LdapPerson Person)> _entries = [];
     private int _bindAttempts;
 
     public bool IsDown { get; set; }
@@ -25,11 +23,11 @@ public sealed class FakeLdapDirectory : ILdapDirectory
         _bindAttempts = 0;
     }
 
-    public DirectoryIdentity Add(string userName, string email, string password, string firstName = "Ahmet", string lastName = "Yılmaz")
+    public LdapPerson Add(string userName, string email, string password, string firstName = "Ahmet", string lastName = "Yılmaz")
     {
-        var identity = new DirectoryIdentity(LoginMethod.Ldap, Guid.NewGuid().ToString(), email, firstName, lastName);
-        _entries.Add((userName, email, password, identity));
-        return identity;
+        var person = new LdapPerson(Guid.NewGuid().ToString(), email, firstName, lastName);
+        _entries.Add((userName, email, password, person));
+        return person;
     }
 
     public Task<LdapEntryMatch> FindAsync(LdapConnectionSettings settings, string identifier, CancellationToken cancellationToken)
@@ -41,9 +39,9 @@ public sealed class FakeLdapDirectory : ILdapDirectory
 
         var entry = _entries.FirstOrDefault(e =>
             string.Equals(e.UserName, identifier, StringComparison.OrdinalIgnoreCase) || string.Equals(e.Email, identifier, StringComparison.OrdinalIgnoreCase));
-        return Task.FromResult(entry.Identity is null
+        return Task.FromResult(entry.Person is null
             ? new LdapEntryMatch(LdapStatus.NotFound, null, null)
-            : new LdapEntryMatch(LdapStatus.Ok, "CN=" + entry.UserName, entry.Identity));
+            : new LdapEntryMatch(LdapStatus.Ok, "CN=" + entry.UserName, entry.Person));
     }
 
     public Task<LdapStatus> CheckPasswordAsync(LdapConnectionSettings settings, string distinguishedName, string password, CancellationToken cancellationToken)

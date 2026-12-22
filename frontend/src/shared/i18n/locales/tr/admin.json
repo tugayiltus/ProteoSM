@@ -247,6 +247,7 @@
     "users": {
       "created": "Kullanıcı oluşturuldu",
       "created_from_directory": "Kullanıcı şirket hesabından oluşturuldu",
+      "identity_linked": "Kullanıcıya şirket hesabı bağlandı",
       "updated": "Kullanıcı güncellendi",
       "role_changed": "Rol değiştirildi",
       "deactivated": "Kullanıcı pasifleştirildi",

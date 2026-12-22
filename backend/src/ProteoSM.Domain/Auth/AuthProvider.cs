@@ -32,7 +32,7 @@ public sealed class AuthProvider : Entity
     public DateTimeOffset UpdatedAt { get; private set; }
     public LdapProviderSettings? Ldap { get; private set; }
     public OidcProviderSettings? Oidc { get; private set; }
-    /// <summary>Email domains that lead to this provider. A domain belongs to one provider only.</summary>
+    /// <summary>Email domains that lead to this provider. At most one provider is the default of a domain.</summary>
     public IReadOnlyList<AuthProviderDomain> Domains => _domains;
 
     public bool IsTested => Type == AuthProviderType.Local || TestedVersion == ConfigVersion;

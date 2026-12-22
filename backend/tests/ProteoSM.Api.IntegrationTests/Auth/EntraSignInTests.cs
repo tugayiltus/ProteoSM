@@ -51,7 +51,7 @@ public sealed class EntraSignInTests(ApiFactory factory) : IAsyncLifetime
         await SignInAsync(Token(LoginMethods.TenantId, "ahmet@sirket.com"));
 
         await using var db = factory.Database.CreateDbContext();
-        Assert.True(await db.Users.AnyAsync(u => u.EntraObjectId == "oid-1", Ct));
+        Assert.True(await db.ExternalIdentities.AnyAsync(i => i.SubjectId == "oid-1", Ct));
     }
 
     [Fact]

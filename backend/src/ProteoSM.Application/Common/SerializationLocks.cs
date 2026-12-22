@@ -48,4 +48,7 @@ public static class SerializationLocks
 
     /// <summary>Declaring an outage and linking an incident to one: one active outage per service, one outage per incident (ADR-0054).</summary>
     public const long OutageLink = 7_014;
+
+    /// <summary>The first sign-in of an external identity: one new user per person, one link per permission (ADR-0063).</summary>
+    public const long IdentityLink = 7_015;
 }

@@ -45,7 +45,9 @@ public sealed class LdapLoginHandler(
         var identifier = command.Identifier.Trim();
         var key = KeyPrefix + identifier.ToLowerInvariant();
         var settings = await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken);
-        if (settings.Method != LoginMethod.Ldap || settings.LdapBindPasswordProtected is null)
+        var providerId = await db.AuthProviders.Where(p => p.Type == AuthProviderType.Ldap && p.IsEnabled)
+            .OrderBy(p => p.DisplayOrder).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(cancellationToken);
+        if (settings.Method != LoginMethod.Ldap || settings.LdapBindPasswordProtected is null || providerId is null)
         {
             throw new AuthenticationFailedException();
         }
@@ -60,12 +62,13 @@ public sealed class LdapLoginHandler(
             secrets.Unprotect(settings.LdapBindPasswordProtected), settings.LdapUserFilter);
         var match = await directory.FindAsync(connection, identifier, cancellationToken);
         ThrowIfUnavailable(match.Status);
-        if (match.Status != LdapStatus.Ok || match.Identity is null || match.DistinguishedName is null)
+        if (match.Status != LdapStatus.Ok || match.Person is null || match.DistinguishedName is null)
         {
             await FailAsync(identifier, cancellationToken);
         }
 
-        var accountKey = AccountKeyPrefix + match.Identity!.ExternalId;
+        var person = match.Person!;
+        var accountKey = AccountKeyPrefix + person.UniqueId;
         if (!await throttle.TryAttemptAsync(accountKey, now, cancellationToken))
         {
             await FailAsync(identifier, cancellationToken);
@@ -80,7 +83,8 @@ public sealed class LdapLoginHandler(
 
         await throttle.ResetAsync(key, cancellationToken);
         await throttle.ResetAsync(accountKey, cancellationToken);
-        return await signIn.HandleAsync(match.Identity, cancellationToken);
+        return await signIn.HandleAsync(
+            new DirectoryIdentity(providerId.Value, AuthorityKeys.Ldap(providerId.Value), person.UniqueId, person.Email, person.FirstName, person.LastName), cancellationToken);
     }
 
     private static void ThrowIfUnavailable(LdapStatus status)

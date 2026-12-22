@@ -1,4 +1,3 @@
-using ProteoSM.Application.Features.Auth.Directory;
 using ProteoSM.Domain.Auth;
 
 namespace ProteoSM.Application.Abstractions;
@@ -15,8 +14,11 @@ public enum LdapStatus
     Unavailable,
 }
 
-/// <summary>A user found under the base DN: the entry to bind as and the identity it maps to.</summary>
-public sealed record LdapEntryMatch(LdapStatus Status, string? DistinguishedName, DirectoryIdentity? Identity);
+/// <summary>The user fields of a directory entry; <see cref="UniqueId"/> never changes or passes to another person.</summary>
+public sealed record LdapPerson(string UniqueId, string Email, string FirstName, string LastName);
+
+/// <summary>A user found under the base DN: the entry to bind as and the person it describes.</summary>
+public sealed record LdapEntryMatch(LdapStatus Status, string? DistinguishedName, LdapPerson? Person);
 
 /// <summary>A connection test; <see cref="ErrorCode"/> is an <c>ErrorCodes</c> value when it failed.</summary>
 public sealed record LdapTestResult(bool Ok, string? ErrorCode);

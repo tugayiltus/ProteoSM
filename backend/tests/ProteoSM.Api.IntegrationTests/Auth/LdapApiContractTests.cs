@@ -69,7 +69,7 @@ public sealed class LdapApiContractTests(LdapContractFixture fixture) : IClassFi
         await using var db = factory.Database.CreateDbContext();
         var normalized = User.NormalizeEmail(server.Email);
         var user = await db.Users.SingleAsync(u => u.NormalizedEmail == normalized, Ct);
-        Assert.NotNull(user.LdapObjectGuid);
+        Assert.True(await db.ExternalIdentities.AnyAsync(i => i.UserId == user.Id, Ct));
     }
 
     [Fact]

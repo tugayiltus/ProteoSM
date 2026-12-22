@@ -2,7 +2,6 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Novell.Directory.Ldap;
 using ProteoSM.Application.Abstractions;
-using ProteoSM.Application.Features.Auth.Directory;
 using ProteoSM.Domain.Auth;
 using ProteoSM.Domain.Common;
 
@@ -34,8 +33,8 @@ internal sealed partial class NovellLdapDirectory(ILogger<NovellLdapDirectory> l
             using var service = await ConnectAsync(settings, cancellationToken);
             await service.BindAsync(settings.BindDn, settings.BindPassword, cancellationToken);
             var entry = await FindUserAsync(service, settings, identifier, cancellationToken);
-            return entry is not null && ToIdentity(entry) is { } identity
-                ? new LdapEntryMatch(LdapStatus.Ok, entry.Dn, identity)
+            return entry is not null && ToPerson(entry) is { } person
+                ? new LdapEntryMatch(LdapStatus.Ok, entry.Dn, person)
                 : new LdapEntryMatch(LdapStatus.NotFound, null, null);
         }
         catch (Exception e) when (e is LdapException || IsTimeout(e, callerToken))
@@ -143,7 +142,7 @@ internal sealed partial class NovellLdapDirectory(ILogger<NovellLdapDirectory> l
         return entries.Count == 1 ? entries[0] : null;
     }
 
-    private static DirectoryIdentity? ToIdentity(LdapEntry entry)
+    private static LdapPerson? ToPerson(LdapEntry entry)
     {
         var attributes = entry.GetAttributeSet();
         var guidBytes = attributes.TryGetValue(ObjectGuid, out var guid) ? guid.ByteValue : null;
@@ -153,7 +152,7 @@ internal sealed partial class NovellLdapDirectory(ILogger<NovellLdapDirectory> l
             return null;
         }
 
-        return new DirectoryIdentity(LoginMethod.Ldap, new Guid(guidBytes).ToString(), email, Value(attributes, GivenName) ?? string.Empty, Value(attributes, Surname) ?? string.Empty);
+        return new LdapPerson(new Guid(guidBytes).ToString(), email, Value(attributes, GivenName) ?? string.Empty, Value(attributes, Surname) ?? string.Empty);
     }
 
     private static string? Value(LdapAttributeSet attributes, string name) =>

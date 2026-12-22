@@ -29,7 +29,7 @@ public static class EntraIdentityMapper
     private const char DomainSeparator = '@';
     private const char NameSeparator = ' ';
 
-    public static DirectoryIdentity? Map(ClaimsPrincipal principal, string configuredTenantId, IReadOnlyList<string> allowedDomains)
+    public static DirectoryIdentity? Map(ClaimsPrincipal principal, Guid providerId, string configuredTenantId, IReadOnlyList<string> allowedDomains)
     {
         var tenant = Value(principal, TenantClaim);
         var objectId = Value(principal, ObjectIdClaim);
@@ -48,7 +48,7 @@ public static class EntraIdentityMapper
         }
 
         var (first, last) = Names(principal);
-        return new DirectoryIdentity(LoginMethod.Entra, objectId, email, first, last);
+        return new DirectoryIdentity(providerId, AuthorityKeys.Entra(configuredTenantId), objectId, email, first, last);
     }
 
     /// <summary>

@@ -24,6 +24,7 @@ public sealed class LoginMethodSwitchTests(ApiFactory factory) : IAsyncLifetime
         await factory.ResetAsync();
         factory.LdapDirectory.Reset();
         factory.LdapDirectory.Add("ahmet.yilmaz", "ahmet.yilmaz@sirket.com", LdapPassword);
+        await TestProviders.AddLdapAsync(factory, "Active Directory");
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

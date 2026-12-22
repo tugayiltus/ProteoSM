@@ -54,8 +54,8 @@
 
 **Produces:** `DirectoryIdentity(Guid ProviderId, string AuthorityKey, string SubjectId, string Email, string FirstName, string LastName)`; `User.AllowIdentityLink(now)` (24 hours), `User.CanLinkIdentity(now)`; the permission is used up by one link.
 
-- [ ] Tests: known identity signs in after an email change; first link by email works; refused when the user has another identity, when the domain is mapped but not to this provider (known identity too, also when the mapped provider is disabled), when an OIDC domain is not listed, when an authorised alternative meets an existing user without permission, when inactive, when an admin has a local password; the permission allows the admin case, the alternative and a second identity once, not after 24 hours, and never lifts the domain rule; an authorised alternative creates a new employee; two parallel first sign-ins create one user; refusals change nothing and are audited.
-- [ ] Code, tests green, commit `feat(auth): identities per provider and strict account linking`.
+- [x] Tests: known identity signs in after an email change; first link by email works; refused when the user has another identity, when the domain is mapped but not to this provider (known identity too, also when the mapped provider is disabled), when an OIDC domain is not listed, when an authorised alternative meets an existing user without permission, when inactive, when an admin has a local password; the permission allows the admin case, the alternative and a second identity once, not after 24 hours, and never lifts the domain rule; an authorised alternative creates a new employee; two parallel first sign-ins create one user; refusals change nothing and are audited.
+- [x] Code, tests green, commit `feat(auth): identities per provider and strict account linking`.
 
 ### Task 3: LDAP per provider
 

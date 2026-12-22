@@ -45,7 +45,7 @@ public sealed class NovellLdapDirectoryTests
         var good = await Directory().CheckPasswordAsync(settings!, match.DistinguishedName!, Env("PASSWORD")!, TestContext.Current.CancellationToken);
         var wrong = await Directory().CheckPasswordAsync(settings!, match.DistinguishedName!, "yanlış-şifre", TestContext.Current.CancellationToken);
 
-        Assert.NotNull(match.Identity);
+        Assert.NotNull(match.Person);
         Assert.Equal((LdapStatus.Ok, LdapStatus.InvalidCredentials), (good, wrong));
     }
 

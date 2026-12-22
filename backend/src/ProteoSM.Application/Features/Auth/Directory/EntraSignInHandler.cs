@@ -17,7 +17,11 @@ public sealed class EntraSignInHandler(IAppDbContext db, DirectorySignInHandler 
     public async Task<SessionUser> HandleAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         var settings = await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken);
-        var identity = settings.Method == LoginMethod.Entra ? EntraIdentityMapper.Map(principal, settings.EntraTenantId, settings.EntraAllowedDomains) : null;
+        var providerId = await db.AuthProviders.Where(p => p.Type == AuthProviderType.Entra && p.IsEnabled)
+            .OrderBy(p => p.DisplayOrder).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(cancellationToken);
+        var identity = settings.Method == LoginMethod.Entra && providerId is { } id
+            ? EntraIdentityMapper.Map(principal, id, settings.EntraTenantId, settings.EntraAllowedDomains)
+            : null;
         if (identity is null)
         {
             audit.Record(AuditActions.LoginFailed, AuditEntityTypes.User, entityId: null,

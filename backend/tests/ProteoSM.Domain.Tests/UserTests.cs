@@ -159,10 +159,23 @@ public sealed class UserTests
         var user = NewUser(UserRole.Admin);
         var hash = user.PasswordHash;
 
-        user.LinkEntra("oid-1", Now);
         user.RefreshFromDirectory("Ahmet", "Yılmaz", "ahmet@sirket.com", Now);
 
-        Assert.Equal((UserRole.Admin, hash, "oid-1", "ahmet@sirket.com"), (user.Role, user.PasswordHash, user.EntraObjectId, user.Email));
+        Assert.Equal((UserRole.Admin, hash, "ahmet@sirket.com"), (user.Role, user.PasswordHash, user.Email));
         Assert.True(user.HasLocalPassword);
+    }
+
+    [Fact]
+    public void An_identity_link_permission_lasts_24_hours_and_is_used_up_by_one_link()
+    {
+        var user = NewUser(UserRole.Admin);
+        Assert.False(user.CanLinkIdentity(Now));
+
+        user.AllowIdentityLink(Now);
+        Assert.True(user.CanLinkIdentity(Now + User.IdentityLinkPermissionDuration - TimeSpan.FromSeconds(1)));
+        Assert.False(user.CanLinkIdentity(Now + User.IdentityLinkPermissionDuration));
+
+        user.RegisterIdentityLink(Now);
+        Assert.False(user.CanLinkIdentity(Now));
     }
 }

@@ -19,6 +19,7 @@ public static class AuditActions
 
     public const string UserCreated = "users.created";
     public const string UserCreatedFromDirectory = "users.created_from_directory";
+    public const string UserIdentityLinked = "users.identity_linked";
     public const string UserUpdated = "users.updated";
     public const string UserRoleChanged = "users.role_changed";
     public const string UserDeactivated = "users.deactivated";

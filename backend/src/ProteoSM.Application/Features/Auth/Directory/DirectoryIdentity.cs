@@ -1,9 +1,7 @@
-using ProteoSM.Domain.Auth;
-
 namespace ProteoSM.Application.Features.Auth.Directory;
 
 /// <summary>
-/// A person the directory has verified (Entra token or LDAP bind). <see cref="ExternalId"/> is the Entra <c>oid</c> or the
-/// AD <c>objectGUID</c>. Callers check that the identity belongs to the company before passing it on (ADR-0030).
+/// A person a login provider has verified (OpenID Connect token or LDAP bind). <see cref="AuthorityKey"/> (see
+/// <see cref="Domain.Auth.AuthorityKeys"/>) and <see cref="SubjectId"/> identify the account; the email never does (ADR-0063).
 /// </summary>
-public sealed record DirectoryIdentity(LoginMethod Source, string ExternalId, string Email, string FirstName, string LastName);
+public sealed record DirectoryIdentity(Guid ProviderId, string AuthorityKey, string SubjectId, string Email, string FirstName, string LastName);

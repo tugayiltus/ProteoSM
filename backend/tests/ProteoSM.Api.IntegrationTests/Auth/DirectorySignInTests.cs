@@ -10,23 +10,36 @@ using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
-/// <summary>A verified directory identity becomes a ProteoSM user: linked, created or refreshed (ADR-0030).</summary>
+/// <summary>A verified directory identity becomes a ProteoSM user: linked, created or refreshed (ADR-0063).</summary>
 [Collection(ApiCollection.Name)]
 public sealed class DirectorySignInTests(ApiFactory factory) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public async ValueTask InitializeAsync() => await factory.ResetAsync();
+    private const string Tenant = "6f1c2b5e-1a2b-4c3d-8e9f-0a1b2c3d4e5f";
+    private Guid _providerId;
+
+    public async ValueTask InitializeAsync()
+    {
+        await factory.ResetAsync();
+        _providerId = (await TestProviders.AddEntraAsync(factory, "Microsoft", Tenant, TestProviders.Default("sirket.com"))).Id;
+    }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private static DirectoryIdentity Entra(string email, string oid = "oid-1", string first = "Ahmet", string last = "Yılmaz") =>
-        new(LoginMethod.Entra, oid, email, first, last);
+    private DirectoryIdentity Entra(string email, string oid = "oid-1", string first = "Ahmet", string last = "Yılmaz") =>
+        new(_providerId, AuthorityKeys.Entra(Tenant), oid, email, first, last);
 
     private async Task<SessionUser> SignInAsync(DirectoryIdentity identity)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<DirectorySignInHandler>().HandleAsync(identity, Ct);
+    }
+
+    private async Task<string?> SubjectAsync(Guid userId)
+    {
+        await using var db = factory.Database.CreateDbContext();
+        return await db.ExternalIdentities.Where(i => i.UserId == userId).Select(i => i.SubjectId).SingleOrDefaultAsync(Ct);
     }
 
     private async Task<User> UserAsync(Guid id)
@@ -41,7 +54,7 @@ public sealed class DirectorySignInTests(ApiFactory factory) : IAsyncLifetime
         var session = await SignInAsync(Entra("Ahmet.Yilmaz@sirket.com"));
 
         var user = await UserAsync(session.UserId);
-        Assert.Equal((UserRole.Employee, "ahmet.yilmaz@sirket.com", "oid-1"), (user.Role, user.NormalizedEmail, user.EntraObjectId));
+        Assert.Equal((UserRole.Employee, "ahmet.yilmaz@sirket.com", "oid-1"), (user.Role, user.NormalizedEmail, await SubjectAsync(user.Id)));
         Assert.False(user.HasLocalPassword);
         Assert.Null(user.DepartmentId);
         await using var db = factory.Database.CreateDbContext();
@@ -56,19 +69,7 @@ public sealed class DirectorySignInTests(ApiFactory factory) : IAsyncLifetime
         var session = await SignInAsync(Entra("AHMET.YILMAZ@Sirket.com"));
 
         Assert.Equal(existing.Id, session.UserId);
-        Assert.Equal("oid-1", (await UserAsync(existing.Id)).EntraObjectId);
-    }
-
-    [Fact]
-    public async Task A_linked_admin_keeps_role_and_local_password()
-    {
-        var admin = await TestUsers.CreateAsync(factory, UserRole.Admin, "yonetici@sirket.com");
-
-        var session = await SignInAsync(Entra("yonetici@sirket.com"));
-
-        var user = await UserAsync(admin.Id);
-        Assert.Equal(UserRole.Admin, session.Role);
-        Assert.Equal(admin.PasswordHash, user.PasswordHash);
+        Assert.Equal("oid-1", await SubjectAsync(existing.Id));
     }
 
     [Fact]
@@ -118,7 +119,7 @@ public sealed class DirectorySignInTests(ApiFactory factory) : IAsyncLifetime
 
         await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(Entra("ahmet@sirket.com", oid: "oid-B")));
 
-        Assert.Equal("oid-A", (await UserAsync(first.UserId)).EntraObjectId);
+        Assert.Equal("oid-A", await SubjectAsync(first.UserId));
     }
 
     [Fact]
@@ -134,15 +135,16 @@ public sealed class DirectorySignInTests(ApiFactory factory) : IAsyncLifetime
 
         await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(Entra("ahmet@sirket.com")));
 
-        Assert.Null((await UserAsync(existing.Id)).EntraObjectId);
+        Assert.Null(await SubjectAsync(existing.Id));
     }
 
-    [Fact]
-    public async Task An_ldap_identity_without_a_guid_is_refused()
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task An_identity_without_a_permanent_id_is_refused(string subject)
     {
         await TestUsers.CreateAsync(factory, UserRole.Employee, "ahmet@sirket.com");
 
-        await Assert.ThrowsAsync<AuthenticationFailedException>(
-            () => SignInAsync(new DirectoryIdentity(LoginMethod.Ldap, "not-a-guid", "ahmet@sirket.com", "Ahmet", "Yılmaz")));
+        await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(Entra("ahmet@sirket.com", subject)));
     }
 }
