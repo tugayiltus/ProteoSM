@@ -94,6 +94,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<TicketCounter> TicketCounters => Set<TicketCounter>();
     public DbSet<AssetTagCounter> AssetTagCounters => Set<AssetTagCounter>();
     public DbSet<AuthSettings> AuthSettings => Set<AuthSettings>();
+    public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
+    public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
+    public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
     public DbSet<EmailSettings> EmailSettings => Set<EmailSettings>();
     public DbSet<InboundMailSettings> InboundMailSettings => Set<InboundMailSettings>();
     public DbSet<InboundMessage> InboundMessages => Set<InboundMessage>();

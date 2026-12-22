@@ -41,12 +41,12 @@
 - `EmailDomain.Normalize(string) : string?` and `EmailDomain.Of(string identifier) : string?`
 - `ExternalIdentity.Create(Guid userId, Guid providerId, string authorityKey, string subjectId, now)`; `AuthorityKeys.Entra(tenantId)`, `.Ldap(providerId)`, `.Oidc(issuer)`
 
-- [ ] Domain tests: enabling untested throws `auth_providers.not_tested`; any settings change raises `ConfigVersion` and makes `IsTested` false; a rename or domain change does not; Local is always tested; a null secret keeps the stored one; mutable unique id attributes (`mail`, `uid`, `cn`, `sAMAccountName`, `userPrincipalName`) throw; domains normalize to punycode, lower case, distinct.
-- [ ] Domain code, tests green.
-- [ ] Configurations and migration `AuthProviders` (`tools/add-migration.sh`): unique `domain`, unique (`authority_key`, `subject_id`), unique (`user_id`, `authority_key`), unique (`provider_id`, `position`), check constraints for `type` and `security`.
-- [ ] Migration tests from `StatusCheckConstraints`: (a) active LDAP plus configured, inactive Entra; (b) active Entra with a linked user; (c) Local, nothing configured gives only the `local` row; (d) linked users with an empty section still get a disabled provider and their identity. Assert ciphertext equal, user row equal, enabled and tested flags per spec section 6.
-- [ ] Migration `AuthProvidersBackfill`, tests green; `Down` removes only the new rows.
-- [ ] Commit `feat(auth): provider tables and migration of the login settings`.
+- [x] Domain tests: enabling untested throws `auth_providers.not_tested`; any settings change raises `ConfigVersion` and makes `IsTested` false; a rename or domain change does not; Local is always tested; a null secret keeps the stored one; mutable unique id attributes (`mail`, `uid`, `cn`, `sAMAccountName`, `userPrincipalName`) throw; domains normalize to punycode, lower case, distinct.
+- [x] Domain code, tests green.
+- [x] Configurations and migration `AuthProviders` (`tools/add-migration.sh`): unique `domain`, unique (`authority_key`, `subject_id`), unique (`user_id`, `authority_key`), unique (`provider_id`, `position`), check constraints for `type` and `security`.
+- [x] Migration tests from `StatusCheckConstraints`: (a) active LDAP plus configured, inactive Entra; (b) active Entra with a linked user; (c) Local, nothing configured gives only the `local` row; (d) linked users with an empty section still get a disabled provider and their identity. Assert ciphertext equal, user row equal, enabled and tested flags per spec section 6.
+- [x] Migration `AuthProvidersBackfill`, tests green; `Down` removes only the new rows.
+- [x] Commit `feat(auth): provider tables and migration of the login settings`.
 
 ### Task 2: External identities and link rules
 

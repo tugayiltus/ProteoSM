@@ -30,6 +30,9 @@ public interface IAppDbContext
 {
     DbSet<User> Users { get; }
     DbSet<AuthSettings> AuthSettings { get; }
+    DbSet<AuthProvider> AuthProviders { get; }
+    DbSet<AuthProviderDomain> AuthProviderDomains { get; }
+    DbSet<ExternalIdentity> ExternalIdentities { get; }
     DbSet<EmailSettings> EmailSettings { get; }
     DbSet<InboundMailSettings> InboundMailSettings { get; }
     DbSet<InboundMessage> InboundMessages { get; }

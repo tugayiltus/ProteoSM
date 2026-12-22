@@ -84,6 +84,9 @@ public static class ErrorCodes
     public const string AuthEntraClientInvalid = "auth.entra_client_invalid";
     public const string AuthEntraSecretInvalid = "auth.entra_secret_invalid";
     public const string AuthLdapBaseDnNotFound = "auth.ldap_base_dn_not_found";
+    public const string AuthLdapUniqueIdNotPermanent = "auth.ldap_unique_id_not_permanent";
+    public const string AuthProviderNotTested = "auth_providers.not_tested";
+    public const string AuthProviderDomainInvalid = "auth_providers.domain_invalid";
     public const string TicketAssetNotReportable = "tickets.asset_not_reportable";
 
     public const string EmailSettingsNotTested = "email_settings.not_tested";
