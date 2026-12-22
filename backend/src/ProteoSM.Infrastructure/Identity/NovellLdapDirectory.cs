@@ -9,6 +9,7 @@ using ProteoSM.Application.Abstractions;
 using ProteoSM.Domain.Auth;
 using ProteoSM.Domain.Common;
 using ProteoSM.Infrastructure.Email;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Identity;
 
@@ -135,7 +136,7 @@ internal sealed partial class NovellLdapDirectory(LdapServerSelector selector, I
     private static async Task<LdapConnection> ConnectAsync(LdapServerAddress server, LdapConnectionSettings settings, CancellationToken cancellationToken)
     {
         // The client's own filter below looks only at the addresses of a name, never at an address typed as the host.
-        if (IPAddress.TryParse(server.Host, out var typedAddress) && !SmtpTargetPolicy.IsAllowed(typedAddress))
+        if (IPAddress.TryParse(server.Host, out var typedAddress) && !OutboundTargetPolicy.IsAllowed(typedAddress))
         {
             throw new LdapServerDownException(server, new IOException("Connections to this address are not allowed."));
         }
@@ -143,7 +144,7 @@ internal sealed partial class NovellLdapDirectory(LdapServerSelector selector, I
         // The platform's verdict stays as it is; it is only noted, because the client reports it like any lost connection.
         var certificateRefused = false;
         var options = new LdapConnectionOptions()
-            .ConfigureIpAddressFilter(SmtpTargetPolicy.IsAllowed)
+            .ConfigureIpAddressFilter(OutboundTargetPolicy.IsAllowed)
             .ConfigureRemoteCertificateValidationCallback((_, _, _, errors) =>
             {
                 certificateRefused = errors != SslPolicyErrors.None;

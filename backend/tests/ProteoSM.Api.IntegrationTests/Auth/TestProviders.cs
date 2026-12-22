@@ -13,7 +13,16 @@ internal static class TestProviders
     public static ProviderDomainValue Alternative(string domain) => new(domain, IsDefault: false);
 
     public static Task<AuthProvider> AddEntraAsync(ApiFactory factory, string name, string tenantId, params ProviderDomainValue[] domains) =>
-        AddAsync(factory, AuthProvider.CreateEntra(name, new EntraProviderValues(tenantId, "istemci-1", "cipher"), DateTimeOffset.UtcNow), domains);
+        AddEntraAsync(factory, name, tenantId, "istemci-1", "secret", domains);
+
+    public static Task<AuthProvider> AddEntraAsync(ApiFactory factory, string name, string tenantId, string clientId, string secret, params ProviderDomainValue[] domains) =>
+        AddAsync(factory, AuthProvider.CreateEntra(name, new EntraProviderValues(tenantId, clientId, Protect(factory, secret)), DateTimeOffset.UtcNow), domains);
+
+    public static Task<AuthProvider> AddOidcAsync(ApiFactory factory, string name, string authority, params ProviderDomainValue[] domains) =>
+        AddAsync(factory, AuthProvider.CreateOidc(name, OidcValues(factory, authority), DateTimeOffset.UtcNow), domains);
+
+    public static OidcProviderValues OidcValues(ApiFactory factory, string authority) =>
+        new(authority, null, "proteosm", Protect(factory, "secret"), OidcProviderSettings.DefaultScopes, OidcClaimMap.Standard, RequireVerifiedEmail: true);
 
     public static Task<AuthProvider> AddLdapAsync(ApiFactory factory, string name, params ProviderDomainValue[] domains) =>
         AddLdapAsync(factory, name, new LdapServerAddress("dc1.sirket.local", 636), LdapSecurity.Ldaps, "DC=x", "CN=svc", "svc-pass", domains);
@@ -21,10 +30,11 @@ internal static class TestProviders
     public static Task<AuthProvider> AddLdapAsync(
         ApiFactory factory, string name, LdapServerAddress server, LdapSecurity security, string baseDn, string bindDn, string bindPassword, params ProviderDomainValue[] domains)
     {
-        var secrets = factory.Services.GetRequiredService<IAuthSecretProtector>();
-        var values = new LdapProviderValues([server], security, baseDn, bindDn, secrets.Protect(bindPassword), null, LdapAttributeMap.ActiveDirectory, 10);
+        var values = new LdapProviderValues([server], security, baseDn, bindDn, Protect(factory, bindPassword), null, LdapAttributeMap.ActiveDirectory, 10);
         return AddAsync(factory, AuthProvider.CreateLdap(name, values, DateTimeOffset.UtcNow), domains);
     }
+
+    private static string Protect(ApiFactory factory, string secret) => factory.Services.GetRequiredService<IAuthSecretProtector>().Protect(secret);
 
     private static async Task<AuthProvider> AddAsync(ApiFactory factory, AuthProvider provider, ProviderDomainValue[] domains)
     {

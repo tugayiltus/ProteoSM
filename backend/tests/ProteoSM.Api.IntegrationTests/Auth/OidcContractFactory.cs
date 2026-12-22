@@ -8,7 +8,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
-using ProteoSM.Api.Auth;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Infrastructure.Identity;
@@ -68,6 +67,8 @@ public sealed class OidcContractFactory(OidcServer server) : ApiFactory
 {
     private readonly HttpClient _testerHttp = new(new MicrosoftAuthorityRewrite(server.BaseUrl));
 
+    private readonly HttpClient _tokenHttp = new();
+
     public OidcServer OidcServer { get; } = server;
 
     public TamperingConfigurationManager Configuration { get; } = new(server.Metadata);
@@ -79,6 +80,7 @@ public sealed class OidcContractFactory(OidcServer server) : ApiFactory
     {
         await base.DisposeAsync();
         _testerHttp.Dispose();
+        _tokenHttp.Dispose();
         Configuration.Dispose();
     }
 
@@ -88,11 +90,13 @@ public sealed class OidcContractFactory(OidcServer server) : ApiFactory
         builder.ConfigureTestServices(services =>
         {
             // Registered after ApiFactory's static endpoints, so this configuration is the one the handler uses.
-            // Runs after the production setup (EntraAuthentication), so the recorders wrap its events and then call them
+            // Runs after the production setup (OidcAuthentication), so the recorders wrap its events and then call them
             // unchanged: the production handling of every ticket and failure still decides the response.
-            services.PostConfigure<OpenIdConnectOptions>(EntraAuthentication.Scheme, options =>
+            services.PostConfigureAll<OpenIdConnectOptions>(options =>
             {
                 options.ConfigurationManager = Configuration;
+                // The token endpoint is on the local server too, so the backchannel must reach the network.
+                options.Backchannel = _tokenHttp;
                 var onRemoteFailure = options.Events.OnRemoteFailure;
                 options.Events.OnRemoteFailure = context =>
                 {

@@ -40,7 +40,6 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     private const string MemberEmail = "deniz.test@proteosm-test.example";
     private const string ForeignDomainEmail = "deniz.test@baska-alan.example";
     private const string AllowedDomain = "proteosm-test.example";
-    private const string ForeignDomain = "baska-alan.example";
     private const string ClientSecret = "test-client-secret";
     private const string AdminEmail = "yonetici@proteosm-test.example";
 
@@ -90,8 +89,8 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         Assert.NotNull(tenant);
         Assert.NotEqual(factory.OidcServer.Tenant, tenant, StringComparer.OrdinalIgnoreCase);
         // The tenant is the only fault: with its own tenant configured, the same token would be accepted.
-        Assert.Null(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant, [AllowedDomain]));
-        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, tenant, [AllowedDomain]));
+        Assert.Null(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant));
+        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, tenant));
         Assert.False(await UserExistsAsync(factory, MemberEmail));
     }
 
@@ -105,9 +104,8 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
 
         var token = AssertValidTokenRefusedByProteoSM(factory);
         Assert.Equal(factory.OidcServer.Tenant, token.FindFirst(EntraIdentityMapper.TenantClaim)?.Value, StringComparer.OrdinalIgnoreCase);
-        // The domain is the only fault: with that domain allowed, the same token would be accepted.
-        Assert.Null(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant, [AllowedDomain]));
-        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant, [ForeignDomain]));
+        // The domain is the only fault: the mapper itself accepts the token.
+        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant));
         Assert.False(await UserExistsAsync(factory, ForeignDomainEmail));
     }
 
@@ -185,8 +183,10 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         }
 
         await db.SaveChangesAsync(Ct);
-        // A direct write must drop the cached handler options, like the settings handler does.
-        scope.ServiceProvider.GetRequiredService<ILoginProviderCache>().Invalidate();
+        if (activate)
+        {
+            await TestProviders.AddEntraAsync(factory, "Microsoft", factory.OidcServer.Tenant, clientId, ClientSecret, TestProviders.Default(AllowedDomain));
+        }
     }
 
     /// <summary>
@@ -223,7 +223,7 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         using var callback = await SignInAsync(client);
         using var me = await client.GetAsync(ApiClient.MePath);
 
-        Assert.Equal((HttpStatusCode.Redirect, EntraAuthentication.ErrorRedirect), (callback.StatusCode, callback.Headers.Location?.OriginalString));
+        Assert.Equal((HttpStatusCode.Redirect, OidcAuthentication.ErrorRedirect), (callback.StatusCode, callback.Headers.Location?.OriginalString));
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
     }
 

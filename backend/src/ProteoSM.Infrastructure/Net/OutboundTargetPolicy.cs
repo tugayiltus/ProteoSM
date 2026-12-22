@@ -1,14 +1,14 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace ProteoSM.Infrastructure.Email;
+namespace ProteoSM.Infrastructure.Net;
 
 /// <summary>
-/// Which addresses an admin-chosen SMTP host may connect to. Private and loopback addresses stay allowed, because an
-/// internal mail relay is a normal target; the rules refuse only what can reach a cloud metadata service or go around
+/// Which addresses a host chosen by an admin (mail, LDAP, OpenID Connect) may connect to. Private and loopback addresses
+/// stay allowed, because an internal mail relay or directory is a normal target; the rules refuse only what can reach a cloud metadata service or go around
 /// the checks.
 /// </summary>
-internal static class SmtpTargetPolicy
+internal static class OutboundTargetPolicy
 {
     // Refused IPv4 ranges: "this network" (0.0.0.0/8, includes unspecified), link-local (169.254.0.0/16, AWS, GCP and
     // Azure metadata), Alibaba Cloud metadata (100.100.100.200) and the Azure wire server (168.63.129.16).
@@ -66,10 +66,51 @@ internal static class SmtpTargetPolicy
         return !Array.Exists(refused, range => range.Contains(address));
     }
 
+    /// <summary>
+    /// Resolves the host, refuses it when any address fails the check, and connects to the first address that answers.
+    /// Email, the inbound mailbox and OpenID Connect use it (ADR-0056, ADR-0063).
+    /// </summary>
+    public static async Task<Socket> ConnectAsync(string host, int port, Func<IPAddress, bool> isAllowedTarget, CancellationToken cancellationToken)
+    {
+        var addresses = IPAddress.TryParse(host, out var literal) ? [literal] : await Dns.GetHostAddressesAsync(host, cancellationToken);
+        if (addresses.Length == 0)
+        {
+            throw new SocketException((int)SocketError.HostNotFound);
+        }
+
+        if (Array.Find(addresses, address => !isAllowedTarget(address)) is { } refused)
+        {
+            throw new OutboundTargetRefusedException(refused);
+        }
+
+        SocketException? lastFailure = null;
+        foreach (var address in addresses)
+        {
+            var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+            try
+            {
+                await socket.ConnectAsync(new IPEndPoint(address, port), cancellationToken);
+                return socket;
+            }
+            catch (SocketException failure)
+            {
+                socket.Dispose();
+                lastFailure = failure;
+            }
+            catch
+            {
+                socket.Dispose();
+                throw;
+            }
+        }
+
+        throw lastFailure!;
+    }
+
     private static bool IsIpv4Compatible(IPAddress address) =>
         Ipv4Compatible.Contains(address) && !address.Equals(IPAddress.IPv6Any) && !address.Equals(IPAddress.IPv6Loopback);
 }
 
-/// <summary>The host name or address of the SMTP server points to an address that <see cref="SmtpTargetPolicy"/> refuses.</summary>
-internal sealed class SmtpHostNotAllowedException(IPAddress address)
+/// <summary>The host name or address of a server points to an address that <see cref="OutboundTargetPolicy"/> refuses.</summary>
+internal sealed class OutboundTargetRefusedException(IPAddress address)
     : Exception($"Connections to the address {address} are not allowed.");

@@ -58,7 +58,6 @@ public sealed class UpdateAuthSettingsHandler(
     IAuthSecretProtector secrets,
     IAuditLog audit,
     IOptionsMonitor<AppOptions> options,
-    ILoginProviderCache providers,
     LoginProviderTester tester,
     IValidator<UpdateEntraSettingsCommand> entraValidator,
     IValidator<UpdateLdapSettingsCommand> ldapValidator,
@@ -112,7 +111,6 @@ public sealed class UpdateAuthSettingsHandler(
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        providers.Invalidate();
         var saved = await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken);
         return AuthSettingsMapping.ToDto(saved, options.CurrentValue.PublicBaseUrl);
     }

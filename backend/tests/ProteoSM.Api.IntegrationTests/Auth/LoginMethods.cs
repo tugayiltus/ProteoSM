@@ -26,7 +26,7 @@ public static class LoginMethods
         await TestProviders.AddLdapAsync(factory, "Active Directory");
     }
 
-    public static async Task EnableEntraAsync(ApiFactory factory)
+    internal static async Task<AuthProvider> EnableEntraAsync(ApiFactory factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var secrets = scope.ServiceProvider.GetRequiredService<IAuthSecretProtector>();
@@ -37,8 +37,6 @@ public static class LoginMethods
         settings.MarkTested(LoginMethod.Entra);
         settings.SwitchTo(LoginMethod.Entra, now);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        await TestProviders.AddEntraAsync(factory, "Microsoft", TenantId, TestProviders.Default(AllowedDomain));
-        // The settings handler drops cached provider options after a change; this direct write must do the same.
-        scope.ServiceProvider.GetRequiredService<ILoginProviderCache>().Invalidate();
+        return await TestProviders.AddEntraAsync(factory, "Microsoft", TenantId, TestProviders.Default(AllowedDomain));
     }
 }

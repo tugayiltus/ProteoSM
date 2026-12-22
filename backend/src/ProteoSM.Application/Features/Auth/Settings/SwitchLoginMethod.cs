@@ -22,7 +22,6 @@ public sealed record LoginMethodDto(LoginMethod Method);
 public sealed class SwitchLoginMethodHandler(
     IAppDbContext db,
     PasswordTokenIssuer tokens,
-    ILoginProviderCache providers,
     IAuditLog audit,
     IOptionsMonitor<AppOptions> options,
     TimeProvider clock)
@@ -44,7 +43,6 @@ public sealed class SwitchLoginMethodHandler(
         audit.Record(AuditActions.LoginMethodChanged, AuditEntityTypes.AuthSettings, settings.Id,
             oldValues: new { Method = previous }, newValues: new { command.Method, SetPasswordLinks = links });
         await db.SaveChangesAsync(cancellationToken);
-        providers.Invalidate();
         return AuthSettingsMapping.ToDto(await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken), options.CurrentValue.PublicBaseUrl);
     }
 

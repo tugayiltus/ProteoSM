@@ -26,6 +26,15 @@ internal static class AuthEndpoints
         auth.MapGet("/csrf", GetCsrfToken).AllowAnonymous();
         auth.MapGet("/method", async (GetLoginMethodHandler handler, CancellationToken ct) => TypedResults.Ok(await handler.HandleAsync(ct))).AllowAnonymous();
         auth.MapGet("/oidc/start", StartEntraAsync).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Login);
+        auth.MapGet("/oidc/{providerId:guid}/start", StartOidcAsync).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Login)
+            .Produces(StatusCodes.Status302Found);
+        // The handler of an enabled provider answers its callback before routing gets here; what arrives is off or unknown.
+        foreach (var callback in (string[])["/oidc/callback", "/oidc/{providerId:guid}/callback"])
+        {
+            auth.MapMethods(callback, [HttpMethods.Get, HttpMethods.Post], () => TypedResults.Redirect(OidcAuthentication.ErrorRedirect))
+                .AllowAnonymous().WithMetadata(new SkipCsrfMetadata()).ExcludeFromDescription();
+        }
+
         auth.MapPost("/login/ldap", LdapLoginAsync).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Login)
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         auth.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Login)
@@ -54,13 +63,23 @@ internal static class AuthEndpoints
     }
 
     /// <summary>"Microsoft ile giriş yap": a full-page navigation that redirects to Microsoft; 404 unless Entra is the method.</summary>
-    private static async Task<IResult> StartEntraAsync(IAppDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> StartEntraAsync(IAppDbContext db, HttpContext context, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var settings = await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken);
-        return settings.Method == LoginMethod.Entra
-            ? Results.Challenge(new AuthenticationProperties { RedirectUri = "/" }, [EntraAuthentication.Scheme])
-            : Results.NotFound();
+        if (settings.Method != LoginMethod.Entra)
+        {
+            return Results.NotFound();
+        }
+
+        // The login page does not choose a provider yet: the first enabled one, while Entra is the login method.
+        var providerId = await db.AuthProviders.Where(p => p.Type == AuthProviderType.Entra && p.IsEnabled).OrderBy(p => p.DisplayOrder).Select(p => p.Id).FirstOrDefaultAsync(cancellationToken);
+        await StartOidcAsync(providerId, context, loggers);
+        return Results.Empty;
     }
+
+    /// <summary>A full-page navigation that redirects to the login provider, or back to the login page when it cannot start.</summary>
+    private static Task StartOidcAsync(Guid providerId, HttpContext context, ILoggerFactory loggers) =>
+        OidcAuthentication.StartAsync(context, providerId, loggers.CreateLogger(typeof(OidcAuthentication)));
 
     private static async Task<Ok<LoginResponse>> LdapLoginAsync(LdapLoginRequest request, IAppDbContext db, LdapLoginHandler handler, HttpContext context, CancellationToken cancellationToken)
     {

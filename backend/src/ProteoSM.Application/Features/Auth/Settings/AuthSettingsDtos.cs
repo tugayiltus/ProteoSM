@@ -12,7 +12,7 @@ public sealed record LdapSettingsDto(string Host, int Port, LdapSecurity Securit
 public static class AuthSettingsMapping
 {
     /// <summary>Path Microsoft Entra redirects to after sign-in; registered in the Entra app (ADR-0030).</summary>
-    public const string OidcCallbackPath = "/api/v1/auth/oidc/callback";
+    public const string OidcCallbackPath = Directory.OidcSchemes.LegacyCallbackPath;
 
     public static AuthSettingsDto ToDto(AuthSettings settings, string publicBaseUrl) => new(
         settings.Method,

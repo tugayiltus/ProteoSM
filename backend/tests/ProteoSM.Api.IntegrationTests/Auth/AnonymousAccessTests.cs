@@ -27,6 +27,10 @@ public sealed class AnonymousAccessTests(ApiFactory factory) : IAsyncLifetime
         "GET api/v1/auth/method",
         "POST api/v1/auth/login/ldap",
         "GET api/v1/auth/oidc/start",
+        // One start and one callback per OpenID Connect provider (ADR-0063); the old callback belongs to the migrated one.
+        "GET api/v1/auth/oidc/{providerId:guid}/start",
+        "GET,POST api/v1/auth/oidc/{providerId:guid}/callback",
+        "GET,POST api/v1/auth/oidc/callback",
         "POST api/v1/auth/forgot-password",
         "POST api/v1/auth/set-password",
         "GET api/v1/health",

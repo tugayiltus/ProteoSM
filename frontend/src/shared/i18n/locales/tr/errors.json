@@ -35,7 +35,11 @@
     "ldap_unique_id_not_permanent": "Benzersiz kimlik için değişmeyen bir alan seçin (örneğin objectGUID veya entryUUID).",
     "entra_tenant_not_found": "Bu kiracı kimliği (Tenant ID) Microsoft'ta bulunamadı.",
     "entra_client_invalid": "Uygulama (Client ID) bu kiracıda bulunamadı.",
-    "entra_secret_invalid": "İstemci sırrı (Client secret) hatalı veya süresi dolmuş."
+    "entra_secret_invalid": "İstemci sırrı (Client secret) hatalı veya süresi dolmuş.",
+    "oidc_address_refused": "Bu adrese bağlanmaya izin verilmiyor. Sağlayıcının adresini kontrol edin.",
+    "oidc_discovery_failed": "Sağlayıcının ayar bilgileri okunamadı. Sağlayıcı adresini (Authority) ve keşif adresini kontrol edin.",
+    "oidc_issuer_mismatch": "Sağlayıcının bildirdiği adres (issuer) yazılan adresle aynı değil.",
+    "oidc_client_invalid": "Sağlayıcı istemci kimliğini (Client ID) veya istemci sırrını (Client secret) kabul etmedi."
   },
   "auth_providers": {
     "not_tested": "Önce bağlantıyı test edin; test başarılı olmadan bu sağlayıcı açılamaz.",

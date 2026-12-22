@@ -72,8 +72,8 @@
 
 **Produces:** `OidcSchemes.NameFor(Guid)`, `OidcSchemes.CallbackPathFor(AuthProvider)`, `ILoginProviderCache.Invalidate(Guid providerId)`, `IOidcConnectionTester.TestAsync(OidcProviderSettings, string secret, ct) : OidcTestResult(bool Ok, string? ErrorCode, bool SecretConfirmed)`.
 
-- [ ] Tests: two Entra tenants and two generic providers sign in together; state of provider A refused at B's callback; wrong issuer, audience and tenant refused; unverified email refused; the legacy callback works for the migrated provider only; a disabled provider's callback goes to `/login?error=sso`; an undecryptable secret leaves `/api/v1/health` and other providers working; metadata, link-local and redirecting authorities refused.
-- [ ] Code, tests green, commit `feat(auth): several OpenID Connect providers from the database`.
+- [x] Tests: two Entra tenants and two generic providers sign in together; state of provider A refused at B's callback; wrong issuer, audience and tenant refused; unverified email refused; the legacy callback works for the migrated provider only; a disabled provider's callback goes to `/login?error=sso`; an undecryptable secret leaves `/api/v1/health` and other providers working; metadata, link-local and redirecting authorities refused.
+- [x] Code, tests green, commit `feat(auth): several OpenID Connect providers from the database`.
 
 ### Task 5: Provider administration
 

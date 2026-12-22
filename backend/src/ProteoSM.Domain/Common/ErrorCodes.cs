@@ -86,6 +86,10 @@ public static class ErrorCodes
     public const string AuthLdapCertificateInvalid = "auth.ldap_certificate_invalid";
     public const string AuthLdapBaseDnNotFound = "auth.ldap_base_dn_not_found";
     public const string AuthLdapUniqueIdNotPermanent = "auth.ldap_unique_id_not_permanent";
+    public const string AuthOidcAddressRefused = "auth.oidc_address_refused";
+    public const string AuthOidcDiscoveryFailed = "auth.oidc_discovery_failed";
+    public const string AuthOidcIssuerMismatch = "auth.oidc_issuer_mismatch";
+    public const string AuthOidcClientInvalid = "auth.oidc_client_invalid";
     public const string AuthProviderNotTested = "auth_providers.not_tested";
     public const string AuthProviderDomainInvalid = "auth_providers.domain_invalid";
     public const string TicketAssetNotReportable = "tickets.asset_not_reportable";

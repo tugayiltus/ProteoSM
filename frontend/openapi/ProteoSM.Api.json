@@ -55,6 +55,29 @@
         }
       }
     },
+    "/api/v1/auth/oidc/{providerId}/start": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found"
+          }
+        }
+      }
+    },
     "/api/v1/auth/login/ldap": {
       "post": {
         "tags": [

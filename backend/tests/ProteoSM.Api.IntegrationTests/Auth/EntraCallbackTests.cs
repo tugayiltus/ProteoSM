@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoSM.Api.Auth;
+using ProteoSM.Application.Features.Auth.Directory;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
 using ProteoSM.Api.Security;
 
@@ -23,22 +24,22 @@ public sealed class EntraCallbackTests(ApiFactory factory) : IAsyncLifetime
     private static ClaimsPrincipal Token(string tenant) => new(new ClaimsIdentity(
         [new Claim("tid", tenant), new Claim("oid", "oid-1"), new Claim("preferred_username", "ahmet@sirket.com"), new Claim("given_name", "Ahmet"), new Claim("family_name", "Yılmaz")], "entra"));
 
-    private async Task<TicketReceivedContext> ReceiveAsync(ClaimsPrincipal principal)
+    private async Task<TicketReceivedContext> ReceiveAsync(Guid providerId, ClaimsPrincipal principal)
     {
         var scope = factory.Services.CreateAsyncScope();
         var http = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
-        var scheme = new AuthenticationScheme(EntraAuthentication.Scheme, null, typeof(OpenIdConnectHandler));
-        var context = new TicketReceivedContext(http, scheme, new OpenIdConnectOptions(), new AuthenticationTicket(principal, EntraAuthentication.Scheme));
-        await EntraAuthentication.OnTicketReceivedAsync(context);
+        var scheme = new AuthenticationScheme(OidcSchemes.NameFor(providerId), null, typeof(OpenIdConnectHandler));
+        var context = new TicketReceivedContext(http, scheme, new OpenIdConnectOptions(), new AuthenticationTicket(principal, scheme.Name));
+        await OidcAuthentication.OnTicketReceivedAsync(context);
         return context;
     }
 
     [Fact]
     public async Task A_company_sign_in_stores_the_proteosm_session_principal()
     {
-        await LoginMethods.EnableEntraAsync(factory);
+        var provider = await LoginMethods.EnableEntraAsync(factory);
 
-        var context = await ReceiveAsync(Token(LoginMethods.TenantId));
+        var context = await ReceiveAsync(provider.Id, Token(LoginMethods.TenantId));
 
         Assert.NotNull(context.Principal!.FindFirst(ClaimTypes.NameIdentifier));
         Assert.NotNull(context.Principal.FindFirst(SessionClaims.SecurityStamp));
@@ -49,11 +50,11 @@ public sealed class EntraCallbackTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_refused_sign_in_ends_at_the_login_page_with_an_error()
     {
-        await LoginMethods.EnableEntraAsync(factory);
+        var provider = await LoginMethods.EnableEntraAsync(factory);
 
-        var context = await ReceiveAsync(Token("00000000-0000-0000-0000-000000000009"));
+        var context = await ReceiveAsync(provider.Id, Token("00000000-0000-0000-0000-000000000009"));
 
         Assert.True(context.Result?.Handled);
-        Assert.Equal(EntraAuthentication.ErrorRedirect, context.Response.Headers.Location.ToString());
+        Assert.Equal(OidcAuthentication.ErrorRedirect, context.Response.Headers.Location.ToString());
     }
 }
