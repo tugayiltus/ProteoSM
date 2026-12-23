@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/React-19-149ECA" alt="React 19">
   <img src="https://img.shields.io/badge/PostgreSQL-17-336791" alt="PostgreSQL 17">
   <img src="https://img.shields.io/badge/UI-Turkish-E30A17" alt="UI in Turkish">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2DA44E" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -116,6 +117,10 @@ Feature-complete for a first pilot; tested with pilot-scale data. Requirements: 
 - [`docs/user-guides/`](docs/user-guides/README.md) — end-user guide (Turkish, `combined.pdf`)
 - [`CLAUDE.md`](CLAUDE.md) — agent working notes
 - [`proteosm.md`](proteosm.md) — product analysis and roadmap
+
+## License
+
+[MIT](LICENSE) © 2026 Tugay İLTUŞ. Dependencies keep their own licenses.
 
 ## Developer reference
 
