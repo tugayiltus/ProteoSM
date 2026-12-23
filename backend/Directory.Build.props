@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
+    <Product>ProteoSM</Product>
+    <Company>ProteONE</Company>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 </Project>
