@@ -291,6 +291,17 @@ Replace `deploy/certs/proteosm.crt` and `deploy/certs/proteosm.key`, then `tools
 
 Mail servers or domain controllers signed by the company's own CA need its root (and intermediates) as one PEM file `trusted-ca.pem` in `deploy/trusted-ca/` (ADR-0059). After adding, changing or removing it, run `tools/compose.sh up -d --force-recreate api worker`, then check `tools/compose.sh logs api worker` for `trust-ca: trusting N certificate(s)`. A file without a PEM certificate stops both containers with a message that names it. MailKit checks revocation, so the CRL address in the server certificate must be reachable from the host.
 
+## Login providers
+
+Admins manage login providers in `/admin/identity-providers`; no restart or redeploy is needed (ADR-0063).
+
+- **Update from the single login method:** the migration turns the saved Entra and LDAP settings into providers. The one that was active stays enabled; the other one needs a new connection test. The redirect address registered in Entra (`/api/v1/auth/oidc/callback`) stays valid. A new OpenID Connect or Entra provider has its own redirect address, shown on its page; register it at the provider first.
+- **Users with the old page open** must reload the browser once after the update.
+- **After a rollback to the previous version** the login method settings from the update moment apply again; providers added later and new links are ignored.
+- **Locked out:** an active admin with a local password can always sign in through "Yerel yönetici girişi". When the password is lost: `tools/reset-password.sh --email …`.
+- **End the access of one person at once:** deactivate the user. Disabling a provider stops new sign-ins only; open sessions run to their end.
+- **LDAP servers with a certificate of the company's own CA:** put the root into `deploy/trusted-ca/` (ADR-0059). No setting turns the certificate check off.
+
 ## Data Protection keys
 
 - The key ring is the folder `/data/keys` in the `keys` volume, shared by `api` and `worker` (`DataProtection:KeysPath`), mode 0700, owned by the `app` user. Outside Development the hosts refuse to start when the setting is empty or the folder is not writable.
