@@ -24,8 +24,8 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// </summary>
 public sealed partial class OidcContractTests(OidcContractFixture fixture) : IClassFixture<OidcContractFixture>, IAsyncLifetime
 {
-    private const string StartPath = "/api/v1/auth/oidc/start";
-    private const string TestSettingsPath = "/api/v1/admin/auth-settings/test";
+    private const string OidcPath = "/api/v1/auth/oidc";
+    private const string ProvidersPath = "/api/v1/admin/auth-providers";
     private const string AfterSignIn = "/";
     private const string PkceChallengeParameter = "code_challenge=";
     private const string PkceMethodParameter = "code_challenge_method=S256";
@@ -37,10 +37,12 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     private const string MemberClient = "proteosm-member";
     private const string OtherTenantClient = "proteosm-other-tenant";
     private const string ForeignDomainClient = "proteosm-foreign-domain";
+    private const string PartnerClient = "proteosm-partner";
     private const string MemberEmail = "deniz.test@proteosm-test.example";
     private const string ForeignDomainEmail = "deniz.test@baska-alan.example";
+    private const string PartnerEmail = "defne.ortak@ortak-test.example";
     private const string AllowedDomain = "proteosm-test.example";
-    private const string ForeignDomain = "baska-alan.example";
+    private const string PartnerDomain = "ortak-test.example";
     private const string ClientSecret = "test-client-secret";
     private const string AdminEmail = "yonetici@proteosm-test.example";
 
@@ -65,10 +67,10 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     public async Task A_member_signs_in_with_the_code_flow_and_pkce_and_holds_a_proteosm_session()
     {
         var factory = Factory();
-        await UseEntraAsync(factory, MemberClient);
+        var providerId = await UseEntraAsync(factory, MemberClient);
         var client = ApiClient.Create(factory);
 
-        using var callback = await SignInAsync(client);
+        using var callback = await SignInAsync(client, providerId);
         using var me = await client.GetAsync(ApiClient.MePath);
 
         Assert.Equal((HttpStatusCode.Redirect, AfterSignIn), (callback.StatusCode, callback.Headers.Location?.OriginalString));
@@ -81,17 +83,17 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     public async Task A_token_of_another_tenant_is_refused_for_its_tenant()
     {
         var factory = Factory();
-        await UseEntraAsync(factory, OtherTenantClient);
+        var providerId = await UseEntraAsync(factory, OtherTenantClient);
 
-        await AssertRefusedAsync(factory);
+        await AssertRefusedAsync(factory, providerId);
 
         var token = AssertValidTokenRefusedByProteoSM(factory);
         var tenant = token.FindFirst(EntraIdentityMapper.TenantClaim)?.Value;
         Assert.NotNull(tenant);
         Assert.NotEqual(factory.OidcServer.Tenant, tenant, StringComparer.OrdinalIgnoreCase);
         // The tenant is the only fault: with its own tenant configured, the same token would be accepted.
-        Assert.Null(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [AllowedDomain]));
-        Assert.NotNull(EntraIdentityMapper.Map(token, tenant, [AllowedDomain]));
+        Assert.Null(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant));
+        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, tenant));
         Assert.False(await UserExistsAsync(factory, MemberEmail));
     }
 
@@ -99,15 +101,14 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     public async Task A_sign_in_name_outside_the_allowed_domains_is_refused_for_its_domain()
     {
         var factory = Factory();
-        await UseEntraAsync(factory, ForeignDomainClient);
+        var providerId = await UseEntraAsync(factory, ForeignDomainClient);
 
-        await AssertRefusedAsync(factory);
+        await AssertRefusedAsync(factory, providerId);
 
         var token = AssertValidTokenRefusedByProteoSM(factory);
         Assert.Equal(factory.OidcServer.Tenant, token.FindFirst(EntraIdentityMapper.TenantClaim)?.Value, StringComparer.OrdinalIgnoreCase);
-        // The domain is the only fault: with that domain allowed, the same token would be accepted.
-        Assert.Null(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [AllowedDomain]));
-        Assert.NotNull(EntraIdentityMapper.Map(token, factory.OidcServer.Tenant, [ForeignDomain]));
+        // The domain is the only fault: the mapper itself accepts the token.
+        Assert.NotNull(EntraIdentityMapper.Map(token, Guid.Empty, factory.OidcServer.Tenant));
         Assert.False(await UserExistsAsync(factory, ForeignDomainEmail));
     }
 
@@ -115,10 +116,10 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     public async Task A_token_with_a_bad_signature_is_refused_for_its_signature()
     {
         var factory = Factory();
-        await UseEntraAsync(factory, MemberClient);
+        var providerId = await UseEntraAsync(factory, MemberClient);
         factory.Configuration.Tamper = OidcTamper.ForeignSigningKey;
 
-        await AssertRefusedAsync(factory);
+        await AssertRefusedAsync(factory, providerId);
 
         // SecurityTokenSignatureKeyNotFoundException derives from this one, so both signature outcomes count.
         AssertTokenRejectedFor<SecurityTokenInvalidSignatureException>(factory);
@@ -129,13 +130,43 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     public async Task A_token_from_another_issuer_is_refused_for_its_issuer()
     {
         var factory = Factory();
-        await UseEntraAsync(factory, MemberClient);
+        var providerId = await UseEntraAsync(factory, MemberClient);
         factory.Configuration.Tamper = OidcTamper.ForeignIssuer;
 
-        await AssertRefusedAsync(factory);
+        await AssertRefusedAsync(factory, providerId);
 
         AssertTokenRejectedFor<SecurityTokenInvalidIssuerException>(factory);
         Assert.False(await UserExistsAsync(factory, MemberEmail));
+    }
+
+    /// <summary>Both issuers give out the same oid on purpose: a person is the provider plus the id, never the id alone.</summary>
+    [Fact]
+    public async Task Members_of_two_issuers_with_the_same_id_are_two_people()
+    {
+        var factory = Factory();
+        var (own, partner) = (await UseEntraAsync(factory, MemberClient), await UsePartnerAsync(factory));
+
+        using var member = await SignInAsync(ApiClient.Create(factory), own);
+        using var guest = await SignInAsync(ApiClient.Create(factory), partner);
+
+        Assert.Equal((AfterSignIn, AfterSignIn), (member.Headers.Location?.OriginalString, guest.Headers.Location?.OriginalString));
+        await using var db = factory.Database.CreateDbContext();
+        var identities = await db.ExternalIdentities.OrderBy(i => i.ProviderId == partner).ToListAsync(Ct);
+        Assert.Equal([own, partner], identities.Select(i => i.ProviderId));
+        Assert.Equal(2, identities.Select(i => i.UserId).Distinct().Count());
+        Assert.True(await UserExistsAsync(factory, MemberEmail) && await UserExistsAsync(factory, PartnerEmail));
+    }
+
+    [Fact]
+    public async Task An_answer_of_one_issuer_is_refused_at_the_callback_of_the_other()
+    {
+        var factory = Factory();
+        var (own, partner) = (await UseEntraAsync(factory, MemberClient), await UsePartnerAsync(factory));
+
+        await AssertRefusedAsync(factory, partner, answerTo: own);
+
+        Assert.Null(factory.Outcome.ValidatedPrincipal);
+        Assert.False(await UserExistsAsync(factory, PartnerEmail));
     }
 
     [Fact]
@@ -143,9 +174,9 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
     {
         var factory = Factory();
         var (admin, _) = await ApiClient.LoginAsNewUserAsync(factory, UserRole.Admin, AdminEmail);
-        await UseEntraAsync(factory, MemberClient, activate: false);
+        var providerId = await UseEntraAsync(factory, MemberClient);
 
-        using var response = await admin.PostAsync(TestSettingsPath, new { method = LoginMethod.Entra });
+        using var response = await admin.PostAsync($"{ProvidersPath}/{providerId}/test");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await admin.ReadJsonAsync<JsonElement>(response);
@@ -169,33 +200,23 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         return fixture.Factory!;
     }
 
-    /// <summary>The login settings row as an admin would leave it: Entra configured for the local tenant and this client.</summary>
-    private static async Task UseEntraAsync(OidcContractFactory factory, string clientId, bool activate = true)
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var secrets = scope.ServiceProvider.GetRequiredService<IAuthSecretProtector>();
-        await using var db = factory.Database.CreateDbContext();
-        var settings = await db.AuthSettings.SingleAsync(Ct);
-        var now = DateTimeOffset.UtcNow;
-        settings.UpdateEntra(factory.OidcServer.Tenant, clientId, secrets.Protect(ClientSecret), [AllowedDomain], now);
-        if (activate)
-        {
-            settings.MarkTested(LoginMethod.Entra);
-            settings.SwitchTo(LoginMethod.Entra, now);
-        }
+    /// <summary>The login provider as an admin would leave it: Entra for the local tenant and this client, tested and enabled.</summary>
+    private static async Task<Guid> UseEntraAsync(OidcContractFactory factory, string clientId) =>
+        (await TestProviders.AddEntraAsync(factory, "Microsoft", factory.OidcServer.Tenant, clientId, ClientSecret, TestProviders.Default(AllowedDomain))).Id;
 
-        await db.SaveChangesAsync(Ct);
-        // A direct write must drop the cached handler options, like the settings handler does.
-        scope.ServiceProvider.GetRequiredService<ILoginProviderCache>().Invalidate();
-    }
+    private static async Task<Guid> UsePartnerAsync(OidcContractFactory factory) =>
+        (await TestProviders.AddEntraAsync(factory, "Ortak", factory.OidcServer.PartnerTenant, PartnerClient, ClientSecret, TestProviders.Default(PartnerDomain))).Id;
 
     /// <summary>
     /// The browser's part of the code flow: the start redirect (with a PKCE challenge), the server's authorize answer,
     /// then the callback on the API. The handler asks for form_post; a plain redirect answer is followed as well.
     /// </summary>
-    private static async Task<HttpResponseMessage> SignInAsync(ApiClient client)
+    /// <param name="client">The browser session.</param>
+    /// <param name="providerId">The provider whose sign-in starts.</param>
+    /// <param name="answerTo">The provider whose callback gets the answer; the same one unless a test mixes them up.</param>
+    private static async Task<HttpResponseMessage> SignInAsync(ApiClient client, Guid providerId, Guid? answerTo = null)
     {
-        using var start = await client.GetAsync(StartPath);
+        using var start = await client.GetAsync($"{OidcPath}/{providerId}/start");
         Assert.Equal(HttpStatusCode.Redirect, start.StatusCode);
         var authorize = start.Headers.Location!;
         Assert.Contains(PkceChallengeParameter, authorize.Query, StringComparison.Ordinal);
@@ -205,7 +226,7 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         using var answer = await browser.GetAsync(authorize, Ct);
         if (answer.Headers.Location is { } redirect)
         {
-            return await client.GetAsync(redirect.PathAndQuery);
+            return await client.GetAsync(CallbackPath(redirect));
         }
 
         answer.EnsureSuccessStatusCode();
@@ -213,17 +234,23 @@ public sealed partial class OidcContractTests(OidcContractFixture fixture) : ICl
         var action = new Uri(WebUtility.HtmlDecode(FormAction().Match(html).Groups["action"].Value));
         var fields = FormField().Matches(html).ToDictionary(m => m.Groups["name"].Value, m => WebUtility.HtmlDecode(m.Groups["value"].Value));
         using var form = new FormUrlEncodedContent(fields);
-        return await client.Http.PostAsync(action.PathAndQuery, form, Ct);
+        return await client.Http.PostAsync(CallbackPath(action), form, Ct);
+
+        string CallbackPath(Uri callback)
+        {
+            Assert.Contains(providerId.ToString(), callback.PathAndQuery, StringComparison.OrdinalIgnoreCase);
+            return callback.PathAndQuery.Replace(providerId.ToString(), (answerTo ?? providerId).ToString(), StringComparison.OrdinalIgnoreCase);
+        }
     }
 
-    private static async Task AssertRefusedAsync(OidcContractFactory factory)
+    private static async Task AssertRefusedAsync(OidcContractFactory factory, Guid providerId, Guid? answerTo = null)
     {
         var client = ApiClient.Create(factory);
 
-        using var callback = await SignInAsync(client);
+        using var callback = await SignInAsync(client, providerId, answerTo);
         using var me = await client.GetAsync(ApiClient.MePath);
 
-        Assert.Equal((HttpStatusCode.Redirect, EntraAuthentication.ErrorRedirect), (callback.StatusCode, callback.Headers.Location?.OriginalString));
+        Assert.Equal((HttpStatusCode.Redirect, OidcAuthentication.ErrorRedirect), (callback.StatusCode, callback.Headers.Location?.OriginalString));
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
     }
 

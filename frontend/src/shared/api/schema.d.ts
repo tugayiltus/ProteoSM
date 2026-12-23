@@ -39,7 +39,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/method": {
+    "/api/v1/auth/providers": {
         parameters: {
             query?: never;
             header?: never;
@@ -61,7 +61,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LoginMethodDto"];
+                        "application/json": components["schemas"]["PublicProvider"][];
                     };
                 };
             };
@@ -74,7 +74,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/oidc/start": {
+    "/api/v1/auth/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RouteSignInCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SignInRoute"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oidc/{providerId}/start": {
         parameters: {
             query?: never;
             header?: never;
@@ -85,13 +142,15 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    providerId: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description OK */
-                200: {
+                /** @description Found */
+                302: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1099,6 +1158,143 @@ export interface paths {
                     };
                     content: {
                         "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserIdentitiesDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/identities/{identityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    identityId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/allow-identity-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserIdentitiesDto"];
                     };
                 };
                 /** @description Not Found */
@@ -4947,7 +5143,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/auth-settings": {
+    "/api/v1/admin/auth-providers": {
         parameters: {
             query?: never;
             header?: never;
@@ -4969,7 +5165,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AuthSettingsDto"];
+                        "application/json": components["schemas"]["AuthProviderDto"][];
                     };
                 };
             };
@@ -4982,160 +5178,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/auth-settings/entra": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateEntraSettingsRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AuthSettingsDto"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/auth-settings/ldap": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateLdapSettingsRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AuthSettingsDto"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/auth-settings/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["TestAuthSettingsRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AuthSettingsTestResult"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/auth-settings/switch-preview": {
+    "/api/v1/admin/auth-providers/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -5143,32 +5186,128 @@ export interface paths {
             cookie?: never;
         };
         get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
             parameters: {
                 query: {
-                    method: string;
+                    version: number;
                 };
                 header?: never;
-                path?: never;
+                path: {
+                    id: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["LoginMethodSwitchPreview"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
+                /** @description No Content */
+                204: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderImpactDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
             };
         };
         put?: never;
@@ -5179,7 +5318,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/auth-settings/method": {
+    "/api/v1/admin/auth-providers/ldap": {
         parameters: {
             query?: never;
             header?: never;
@@ -5197,7 +5336,206 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SwitchLoginMethodRequest"];
+                    "application/json": components["schemas"]["LdapProviderInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/entra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EntraProviderInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/oidc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OidcProviderInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/ldap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAuthProviderRequestOfLdapProviderInput"];
                 };
             };
             responses: {
@@ -5207,7 +5545,478 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AuthSettingsDto"];
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/entra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAuthProviderRequestOfEntraProviderInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/oidc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAuthProviderRequestOfOidcProviderInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetAuthProviderDomainsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OrderAuthProvidersCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderTestResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VersionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth-providers/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VersionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthProviderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
                     };
                 };
                 /** @description Conflict */
@@ -15737,18 +16546,41 @@ export interface components {
             newValues: null | string;
             correlationId: string;
         };
-        AuthSettingsDto: {
-            method: components["schemas"]["LoginMethod"];
-            entra: components["schemas"]["EntraSettingsDto"];
-            ldap: components["schemas"]["LdapSettingsDto"];
-            redirectUri: string;
+        AuthProviderDto: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["AuthProviderType"];
+            displayName: string;
+            isEnabled: boolean;
+            isTested: boolean;
+            /** Format: date-time */
+            lastTestAt: null | string;
+            lastTestError: null | string;
+            /** Format: date-time */
+            lastSuccessfulTestAt: null | string;
+            /** Format: date-time */
+            updatedAt: string;
+            domains: components["schemas"]["ProviderDomainValue"][];
+            ldap: null | components["schemas"]["LdapProviderDto"];
+            entra: null | components["schemas"]["EntraProviderDto"];
+            oidc: null | components["schemas"]["OidcProviderDto"];
+            redirectUri: null | string;
             /** Format: uint32 */
             version: number;
         };
-        AuthSettingsTestResult: {
+        AuthProviderImpactDto: {
+            /** Format: int32 */
+            linkedUsers: number;
+            /** Format: int32 */
+            setPasswordLinks: number;
+        };
+        AuthProviderTestResult: {
             ok: boolean;
             errorCode: null | string;
+            secretConfirmed: boolean;
         };
+        /** @enum {unknown} */
+        AuthProviderType: "local" | "ldap" | "entra" | "oidc";
         BrandItem: {
             /** Format: uuid */
             id: string;
@@ -16599,12 +17431,16 @@ export interface components {
             errorCode: null | string;
             detail: null | string;
         };
-        EntraSettingsDto: {
+        EntraProviderDto: {
             tenantId: string;
             clientId: string;
             hasClientSecret: boolean;
-            allowedDomains: string[];
-            isTested: boolean;
+        };
+        EntraProviderInput: {
+            displayName: string;
+            tenantId: string;
+            clientId: string;
+            clientSecret: null | string;
         };
         ExportJobItem: {
             /** Format: uuid */
@@ -16650,6 +17486,17 @@ export interface components {
             /** Format: date */
             date: string;
             name: string;
+        };
+        HttpValidationProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number;
+            detail?: null | string;
+            instance?: null | string;
+            errors?: {
+                [key: string]: string[];
+            };
         };
         /** Format: binary */
         IFormFile: string;
@@ -16745,21 +17592,48 @@ export interface components {
             articleIsPublic: boolean;
         };
         LdapLoginRequest: {
+            /** Format: uuid */
+            providerId: string;
             identifier: string;
             password: string;
         };
-        /** @enum {unknown} */
-        LdapSecurity: "ldaps" | "start_tls";
-        LdapSettingsDto: {
-            host: string;
-            /** Format: int32 */
-            port: number;
+        LdapProviderDto: {
+            servers: components["schemas"]["LdapServerAddress"][];
             security: components["schemas"]["LdapSecurity"];
             baseDn: string;
             bindDn: string;
             hasBindPassword: boolean;
             userFilter: null | string;
-            isTested: boolean;
+            usernameAttribute: string;
+            emailAttribute: string;
+            firstNameAttribute: string;
+            lastNameAttribute: string;
+            uniqueIdAttribute: string;
+            /** Format: int32 */
+            timeoutSeconds: number;
+        };
+        LdapProviderInput: {
+            displayName: string;
+            servers: components["schemas"]["LdapServerAddress"][];
+            security: components["schemas"]["LdapSecurity"];
+            baseDn: string;
+            bindDn: string;
+            bindPassword: null | string;
+            userFilter: null | string;
+            usernameAttribute: string;
+            emailAttribute: string;
+            firstNameAttribute: string;
+            lastNameAttribute: string;
+            uniqueIdAttribute: string;
+            /** Format: int32 */
+            timeoutSeconds: number;
+        };
+        /** @enum {unknown} */
+        LdapSecurity: "ldaps" | "start_tls";
+        LdapServerAddress: {
+            host: string;
+            /** Format: int32 */
+            port: number;
         };
         /** @enum {unknown} */
         Level: "high" | "medium" | "low";
@@ -16889,15 +17763,6 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
-        /** @enum {unknown} */
-        LoginMethod: "local" | "entra" | "ldap";
-        LoginMethodDto: {
-            method: components["schemas"]["LoginMethod"];
-        };
-        LoginMethodSwitchPreview: {
-            /** Format: int32 */
-            usersWithoutPassword: number;
-        };
         LoginRequest: {
             email: string;
             password: string;
@@ -16981,6 +17846,34 @@ export interface components {
         MySoftwareItem: {
             name: string;
             vendor: string;
+        };
+        OidcProviderDto: {
+            authority: string;
+            discoveryUrl: null | string;
+            clientId: string;
+            hasClientSecret: boolean;
+            scopes: string[];
+            usernameClaim: string;
+            emailClaim: string;
+            firstNameClaim: string;
+            lastNameClaim: string;
+            requireVerifiedEmail: boolean;
+        };
+        OidcProviderInput: {
+            displayName: string;
+            authority: string;
+            discoveryUrl: null | string;
+            clientId: string;
+            clientSecret: null | string;
+            scopes: string[];
+            usernameClaim: string;
+            emailClaim: string;
+            firstNameClaim: string;
+            lastNameClaim: string;
+            requireVerifiedEmail: boolean;
+        };
+        OrderAuthProvidersCommand: {
+            ids: null | string[];
         };
         OutageDetail: {
             /** Format: uuid */
@@ -17431,6 +18324,16 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
         };
+        ProviderDomainValue: {
+            domain: string;
+            isDefault: boolean;
+        };
+        PublicProvider: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["AuthProviderType"];
+            displayName: string;
+        };
         RateTicketRequest: {
             /** Format: int32 */
             score: number;
@@ -17650,6 +18553,9 @@ export interface components {
             /** Format: uuid */
             locationId: string;
         };
+        RouteSignInCommand: {
+            identifier: string;
+        };
         ScannedAssetDto: {
             /** Format: uuid */
             id: string;
@@ -17751,6 +18657,15 @@ export interface components {
             name: string;
             isActive: boolean;
         };
+        SetAuthProviderDomainsRequest: {
+            /** Format: uint32 */
+            version: number;
+            domains: components["schemas"]["ProviderDomainValue"][];
+            /** @default false */
+            alternativesConfirmed: boolean;
+            /** @default false */
+            moveDefaults: boolean;
+        };
         SetLicenceKeyRequest: {
             /** Format: uint32 */
             version: number;
@@ -17772,6 +18687,12 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
+        SignInRoute: {
+            kind: components["schemas"]["SignInRouteKind"];
+            providers: components["schemas"]["PublicProvider"][];
+        };
+        /** @enum {unknown} */
+        SignInRouteKind: "provider" | "choice" | "none";
         /** @enum {unknown} */
         SlaMetric: "first_response" | "resolution";
         /** @enum {unknown} */
@@ -17795,11 +18716,6 @@ export interface components {
             /** Format: uint32 */
             version: number;
             retainResponsibility: boolean;
-        };
-        SwitchLoginMethodRequest: {
-            method: components["schemas"]["LoginMethod"];
-            /** Format: uint32 */
-            version: number;
         };
         SystemSettingsDto: {
             /** Format: int32 */
@@ -17924,9 +18840,6 @@ export interface components {
             /** Format: uuid */
             userId: string;
             temporaryPassword: null | string;
-        };
-        TestAuthSettingsRequest: {
-            method: components["schemas"]["LoginMethod"];
         };
         TicketArticleItem: {
             /** Format: uuid */
@@ -18166,6 +19079,21 @@ export interface components {
             purchasedOn: null | string;
             notes: null | string;
         };
+        UpdateAuthProviderRequestOfEntraProviderInput: {
+            /** Format: uint32 */
+            version: number;
+            settings: components["schemas"]["EntraProviderInput"];
+        };
+        UpdateAuthProviderRequestOfLdapProviderInput: {
+            /** Format: uint32 */
+            version: number;
+            settings: components["schemas"]["LdapProviderInput"];
+        };
+        UpdateAuthProviderRequestOfOidcProviderInput: {
+            /** Format: uint32 */
+            version: number;
+            settings: components["schemas"]["OidcProviderInput"];
+        };
         UpdateCalendarRequest: {
             /** Format: uint32 */
             version: number;
@@ -18206,14 +19134,6 @@ export interface components {
             subject: string;
             body: string;
         };
-        UpdateEntraSettingsRequest: {
-            tenantId: string;
-            clientId: string;
-            clientSecret: null | string;
-            allowedDomains: string[];
-            /** Format: uint32 */
-            version: number;
-        };
         UpdateInboundMailSettingsRequest: {
             host: string;
             /** Format: int32 */
@@ -18222,18 +19142,6 @@ export interface components {
             userName: string;
             password: null | string;
             folder: null | string;
-            /** Format: uint32 */
-            version: number;
-        };
-        UpdateLdapSettingsRequest: {
-            host: string;
-            /** Format: int32 */
-            port: number;
-            security: components["schemas"]["LdapSecurity"];
-            baseDn: string;
-            bindDn: string;
-            bindPassword: null | string;
-            userFilter: null | string;
             /** Format: uint32 */
             version: number;
         };
@@ -18381,6 +19289,23 @@ export interface components {
             createdAt: string;
             /** Format: uint32 */
             version: number;
+        };
+        UserIdentitiesDto: {
+            /** Format: date-time */
+            linkAllowedUntil: null | string;
+            items: components["schemas"]["UserIdentityDto"][];
+        };
+        UserIdentityDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            providerId: string;
+            providerName: string;
+            providerType: components["schemas"]["AuthProviderType"];
+            /** Format: date-time */
+            linkedAt: string;
+            /** Format: date-time */
+            lastSignInAt: null | string;
         };
         UserListItem: {
             /** Format: uuid */

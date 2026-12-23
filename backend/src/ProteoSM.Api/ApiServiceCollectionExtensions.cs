@@ -76,7 +76,7 @@ internal static class ApiServiceCollectionExtensions
                 options.Events.OnRedirectToLogin = context => ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status401Unauthorized, ErrorCodes.Unauthenticated);
                 options.Events.OnRedirectToAccessDenied = context => ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status403Forbidden, ErrorCodes.Forbidden);
             })
-            .AddEntra();
+            .AddOidcProviders();
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<IOptions<SecurityOptions>>((cookie, security) => cookie.ExpireTimeSpan = TimeSpan.FromHours(security.Value.SessionHours));
 
@@ -108,6 +108,9 @@ internal static class ApiServiceCollectionExtensions
             options.OnRejected = (context, _) => new ValueTask(
                 ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status429TooManyRequests, ErrorCodes.RateLimited));
             options.AddPolicy(RateLimitPolicies.Login, context =>
+                PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.LoginPermitLimitPerMinute));
+            // One request per sign-in, counted on its own so that it does not halve the login limit.
+            options.AddPolicy(RateLimitPolicies.SignInRoute, context =>
                 PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.LoginPermitLimitPerMinute));
             options.AddPolicy(RateLimitPolicies.ForgotPassword, context =>
                 PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.ForgotPasswordPermitLimitPerMinute));

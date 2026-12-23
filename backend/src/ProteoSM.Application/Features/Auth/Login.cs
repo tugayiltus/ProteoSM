@@ -4,7 +4,6 @@ using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Application.Security;
 using ProteoSM.Domain.Audit;
-using ProteoSM.Domain.Auth;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Users;
 
@@ -30,9 +29,13 @@ public sealed class LoginHandler(
     IAppDbContext db,
     IValidator<LoginCommand> validator,
     IPasswordService passwords,
+    SignInRouting routing,
     IAuditLog audit,
     TimeProvider clock)
 {
+    /// <summary>In the audit record of a refused sign-in: the user has to use another login provider.</summary>
+    public const string ReasonNotLocal = "local_not_allowed";
+
     public async Task<SessionUser> HandleAsync(LoginCommand command, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
@@ -49,13 +52,12 @@ public sealed class LoginHandler(
             throw new AuthenticationFailedException();
         }
 
-        // Under a directory method only admins keep a local password login (break-glass, ADR-0030); a directory-only
-        // user has no local password at all. Both fail like a wrong password, without counting towards lockout.
-        var method = await db.AuthSettings.AsNoTracking().Select(s => s.Method).SingleAsync(cancellationToken);
-        if (!user.HasLocalPassword || (method != LoginMethod.Local && user.Role != UserRole.Admin))
+        // A user of another provider may have an old local password or none at all (ADR-0063). Both fail like a wrong
+        // password, without counting towards lockout.
+        if (!user.HasLocalPassword || !await routing.UsesLocalPasswordAsync(user.Email, user.Role, cancellationToken))
         {
             passwords.Verify(passwords.DummyHash, command.Password);
-            audit.Record(AuditActions.LoginFailed, AuditEntityTypes.User, user.Id, newValues: new { Method = method });
+            audit.Record(AuditActions.LoginFailed, AuditEntityTypes.User, user.Id, newValues: new { Reason = ReasonNotLocal });
             await db.SaveChangesAsync(cancellationToken);
             throw new AuthenticationFailedException();
         }

@@ -69,7 +69,7 @@ Run through `tools/` scripts.
 
 ## Architectural decisions
 - Recorded as ADRs in `docs/adr/`, template `~/.claude/templates/adr-template.md`, index `docs/adr/README.md`.
-- Significant architectural decision: add an ADR in the same change.
+- Significant architectural decision: add an ADR on the same branch, in a commit after the one that lands the decision, and cite that commit's SHA.
 
 ## Docs
 - `README.md` — overview, architecture, commands, quality gates.
@@ -87,4 +87,4 @@ Run through `tools/` scripts.
 
 ## Graphify
 
-This repo is indexed in Graphify. For questions about code structure, callers, dependencies, or the impact of a change, use Graphify's MCP tools before grep or reading files one by one: query_graph for how something works, graphify_find for where a symbol is defined, graphify_callers for who calls it, graphify_impact for what a change could affect, review_status for Graphify's review of a pull request. Use grep for exact strings, such as error messages or config keys. If a Graphify tool fails or the repository isn't indexed, say so, then fall back to grep.
+This repo is indexed in Graphify. For one symbol (definition, references, callers), use the `LSP` tool. For how something works, dependencies across files, or the impact of a change, use Graphify's MCP tools before grep or reading files one by one: query_graph for how something works, graphify_file_neighbors for a file's dependencies, graphify_impact for what a change could affect, review_status for Graphify's review of a pull request. Use grep for exact strings, such as error messages or config keys. If a Graphify tool fails or the repository isn't indexed, say so, then fall back to grep.

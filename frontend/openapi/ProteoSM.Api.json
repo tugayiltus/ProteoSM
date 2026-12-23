@@ -24,7 +24,7 @@
         }
       }
     },
-    "/api/v1/auth/method": {
+    "/api/v1/auth/providers": {
       "get": {
         "tags": [
           "Auth"
@@ -35,7 +35,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LoginMethodDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicProvider"
+                  }
                 }
               }
             }
@@ -43,14 +46,74 @@
         }
       }
     },
-    "/api/v1/auth/oidc/start": {
+    "/api/v1/auth/route": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteSignInCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInRoute"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/oidc/{providerId}/start": {
       "get": {
         "tags": [
           "Auth"
         ],
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "302": {
+            "description": "Found"
           }
         }
       }
@@ -922,6 +985,128 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}/identities": {
+      "get": {
+        "tags": [
+          "Admin: Users"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserIdentitiesDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}/identities/{identityId}": {
+      "delete": {
+        "tags": [
+          "Admin: Users"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "identityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}/allow-identity-link": {
+      "post": {
+        "tags": [
+          "Admin: Users"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserIdentitiesDto"
                 }
               }
             }
@@ -4745,10 +4930,10 @@
         }
       }
     },
-    "/api/v1/admin/auth-settings": {
+    "/api/v1/admin/auth-providers": {
       "get": {
         "tags": [
-          "Admin: Login method"
+          "Admin: Auth providers"
         ],
         "responses": {
           "200": {
@@ -4756,7 +4941,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthSettingsDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuthProviderDto"
+                  }
                 }
               }
             }
@@ -4764,145 +4952,19 @@
         }
       }
     },
-    "/api/v1/admin/auth-settings/entra": {
-      "put": {
-        "tags": [
-          "Admin: Login method"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateEntraSettingsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthSettingsDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/auth-settings/ldap": {
-      "put": {
-        "tags": [
-          "Admin: Login method"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateLdapSettingsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthSettingsDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/auth-settings/test": {
-      "post": {
-        "tags": [
-          "Admin: Login method"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TestAuthSettingsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthSettingsTestResult"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/auth-settings/switch-preview": {
+    "/api/v1/admin/auth-providers/{id}": {
       "get": {
         "tags": [
-          "Admin: Login method"
+          "Admin: Auth providers"
         ],
         "parameters": [
           {
-            "name": "method",
-            "in": "query",
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -4912,27 +4974,322 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LoginMethodSwitchPreview"
+                  "$ref": "#/components/schemas/AuthProviderDto"
                 }
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "uint32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
           "400": {
-            "description": "Bad Request"
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/admin/auth-settings/method": {
+    "/api/v1/admin/auth-providers/{id}/impact": {
+      "get": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/ldap": {
       "post": {
         "tags": [
-          "Admin: Login method"
+          "Admin: Auth providers"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SwitchLoginMethodRequest"
+                "$ref": "#/components/schemas/LdapProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/entra": {
+      "post": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntraProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/oidc": {
+      "post": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OidcProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/ldap": {
+      "put": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAuthProviderRequestOfLdapProviderInput"
               }
             }
           },
@@ -4944,7 +5301,479 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthSettingsDto"
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/entra": {
+      "put": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAuthProviderRequestOfEntraProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/oidc": {
+      "put": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAuthProviderRequestOfOidcProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/domains": {
+      "put": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAuthProviderDomainsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/order": {
+      "put": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAuthProvidersCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuthProviderDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/test": {
+      "post": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderTestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/enable": {
+      "post": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-providers/{id}/disable": {
+      "post": {
+        "tags": [
+          "Admin: Auth providers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -16637,27 +17466,107 @@
           }
         }
       },
-      "AuthSettingsDto": {
+      "AuthProviderDto": {
         "required": [
-          "method",
-          "entra",
+          "id",
+          "type",
+          "displayName",
+          "isEnabled",
+          "isTested",
+          "lastTestAt",
+          "lastTestError",
+          "lastSuccessfulTestAt",
+          "updatedAt",
+          "domains",
           "ldap",
+          "entra",
+          "oidc",
           "redirectUri",
           "version"
         ],
         "type": "object",
         "properties": {
-          "method": {
-            "$ref": "#/components/schemas/LoginMethod"
+          "id": {
+            "type": "string",
+            "format": "uuid"
           },
-          "entra": {
-            "$ref": "#/components/schemas/EntraSettingsDto"
+          "type": {
+            "$ref": "#/components/schemas/AuthProviderType"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "isTested": {
+            "type": "boolean"
+          },
+          "lastTestAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastTestError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastSuccessfulTestAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderDomainValue"
+            }
           },
           "ldap": {
-            "$ref": "#/components/schemas/LdapSettingsDto"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LdapProviderDto"
+              }
+            ]
+          },
+          "entra": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntraProviderDto"
+              }
+            ]
+          },
+          "oidc": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OidcProviderDto"
+              }
+            ]
           },
           "redirectUri": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "version": {
             "type": "integer",
@@ -16665,10 +17574,28 @@
           }
         }
       },
-      "AuthSettingsTestResult": {
+      "AuthProviderImpactDto": {
+        "required": [
+          "linkedUsers",
+          "setPasswordLinks"
+        ],
+        "type": "object",
+        "properties": {
+          "linkedUsers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "setPasswordLinks": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AuthProviderTestResult": {
         "required": [
           "ok",
-          "errorCode"
+          "errorCode",
+          "secretConfirmed"
         ],
         "type": "object",
         "properties": {
@@ -16680,8 +17607,19 @@
               "null",
               "string"
             ]
+          },
+          "secretConfirmed": {
+            "type": "boolean"
           }
         }
+      },
+      "AuthProviderType": {
+        "enum": [
+          "local",
+          "ldap",
+          "entra",
+          "oidc"
+        ]
       },
       "BrandItem": {
         "required": [
@@ -20124,13 +21062,11 @@
           }
         }
       },
-      "EntraSettingsDto": {
+      "EntraProviderDto": {
         "required": [
           "tenantId",
           "clientId",
-          "hasClientSecret",
-          "allowedDomains",
-          "isTested"
+          "hasClientSecret"
         ],
         "type": "object",
         "properties": {
@@ -20142,15 +21078,32 @@
           },
           "hasClientSecret": {
             "type": "boolean"
+          }
+        }
+      },
+      "EntraProviderInput": {
+        "required": [
+          "displayName",
+          "tenantId",
+          "clientId",
+          "clientSecret"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
           },
-          "allowedDomains": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "tenantId": {
+            "type": "string"
           },
-          "isTested": {
-            "type": "boolean"
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -20327,6 +21280,51 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -20722,11 +21720,16 @@
       },
       "LdapLoginRequest": {
         "required": [
+          "providerId",
           "identifier",
           "password"
         ],
         "type": "object",
         "properties": {
+          "providerId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "identifier": {
             "type": "string"
           },
@@ -20735,31 +21738,28 @@
           }
         }
       },
-      "LdapSecurity": {
-        "enum": [
-          "ldaps",
-          "start_tls"
-        ]
-      },
-      "LdapSettingsDto": {
+      "LdapProviderDto": {
         "required": [
-          "host",
-          "port",
+          "servers",
           "security",
           "baseDn",
           "bindDn",
           "hasBindPassword",
           "userFilter",
-          "isTested"
+          "usernameAttribute",
+          "emailAttribute",
+          "firstNameAttribute",
+          "lastNameAttribute",
+          "uniqueIdAttribute",
+          "timeoutSeconds"
         ],
         "type": "object",
         "properties": {
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32"
+          "servers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LdapServerAddress"
+            }
           },
           "security": {
             "$ref": "#/components/schemas/LdapSecurity"
@@ -20779,8 +21779,115 @@
               "string"
             ]
           },
-          "isTested": {
-            "type": "boolean"
+          "usernameAttribute": {
+            "type": "string"
+          },
+          "emailAttribute": {
+            "type": "string"
+          },
+          "firstNameAttribute": {
+            "type": "string"
+          },
+          "lastNameAttribute": {
+            "type": "string"
+          },
+          "uniqueIdAttribute": {
+            "type": "string"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LdapProviderInput": {
+        "required": [
+          "displayName",
+          "servers",
+          "security",
+          "baseDn",
+          "bindDn",
+          "bindPassword",
+          "userFilter",
+          "usernameAttribute",
+          "emailAttribute",
+          "firstNameAttribute",
+          "lastNameAttribute",
+          "uniqueIdAttribute",
+          "timeoutSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "servers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LdapServerAddress"
+            }
+          },
+          "security": {
+            "$ref": "#/components/schemas/LdapSecurity"
+          },
+          "baseDn": {
+            "type": "string"
+          },
+          "bindDn": {
+            "type": "string"
+          },
+          "bindPassword": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "userFilter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usernameAttribute": {
+            "type": "string"
+          },
+          "emailAttribute": {
+            "type": "string"
+          },
+          "firstNameAttribute": {
+            "type": "string"
+          },
+          "lastNameAttribute": {
+            "type": "string"
+          },
+          "uniqueIdAttribute": {
+            "type": "string"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LdapSecurity": {
+        "enum": [
+          "ldaps",
+          "start_tls"
+        ]
+      },
+      "LdapServerAddress": {
+        "required": [
+          "host",
+          "port"
+        ],
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -21263,36 +22370,6 @@
           }
         }
       },
-      "LoginMethod": {
-        "enum": [
-          "local",
-          "entra",
-          "ldap"
-        ]
-      },
-      "LoginMethodDto": {
-        "required": [
-          "method"
-        ],
-        "type": "object",
-        "properties": {
-          "method": {
-            "$ref": "#/components/schemas/LoginMethod"
-          }
-        }
-      },
-      "LoginMethodSwitchPreview": {
-        "required": [
-          "usersWithoutPassword"
-        ],
-        "type": "object",
-        "properties": {
-          "usersWithoutPassword": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "LoginRequest": {
         "required": [
           "email",
@@ -21600,6 +22677,137 @@
           },
           "vendor": {
             "type": "string"
+          }
+        }
+      },
+      "OidcProviderDto": {
+        "required": [
+          "authority",
+          "discoveryUrl",
+          "clientId",
+          "hasClientSecret",
+          "scopes",
+          "usernameClaim",
+          "emailClaim",
+          "firstNameClaim",
+          "lastNameClaim",
+          "requireVerifiedEmail"
+        ],
+        "type": "object",
+        "properties": {
+          "authority": {
+            "type": "string"
+          },
+          "discoveryUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "hasClientSecret": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usernameClaim": {
+            "type": "string"
+          },
+          "emailClaim": {
+            "type": "string"
+          },
+          "firstNameClaim": {
+            "type": "string"
+          },
+          "lastNameClaim": {
+            "type": "string"
+          },
+          "requireVerifiedEmail": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OidcProviderInput": {
+        "required": [
+          "displayName",
+          "authority",
+          "discoveryUrl",
+          "clientId",
+          "clientSecret",
+          "scopes",
+          "usernameClaim",
+          "emailClaim",
+          "firstNameClaim",
+          "lastNameClaim",
+          "requireVerifiedEmail"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string"
+          },
+          "discoveryUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usernameClaim": {
+            "type": "string"
+          },
+          "emailClaim": {
+            "type": "string"
+          },
+          "firstNameClaim": {
+            "type": "string"
+          },
+          "lastNameClaim": {
+            "type": "string"
+          },
+          "requireVerifiedEmail": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrderAuthProvidersCommand": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -23193,6 +24401,41 @@
           }
         }
       },
+      "ProviderDomainValue": {
+        "required": [
+          "domain",
+          "isDefault"
+        ],
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PublicProvider": {
+        "required": [
+          "id",
+          "type",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AuthProviderType"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
       "RateTicketRequest": {
         "required": [
           "score",
@@ -24037,6 +25280,17 @@
           }
         }
       },
+      "RouteSignInCommand": {
+        "required": [
+          "identifier"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string"
+          }
+        }
+      },
       "ScannedAssetDto": {
         "required": [
           "id",
@@ -24413,6 +25667,33 @@
           }
         }
       },
+      "SetAuthProviderDomainsRequest": {
+        "required": [
+          "version",
+          "domains"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderDomainValue"
+            }
+          },
+          "alternativesConfirmed": {
+            "type": "boolean",
+            "default": false
+          },
+          "moveDefaults": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "SetLicenceKeyRequest": {
         "required": [
           "version",
@@ -24486,6 +25767,31 @@
             "format": "uint32"
           }
         }
+      },
+      "SignInRoute": {
+        "required": [
+          "kind",
+          "providers"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SignInRouteKind"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProvider"
+            }
+          }
+        }
+      },
+      "SignInRouteKind": {
+        "enum": [
+          "provider",
+          "choice",
+          "none"
+        ]
       },
       "SlaMetric": {
         "enum": [
@@ -24564,22 +25870,6 @@
           },
           "retainResponsibility": {
             "type": "boolean"
-          }
-        }
-      },
-      "SwitchLoginMethodRequest": {
-        "required": [
-          "method",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "method": {
-            "$ref": "#/components/schemas/LoginMethod"
-          },
-          "version": {
-            "type": "integer",
-            "format": "uint32"
           }
         }
       },
@@ -25059,17 +26349,6 @@
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "TestAuthSettingsRequest": {
-        "required": [
-          "method"
-        ],
-        "type": "object",
-        "properties": {
-          "method": {
-            "$ref": "#/components/schemas/LoginMethod"
           }
         }
       },
@@ -26049,6 +27328,54 @@
           }
         }
       },
+      "UpdateAuthProviderRequestOfEntraProviderInput": {
+        "required": [
+          "version",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/EntraProviderInput"
+          }
+        }
+      },
+      "UpdateAuthProviderRequestOfLdapProviderInput": {
+        "required": [
+          "version",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/LdapProviderInput"
+          }
+        }
+      },
+      "UpdateAuthProviderRequestOfOidcProviderInput": {
+        "required": [
+          "version",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/OidcProviderInput"
+          }
+        }
+      },
       "UpdateCalendarRequest": {
         "required": [
           "version",
@@ -26198,40 +27525,6 @@
           }
         }
       },
-      "UpdateEntraSettingsRequest": {
-        "required": [
-          "tenantId",
-          "clientId",
-          "clientSecret",
-          "allowedDomains",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "tenantId": {
-            "type": "string"
-          },
-          "clientId": {
-            "type": "string"
-          },
-          "clientSecret": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "allowedDomains": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "version": {
-            "type": "integer",
-            "format": "uint32"
-          }
-        }
-      },
       "UpdateInboundMailSettingsRequest": {
         "required": [
           "host",
@@ -26264,53 +27557,6 @@
             ]
           },
           "folder": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "version": {
-            "type": "integer",
-            "format": "uint32"
-          }
-        }
-      },
-      "UpdateLdapSettingsRequest": {
-        "required": [
-          "host",
-          "port",
-          "security",
-          "baseDn",
-          "bindDn",
-          "bindPassword",
-          "userFilter",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "security": {
-            "$ref": "#/components/schemas/LdapSecurity"
-          },
-          "baseDn": {
-            "type": "string"
-          },
-          "bindDn": {
-            "type": "string"
-          },
-          "bindPassword": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "userFilter": {
             "type": [
               "null",
               "string"
@@ -26831,6 +28077,66 @@
           }
         }
       },
+      "UserIdentitiesDto": {
+        "required": [
+          "linkAllowedUntil",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "linkAllowedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserIdentityDto"
+            }
+          }
+        }
+      },
+      "UserIdentityDto": {
+        "required": [
+          "id",
+          "providerId",
+          "providerName",
+          "providerType",
+          "linkedAt",
+          "lastSignInAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "providerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "providerType": {
+            "$ref": "#/components/schemas/AuthProviderType"
+          },
+          "linkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSignInAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "UserListItem": {
         "required": [
           "id",
@@ -27099,6 +28405,9 @@
       "name": "Admin: Audit"
     },
     {
+      "name": "Admin: Auth providers"
+    },
+    {
       "name": "Admin: Categories"
     },
     {
@@ -27124,9 +28433,6 @@
     },
     {
       "name": "Admin: Locations"
-    },
-    {
-      "name": "Admin: Login method"
     },
     {
       "name": "Admin: Monitoring"

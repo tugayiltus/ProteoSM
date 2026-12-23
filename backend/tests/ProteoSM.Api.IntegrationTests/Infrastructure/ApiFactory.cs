@@ -1,6 +1,3 @@
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using Microsoft.IdentityModel.Protocols;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -8,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Infrastructure;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Api.IntegrationTests.Infrastructure;
 
@@ -45,6 +43,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>Replaces the real LDAP client: tests program users and outages on it (ADR-0030).</summary>
     public FakeLdapDirectory LdapDirectory { get; } = new();
+
+    public FakeOidcServers OidcServers { get; } = new();
 
     /// <summary>Replaces the file scanner: tests switch it to unavailable to check that uploads fail closed (ADR-0061).</summary>
     public FakeFileScanner FileScanner { get; } = new();
@@ -114,14 +114,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddScoped<IInboundMailbox>(_ => InboundMailbox);
             services.AddSingleton<ILdapDirectory>(LdapDirectory);
             services.AddSingleton<IFileScanner>(FileScanner);
-            // No network in tests: Microsoft's metadata is replaced by endpoints derived from the configured authority,
-            // so the tenant in the redirect still comes from the login settings (ADR-0030).
-            services.PostConfigure<OpenIdConnectOptions>("entra", options =>
-                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(new OpenIdConnectConfiguration
-                {
-                    AuthorizationEndpoint = options.Authority!.Replace("/v2.0", "/oauth2/v2.0/authorize", StringComparison.Ordinal),
-                    TokenEndpoint = options.Authority.Replace("/v2.0", "/oauth2/v2.0/token", StringComparison.Ordinal),
-                }));
+            // No network in tests: every OpenID Connect server, Microsoft included, is played by this handler (ADR-0063).
+            services.AddSingleton(_ => new OidcBackchannel(OidcServers, OidcServers));
         });
     }
 }

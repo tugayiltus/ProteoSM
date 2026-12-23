@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Domain.Notifications;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Email;
 
@@ -23,8 +24,8 @@ internal sealed class SmtpEmailSender(IOptionsMonitor<EmailOptions> options, Act
             endpoint = await endpoints.GetAsync(cancellationToken);
 
             // The environment host is the operator's own choice and connects as it always has; an admin-chosen panel host
-            // connects only to addresses SmtpTargetPolicy allows, checked again at each send.
-            Func<IPAddress, bool>? isAllowedTarget = endpoint.CheckTarget ? SmtpTargetPolicy.IsAllowed : null;
+            // connects only to addresses OutboundTargetPolicy allows, checked again at each send.
+            Func<IPAddress, bool>? isAllowedTarget = endpoint.CheckTarget ? OutboundTargetPolicy.IsAllowed : null;
             await SmtpMailClient.SendAsync(endpoint, message, timeout, cancellationToken, isAllowedTarget);
         }
         catch (SmtpStageException failure) when (failure.Inner is TimeoutException && failure.Inner.Message == SmtpMailClient.DeadlineMessage(timeout))

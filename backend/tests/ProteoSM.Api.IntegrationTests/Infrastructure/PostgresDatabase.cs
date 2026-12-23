@@ -15,6 +15,10 @@ public sealed class PostgresDatabase : IAsyncLifetime
     private const string AdminDatabase = "postgres";
     private const string LocalHost = "localhost";
 
+    // DROP DATABASE waits for a checkpoint and removes the files of every TRUNCATE before it, which can take longer than the
+    // default 30 seconds. A drop that times out marks every test of its collection as failed.
+    public const int AdminCommandTimeoutSeconds = 180;
+
     // replica mode skips the append-only triggers; only the test fixture may wipe audit rows.
     private const string TruncateAllSql =
         "SET session_replication_role = replica; "
@@ -23,6 +27,10 @@ public sealed class PostgresDatabase : IAsyncLifetime
         + "TRUNCATE auth_settings; "
         + "INSERT INTO auth_settings (id, method, entra_tenant_id, entra_client_id, entra_allowed_domains, ldap_host, ldap_port, ldap_security, ldap_base_dn, ldap_bind_dn, updated_at) "
         + "VALUES ('00000000-0000-7000-8000-00000000a07e', 'local', '', '', '{{}}', '', 636, 'ldaps', '', '', now()); "
+        // Only the built-in local provider remains, enabled (ADR-0063).
+        + "TRUNCATE auth_providers CASCADE; "
+        + "INSERT INTO auth_providers (id, type, display_name, is_enabled, display_order, config_version, created_at, updated_at) "
+        + "VALUES ('00000000-0000-7000-8000-0000000010ca', 'local', 'ProteoSM', true, 0, 1, now(), now()); "
         // The single mail settings row goes back to its migration default: Google preset, not active.
         + "TRUNCATE email_settings; "
         + "INSERT INTO email_settings (id, provider, sender_address, host, port, security, is_active, updated_at) "
@@ -91,7 +99,7 @@ public sealed class PostgresDatabase : IAsyncLifetime
     {
         await using var connection = new NpgsqlConnection(_adminConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = AdminCommandTimeoutSeconds };
         await command.ExecuteNonQueryAsync();
     }
 }

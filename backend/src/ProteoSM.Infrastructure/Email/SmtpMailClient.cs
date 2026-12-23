@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using MailKit;
 using MailKit.Net.Smtp;
 using ProteoSM.Application.Abstractions;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Email;
 
@@ -37,7 +38,7 @@ internal static class SmtpMailClient
     /// failure is a <see cref="SmtpStageException"/> (the own deadline as a <see cref="TimeoutException"/> in it).
     /// With <paramref name="isAllowedTarget"/>, the host is resolved here and every address must pass it; the connection
     /// then goes to a checked address, so a host name cannot point somewhere else between the check and the connect. A
-    /// refused address fails the connect step with <see cref="SmtpHostNotAllowedException"/>.
+    /// refused address fails the connect step with <see cref="OutboundTargetRefusedException"/>.
     /// </summary>
     public static async Task SendAsync(
         SmtpEndpoint endpoint,
@@ -55,7 +56,7 @@ internal static class SmtpMailClient
         var stage = SmtpStage.Connect;
         try
         {
-            using var socket = isAllowedTarget is null ? null : await ConnectCheckedAsync(endpoint.Host, endpoint.Port, isAllowedTarget, deadline.Token);
+            using var socket = isAllowedTarget is null ? null : await OutboundTargetPolicy.ConnectAsync(endpoint.Host, endpoint.Port, isAllowedTarget, deadline.Token);
             using var client = new SmtpClient { Timeout = (int)timeout.TotalMilliseconds };
             if (socket is null)
             {
@@ -86,46 +87,5 @@ internal static class SmtpMailClient
         {
             throw new SmtpStageException(stage, exception);
         }
-    }
-
-    /// <summary>
-    /// Resolves the host, refuses it when any address fails the check, and connects to the first address that answers.
-    /// The IMAP reader uses it too (ADR-0056).
-    /// </summary>
-    internal static async Task<Socket> ConnectCheckedAsync(string host, int port, Func<IPAddress, bool> isAllowedTarget, CancellationToken cancellationToken)
-    {
-        var addresses = IPAddress.TryParse(host, out var literal) ? [literal] : await Dns.GetHostAddressesAsync(host, cancellationToken);
-        if (addresses.Length == 0)
-        {
-            throw new SocketException((int)SocketError.HostNotFound);
-        }
-
-        if (Array.Find(addresses, address => !isAllowedTarget(address)) is { } refused)
-        {
-            throw new SmtpHostNotAllowedException(refused);
-        }
-
-        SocketException? lastFailure = null;
-        foreach (var address in addresses)
-        {
-            var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-            try
-            {
-                await socket.ConnectAsync(new IPEndPoint(address, port), cancellationToken);
-                return socket;
-            }
-            catch (SocketException failure)
-            {
-                socket.Dispose();
-                lastFailure = failure;
-            }
-            catch
-            {
-                socket.Dispose();
-                throw;
-            }
-        }
-
-        throw lastFailure!;
     }
 }

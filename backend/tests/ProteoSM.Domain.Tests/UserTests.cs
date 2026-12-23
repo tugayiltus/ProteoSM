@@ -159,10 +159,51 @@ public sealed class UserTests
         var user = NewUser(UserRole.Admin);
         var hash = user.PasswordHash;
 
-        user.LinkEntra("oid-1", Now);
         user.RefreshFromDirectory("Ahmet", "Yılmaz", "ahmet@sirket.com", Now);
 
-        Assert.Equal((UserRole.Admin, hash, "oid-1", "ahmet@sirket.com"), (user.Role, user.PasswordHash, user.EntraObjectId, user.Email));
+        Assert.Equal((UserRole.Admin, hash, "ahmet@sirket.com"), (user.Role, user.PasswordHash, user.Email));
         Assert.True(user.HasLocalPassword);
+    }
+
+    [Fact]
+    public void An_identity_link_permission_lasts_24_hours_and_is_used_up_by_one_link()
+    {
+        var user = NewUser(UserRole.Admin);
+        Assert.False(user.CanLinkIdentity(Now));
+
+        user.AllowIdentityLink(Now);
+        Assert.True(user.CanLinkIdentity(Now + User.IdentityLinkPermissionDuration - TimeSpan.FromSeconds(1)));
+        Assert.False(user.CanLinkIdentity(Now + User.IdentityLinkPermissionDuration));
+
+        user.RegisterIdentityLink(Now);
+        Assert.False(user.CanLinkIdentity(Now));
+    }
+
+    [Fact]
+    public void A_directory_sign_in_drops_a_temporary_password_nobody_replaced()
+    {
+        var user = NewUser();
+        var stamp = user.SecurityStamp;
+
+        user.DropUnusedTemporaryPassword(Now);
+
+        Assert.False(user.HasLocalPassword);
+        Assert.False(user.MustChangePassword);
+        Assert.NotEqual(stamp, user.SecurityStamp);
+    }
+
+    [Fact]
+    public void A_directory_sign_in_keeps_the_password_of_an_admin_and_a_password_the_user_chose()
+    {
+        var admin = NewUser(UserRole.Admin);
+        var employee = NewUser();
+        employee.ChangePassword("own-hash", Now);
+
+        admin.DropUnusedTemporaryPassword(Now);
+        employee.DropUnusedTemporaryPassword(Now);
+
+        Assert.True(admin.HasLocalPassword);
+        Assert.True(admin.MustChangePassword);
+        Assert.Equal("own-hash", employee.PasswordHash);
     }
 }
