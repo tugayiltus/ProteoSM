@@ -10,6 +10,14 @@ Bu sayfa herkes içindir: sık görülen uyarılar ve ne yapılacağı.
 - Art arda 5 hatalı denemede hesabınız 15 dakika kilitlenir. 15 dakika sonra tekrar deneyin.
 - Şifrenizi hatırlamıyorsanız **Şifremi unuttum** bağlantısını kullanın.
 
+### "Bu hesap için açık bir giriş yöntemi yok. IT ekibinize başvurun."
+
+Yazdığınız adresi kontrol edin. Doğruysa e-posta alan adınız için açık bir giriş yolu yoktur; IT ekibinize başvurun.
+
+### "Şirket hesabıyla giriş yapılamadı. Hesabınızın yetkili olduğundan emin olun."
+
+Başka bir şirket hesabıyla açık oturumunuz olabilir; doğru hesabı seçip tekrar deneyin. Sorun sürerse IT ekibinize başvurun.
+
 ### "Bağlantı geçersiz veya süresi dolmuş."
 
 Şifre belirleme veya hesap etkinleştirme bağlantısının süresi dolmuş ya da bağlantı zaten kullanılmış. **Şifre belirle** ekranındaki **Yeni bağlantı iste** ile ya da giriş ekranındaki **Şifremi unuttum** ile yeni bağlantı isteyin.

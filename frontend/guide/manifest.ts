@@ -383,5 +383,5 @@ export const MANIFEST: readonly GuideShot[] = [
   { id: 'admin-announcements', role: 'admin', path: '/admin/announcements' },
   { id: 'admin-settings', role: 'admin', path: '/admin/settings' },
   { id: 'admin-system', role: 'admin', path: '/admin/system' },
-  { id: 'admin-login-method', role: 'admin', path: '/admin/login-method' },
+  { id: 'admin-identity-providers', role: 'admin', path: '/admin/identity-providers' },
 ];
