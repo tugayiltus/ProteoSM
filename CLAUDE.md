@@ -39,6 +39,7 @@ Run through `tools/` scripts.
 - `tools/perf-measure.sh` (`PERF_PASSWORD`) — perf run, writes `docs/release/performance.md`.
 - `tools/load-pilot.sh` (`LOAD_PASSWORD`) — pilot capacity run (1x/2x/5x virtual users, burst, mail drain) on the local pilot DB, writes `docs/release/capacity.md`.
 - `tools/guide-screenshots.sh` (`GUIDE_PASSWORD`), `tools/build-user-guide.sh` — guide screenshots; `combined.md` + A4 `combined.pdf`.
+- `tools/brand-social-preview.sh` — render `docs/brand/social-preview.png` (GitHub social preview; upload by hand in the repository settings).
 - `tools/ci-lint.sh` — actionlint on the workflows.
 - `tools/check-doc-paths.sh [file ...]` — every `tools/`/`deploy/` path named in the docs exists; run after doc edits.
 - `tools/with-db.sh <command>` — start local PostgreSQL for one command and stop it again (when the owner keeps the database stopped).

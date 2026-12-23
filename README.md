@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="frontend/public/favicon.svg" alt="" width="72" height="72">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo-light.svg" alt="ProteoSM logo" width="72" height="72">
+  </picture>
 </p>
 
 <h1 align="center">ProteoSM</h1>
@@ -15,6 +18,15 @@
   <img src="https://img.shields.io/badge/React-19-149ECA" alt="React 19">
   <img src="https://img.shields.io/badge/PostgreSQL-17-336791" alt="PostgreSQL 17">
   <img src="https://img.shields.io/badge/UI-Turkish-E30A17" alt="UI in Turkish">
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="docs/user-guides/README.md">User guide</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#support-and-security">Support</a>
 </p>
 
 <p align="center">
@@ -65,19 +77,54 @@ tools/setup-admin.sh --email admin@example.com --first-name Ada --last-name Admi
 tools/run.sh            # API :5311, Worker, web http://proteosm.localhost:5310
 ```
 
-Needs the .NET 11 SDK (`global.json`) and Node 26. Pilot data for a realistic demo: `tools/seed-pilot.sh --fresh`.
+`tools/setup-admin.sh` prints a temporary password once. Open `http://proteosm.localhost:5310`, sign in with it and set your own password.
+
+Needs the .NET 11 SDK (`global.json`), Node 26 and PostgreSQL 17 from Homebrew. Pilot data for a realistic demo: `tools/seed-pilot.sh --fresh`.
 
 ## Built with
 
-.NET 11 modular monolith (ASP.NET Core Minimal APIs, EF Core, a background Worker) · PostgreSQL 17 · React 19, TypeScript and Vite on the Astryx design system · Docker Compose with nginx TLS · GitHub Actions CI with unit, integration and Playwright end-to-end tests. Decisions are recorded as [architecture decision records](docs/adr/README.md).
+| Layer | Technology | Used for |
+|---|---|---|
+| API | .NET 11, ASP.NET Core Minimal APIs, FluentValidation | Business rules, sign-in, `/api/v1` |
+| Worker | .NET 11 Generic Host, MailKit, ClosedXML | Email in and out, SLA checks, Excel exports, clean-up |
+| Database | PostgreSQL 17, EF Core 11 | Data, search indexes, job queues |
+| Web | React 19, TypeScript, Vite, TanStack Query | User application and `/admin` |
+| Design system | Astryx, Figtree, Lucide icons, Chart.js | Screens, light and dark mode, report charts |
+| Deployment | Docker Compose, nginx | One host behind HTTPS, nightly backups |
+| Quality (development only) | xUnit, Vitest, Playwright, GitHub Actions | Unit, integration and end-to-end tests on every push |
+
+The backend is a modular monolith. Decisions are recorded as [architecture decision records](docs/adr/README.md).
 
 ## Status
 
-Feature-complete for a first pilot; tested with pilot-scale data. Requirements: [`proteosm.md`](proteosm.md). Current state: [`docs/status.md`](docs/status.md). Security policy and reporting: [`SECURITY.md`](SECURITY.md).
+Feature-complete for a first pilot; tested with pilot-scale data. Requirements: [`proteosm.md`](proteosm.md). Current state: [`docs/status.md`](docs/status.md).
+
+## Support and security
+
+- **Questions and bugs:** open an [issue](https://github.com/tugayiltus/ProteoSM/issues).
+- **Vulnerabilities:** report them privately, never in a public issue; see [`SECURITY.md`](SECURITY.md).
+
+## Documentation
+
+- [`capabilities.md`](capabilities.md) — features and tech stack
+- [`SECURITY.md`](SECURITY.md) — security policy
+- [`docs/architecture.md`](docs/architecture.md) — C4 context and container diagrams
+- [`docs/adr/`](docs/adr/README.md) — architecture decisions
+- [`docs/installation-guide.md`](docs/installation-guide.md) — installation guide in Turkish: what to prepare, which files and settings to fill in, first checks
+- [`docs/operations.md`](docs/operations.md) — operator manual (install, update, rollback, backup, restore, keys)
+- [`docs/release/`](docs/release/acceptance.md) — acceptance evidence, `performance.md`, `restore-drill.md`, `rollback-drill.md`, `directory-contract-test.md`
+- [`docs/user-guides/`](docs/user-guides/README.md) — end-user guide (Turkish, `combined.pdf`)
+- [`CLAUDE.md`](CLAUDE.md) — agent working notes
+- [`proteosm.md`](proteosm.md) — product analysis and roadmap
 
 ## Developer reference
 
+Each part opens with a click.
+
 ### Architecture
+
+<details>
+<summary>Show architecture</summary>
 
 | Layer | Project / folder | Responsibility |
 |---|---|---|
@@ -92,13 +139,18 @@ Feature-complete for a first pilot; tested with pilot-scale data. Requirements: 
 
 Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-0023, ADR-0029. Login providers: ADR-0063. Tasks and the combined work list: ADR-0031. Change management and change approval: ADR-0031, ADR-0032. Ticket-change links and central search (`GET /api/v1/search`): ADR-0033. Problem management: ADR-0034; known-error suggestion ADR-0052, bulk complete ADR-0053. Critical outages: ADR-0054. Change templates and review: ADR-0055. Inbound mail: ADR-0056. Service catalogue and service-asset links: ADR-0036. Knowledge base: ADR-0019. Reports and exports: ADR-0020 — small exports stream from the API; larger ones become `export_jobs` rows that the Worker's `ExportRunner` builds into the file store and the API serves for download. Notification flow: handlers write `notification_outbox` events in the same transaction as the change; the Worker dispatches them into `email_deliveries` and sends them (ADR-0015, ADR-0016). Browser and API are same-origin; Vite proxies `/api` in development (ADR-0003). In production nginx terminates TLS and proxies to the API, which trusts forwarded headers only from `Http:KnownProxyNetworks` (ADR-0024).
 
+</details>
+
 ### Stack
+
+<details>
+<summary>Show stack</summary>
 
 - Backend: .NET 11 (SDK pinned in `global.json`, ADR-0035), ASP.NET Core Minimal APIs, EF Core 11 + Npgsql 11, FluentValidation 12; `TreatWarningsAsErrors=true`, `Nullable=enable`.
 - Database: PostgreSQL 17 with `pg_trgm` (ADR-0002).
 - Directory login: Microsoft Entra ID through ASP.NET Core OpenID Connect, Active Directory through `Novell.Directory.Ldap.NETStandard` (LDAPS or StartTLS, managed code, no native library in the Linux image); generic OpenID Connect providers use the same handler; settings and Data Protection–encrypted secrets per provider in `auth_providers` and its settings tables (ADR-0063).
 - Email: MailKit 5.0 SMTP in production, pickup folder of `.eml` files in development and tests; selected by `Email:Mode`. Other keys: `App:PublicBaseUrl` (absolute URL for links in email), `App:TimeZone`, `Email:Smtp:TimeoutSeconds`, `Worker:Jobs:<Job>:*`. See `capabilities.md` (Configuration). The SMTP password comes from user-secrets or the environment only. An admin can instead set, test and activate an SMTP sender (Google or other SMTP) in `/admin/email-sending`; while it is active, `Smtp` mode sends with it and its password is stored with Data Protection (ADR-0045). Replies are read from one shared mailbox over IMAP (MailKit, SSL/TLS or STARTTLS) set in `/admin/inbound-mail` (ADR-0056).
-- Frontend: React 19, TypeScript ~6.0 (strict), built on Node 26 LTS (ADR-0035), Vite 8, Astryx 0.7 (`@astryxdesign/core` with the app theme `proteosm` on top of the neutral theme `@astryxdesign/theme-neutral`, underlined links, ADR-0062; pre-built CSS, `AstryxProvider` in `src/shared/ui`; self-hosted Figtree font from `@fontsource/figtree`; Lucide icons through the `Icons` map; light/dark/auto color modes; ADR-0027 — it superseded CoreUI, ADR-0021 and ADR-0026; UI code follows `frontend/CLAUDE.md`), React Router, TanStack Query 5, react-hook-form + zod 4, i18next, `react-markdown` 10 for article bodies (ADR-0008, ADR-0019), Chart.js 4 through `react-chartjs-2` with Astryx data colors for report charts (ADR-0020, ADR-0022). Shared UI pieces: `src/shared/form` (react-hook-form bound fields), `src/shared/list` (`DataList`, `ListToolbar`, URL filter state), `src/shared/feedback` (dialogs, loading/empty/error states), `src/shared/page`, `src/shared/layout`, `src/shared/navigation`.
+- Frontend: React 19, TypeScript ~6.0 (strict), built on Node 26 LTS (ADR-0035), Vite 8, Astryx 0.7 (`@astryxdesign/core` with the app theme `proteosm` on top of the neutral theme `@astryxdesign/theme-neutral`, underlined links, ADR-0062; pre-built CSS, `AstryxProvider` in `src/shared/ui`; self-hosted Figtree font from `@fontsource/figtree`; Lucide icons through the `Icons` map; light/dark/auto color modes; ADR-0027; UI code follows `frontend/CLAUDE.md`), React Router, TanStack Query 5, react-hook-form + zod 4, i18next, `react-markdown` 10 for article bodies (ADR-0008, ADR-0019), Chart.js 4 through `react-chartjs-2` with Astryx data colors for report charts (ADR-0020, ADR-0022). Shared UI pieces: `src/shared/form` (react-hook-form bound fields), `src/shared/list` (`DataList`, `ListToolbar`, URL filter state), `src/shared/feedback` (dialogs, loading/empty/error states), `src/shared/page`, `src/shared/layout`, `src/shared/navigation`.
 - Build chunks (`frontend/vite.config.ts`, Rolldown `codeSplitting`, warning limit 500 KB): `vendor-react`, `vendor-router`, `vendor-tanstack`, `vendor-astryx-theme`, `vendor-astryx-runtime`, `vendor-astryx-forms`, `vendor-astryx-data`, `vendor-astryx-overlays`, `vendor-astryx`, `vendor-icons`, `vendor-forms`, `vendor-i18n`, `vendor-markdown`, `vendor-charts`, `vendor-other`, `app-shared`, `feature-common`, `feature-admin`, `feature-assets`, `feature-kb`, `feature-reports`, `feature-tickets`, `feature-changes`, `feature-problems`, `feature-tasks`, `feature-search`, `feature-services`. The chart component loads lazily, so `vendor-charts` loads only with the first chart; admin pages and the home page are lazy routes.
 - Excel export: ClosedXML 0.105 (ADR-0020).
 - File store: `Files:RootPath` (API and Worker). Outside Development it is required (startup fails without it) and both hosts must point at the same absolute folder, because the Worker writes export files that the API serves; both log the resolved root at startup. Empty in Development means the user's local application data folder.
@@ -108,7 +160,12 @@ Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-
 - CI: GitHub Actions (`.github/workflows/ci.yml`), Dependabot weekly for NuGet, npm, Docker and GitHub Actions (`.github/dependabot.yml`).
 - Tests: xUnit v3 on Microsoft.Testing.Platform (`global.json`; run `dotnet test --solution backend/ProteoSM.slnx`), NetArchTest, coverlet.MTP, Vitest + React Testing Library (jsdom 31), Playwright; directory contract tests against OpenLDAP and `mock-oauth2-server` containers (`tools/directory-contract-test.sh`, ADR-0030).
 
+</details>
+
 ### Commands
+
+<details>
+<summary>Show commands</summary>
 
 | Task | Command |
 |---|---|
@@ -160,7 +217,12 @@ On macOS, Docker runs in Colima; Colima shares only the home folder with contain
 
 Requires a running local PostgreSQL 17 (`brew services start postgresql@17`). Local ports use the block 5310–5313 so they do not collide with other local projects: web 5310 (`http://proteosm.localhost:5310`; macOS resolves `*.localhost` to loopback, no hosts entry), API 5311, E2E and guide preview 5312, guide and performance API 5313. Development in Chrome or Firefox (Secure cookies on `*.localhost`).
 
+</details>
+
 ### Quality gates
+
+<details>
+<summary>Show quality gates</summary>
 
 - C#: zero warnings (`TreatWarningsAsErrors`), `dotnet format --verify-no-changes`.
 - TypeScript/React: ESLint `--max-warnings=0`, no `eslint-disable`, `tsc -b` clean; `npx astryx doctor` has no failed check and at most 16 purity findings (the budget in `tools/lint.sh` covers known, reasoned exceptions).
@@ -168,15 +230,4 @@ Requires a running local PostgreSQL 17 (`brew services start postgresql@17`). Lo
 - `TranslationCoverageTests` green (every error code and audit action has Turkish text).
 - CI (`.github/workflows/ci.yml`) runs `tools/lint.sh`, `tools/test.sh`, `tools/e2e.sh`, the API contract check (`tools/check-api-types.sh`) and both image builds on every push and pull request; a dependency bump merges only with a green run.
 
-## Documentation
-
-- [`capabilities.md`](capabilities.md) — features and tech stack
-- [`SECURITY.md`](SECURITY.md) — security policy
-- [`docs/architecture.md`](docs/architecture.md) — C4 context and container diagrams
-- [`docs/adr/`](docs/adr/README.md) — architecture decisions
-- [`docs/installation-guide.md`](docs/installation-guide.md) — installation guide in Turkish: what to prepare, which files and settings to fill in, first checks
-- [`docs/operations.md`](docs/operations.md) — operator manual (install, update, rollback, backup, restore, keys)
-- [`docs/release/`](docs/release/acceptance.md) — acceptance evidence, `performance.md`, `restore-drill.md`, `rollback-drill.md`, `directory-contract-test.md`
-- [`docs/user-guides/`](docs/user-guides/README.md) — end-user guide (Turkish, `combined.pdf`)
-- [`CLAUDE.md`](CLAUDE.md) — agent working notes
-- [`proteosm.md`](proteosm.md) — product analysis and roadmap
+</details>

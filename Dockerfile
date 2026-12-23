@@ -20,6 +20,10 @@ RUN dotnet publish backend/src/ProteoSM.Api -c Release -o /out/api --nologo \
 # The key folder is private to that user (0700): the keys decrypt account-link tokens.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS api
 ARG APP_VERSION=dev
+LABEL org.opencontainers.image.title="ProteoSM API" \
+      org.opencontainers.image.vendor="ProteONE" \
+      org.opencontainers.image.source="https://github.com/tugayiltus/ProteoSM" \
+      org.opencontainers.image.version="$APP_VERSION"
 ENV APP_VERSION=$APP_VERSION \
     ASPNETCORE_HTTP_PORTS=8080 \
     Files__RootPath=/data/files \
@@ -42,6 +46,10 @@ ENTRYPOINT ["trust-ca", "dotnet", "ProteoSM.Api.dll"]
 # The Worker references Infrastructure, which uses ASP.NET Core Data Protection, so it needs the ASP.NET runtime too.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS worker
 ARG APP_VERSION=dev
+LABEL org.opencontainers.image.title="ProteoSM Worker" \
+      org.opencontainers.image.vendor="ProteONE" \
+      org.opencontainers.image.source="https://github.com/tugayiltus/ProteoSM" \
+      org.opencontainers.image.version="$APP_VERSION"
 ENV APP_VERSION=$APP_VERSION \
     Files__RootPath=/data/files \
     DataProtection__KeysPath=/data/keys
@@ -61,6 +69,11 @@ ENTRYPOINT ["trust-ca", "dotnet", "ProteoSM.Worker.dll"]
 # Backup and restore services (ADR-0025, ADR-0057): PostgreSQL client tools plus age (encryption) and rclone (S3 and SFTP
 # copies off the server). The scripts stay in deploy/backup/, mounted read-only by compose.
 FROM postgres:17 AS backup
+ARG APP_VERSION=dev
+LABEL org.opencontainers.image.title="ProteoSM Backup" \
+      org.opencontainers.image.vendor="ProteONE" \
+      org.opencontainers.image.source="https://github.com/tugayiltus/ProteoSM" \
+      org.opencontainers.image.version="$APP_VERSION"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends age rclone ca-certificates \
  && rm -rf /var/lib/apt/lists/*

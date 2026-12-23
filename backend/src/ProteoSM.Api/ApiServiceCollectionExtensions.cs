@@ -21,6 +21,7 @@ internal static class ApiServiceCollectionExtensions
 {
     private const string SessionCookieName = "__Host-proteosm";
     private const string AntiforgeryCookieName = "__Host-proteosm-af";
+    private const string ApiTitle = "ProteoSM API";
     private const string UnknownClient = "unknown";
     private static readonly TimeSpan RateLimitWindow = TimeSpan.FromMinutes(1);
 
@@ -60,7 +61,15 @@ internal static class ApiServiceCollectionExtensions
         services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
         services.AddProblemDetails();
         services.AddExceptionHandler<ApiExceptionHandler>();
-        services.AddOpenApi(options => options.AddSchemaTransformer<OmittedWhenNullSchemaTransformer>());
+        services.AddOpenApi(options =>
+        {
+            options.AddSchemaTransformer<OmittedWhenNullSchemaTransformer>();
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = ApiTitle;
+                return Task.CompletedTask;
+            });
+        });
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
