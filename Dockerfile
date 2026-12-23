@@ -68,7 +68,7 @@ ENTRYPOINT ["trust-ca", "dotnet", "ProteoSM.Worker.dll"]
 
 # Backup and restore services (ADR-0025, ADR-0057): PostgreSQL client tools plus age (encryption) and rclone (S3 and SFTP
 # copies off the server). The scripts stay in deploy/backup/, mounted read-only by compose.
-FROM postgres:17 AS backup
+FROM postgres:18 AS backup
 ARG APP_VERSION=dev
 LABEL org.opencontainers.image.title="ProteoSM Backup" \
       org.opencontainers.image.vendor="ProteONE" \
