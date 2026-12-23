@@ -1,48 +1,69 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
-    <img src="docs/brand/logo-light.svg" alt="ProteoSM logo" width="72" height="72">
-  </picture>
+  <img src="docs/brand/cover-en.png" alt="ProteoSM: every request seen, every job owned" width="100%">
 </p>
 
 <h1 align="center">ProteoSM</h1>
 
 <p align="center">
-  <strong>IT service management for small and medium teams: the service desk parts used every day, without the weight.</strong><br>
-  ProteoSM by ProteONE
+  <strong>The service desk your IT team will actually use.</strong><br>
+  Requests, assets, changes and SLA in one place, on your own server.
 </p>
+
+<p align="center"><strong>English</strong> · <a href="README.tr.md">Türkçe</a></p>
 
 <p align="center">
   <a href="https://github.com/tugayiltus/ProteoSM/actions/workflows/ci.yml"><img src="https://github.com/tugayiltus/ProteoSM/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
-  <img src="https://img.shields.io/badge/.NET-11-512BD4" alt=".NET 11">
-  <img src="https://img.shields.io/badge/React-19-149ECA" alt="React 19">
-  <img src="https://img.shields.io/badge/PostgreSQL-17-336791" alt="PostgreSQL 17">
-  <img src="https://img.shields.io/badge/UI-Turkish-E30A17" alt="UI in Turkish">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2DA44E" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/.NET-11-0F766E" alt=".NET 11">
+  <img src="https://img.shields.io/badge/React-19-0F766E" alt="React 19">
+  <img src="https://img.shields.io/badge/PostgreSQL-17-0F766E" alt="PostgreSQL 17">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0F766E" alt="MIT license"></a>
 </p>
 
 <p align="center">
+  <a href="#a-day-with-proteosm">Tour</a> ·
   <a href="#features">Features</a> ·
-  <a href="#screenshots">Screenshots</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="docs/user-guides/README.md">User guide</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="#support-and-security">Support</a>
 </p>
 
-<p align="center">
-  <img src="docs/user-guides/images/workspace-desktop.png" alt="İş listem: the IT staff work list with live outages, SLA risk and team queues" width="880">
-</p>
+## Why ProteoSM
 
-## What it is
+Requests get lost in chat and email. Large service desk suites fix that, then ask for a training course and a workflow project. ProteoSM keeps the parts a small or medium IT team uses every day and leaves out the rest.
 
-ProteoSM is a web-based IT service management (ITSM) tool for one company. It takes the ideas of a large service desk suite (incidents, requests, changes, problems, assets, SLA) and keeps only what a team of a few to a few dozen IT people uses every day. There is no workflow engine to configure and no training course to pass.
+| For employees | For IT staff | For admins |
+|---|---|---|
+| Report a fault in plain words, follow it, answer by email, rate the result. | One work list: own work, unassigned work, SLA risk and team queues. | Users, teams, catalogs, SLA, email and sign-in in a separate `/admin` area. |
 
-- **Employees** report a fault or request a service in plain language, follow it, answer by email and rate the result.
-- **IT staff** work from one list: their own work, unassigned work, SLA risk and team queues, with tasks, changes and problems beside the tickets.
-- **Admins** run users, teams, catalogs, SLA, email and sign-in from a separate `/admin` area.
+- **Your data stays with you.** One Linux host, Docker Compose, HTTPS and nightly backups.
+- **No workflow engine to configure.** The usual steps are already there.
+- **One product, no add-ons.** Tickets, assets, licences, changes, problems and reports work together.
 
-The interface is in Turkish; code, API and URLs are in English. It runs on one host with Docker Compose behind HTTPS.
+The interface is in Turkish; code, API and URLs are in English.
+
+## A day with ProteoSM
+
+### 1. Start with what matters
+
+<img src="docs/brand/screens/workspace-desktop.png" alt="Work list with live outages, SLA risk and team queues" width="880">
+
+Open outages, tickets close to their SLA limit and the team queues are on the first screen.
+
+### 2. Solve it with the full story
+
+<img src="docs/brand/screens/ticket-detail-desktop.png" alt="Ticket detail with SLA status and rating" width="880">
+
+People, SLA status, messages and the rating stay on one page.
+
+### 3. Plan, track and prove
+
+| | |
+|---|---|
+| <img src="docs/brand/screens/change-calendar-desktop.png" alt="Change calendar" width="430"><br>**Change calendar:** planned windows of approved changes | <img src="docs/brand/screens/asset-detail-desktop.png" alt="Asset detail" width="430"><br>**Inventory:** history, assignment and QR label of each device |
+| <img src="docs/brand/screens/reports-incidents-desktop.png" alt="Incident report with filters and response times" width="430"><br>**Reports:** filters, SLA times and Excel export | <img src="docs/brand/screens/tickets-new-incident-desktop.png" alt="Form for a new incident" width="430"><br>**New incident:** a short form for employees |
+
+More screens: the [user guide](docs/user-guides/README.md) (Turkish, also as PDF).
 
 ## Features
 
@@ -54,15 +75,6 @@ The interface is in Turkish; code, API and URLs are in English. It runs on one h
 | **Insight** | Reports per area with drill-down, charts and Excel export |
 | **Sign-in and integration** | Local accounts and any number of LDAP/Active Directory, Microsoft Entra ID and OpenID Connect providers side by side, managed in the admin panel; signed monitoring webhook that opens incidents |
 | **Operations** | One-command deploy with health check, nightly backups with an encrypted off-server copy (S3 or SFTP), tested restore and rollback procedures, audit trail |
-
-## Screenshots
-
-| | |
-|---|---|
-| <img src="docs/user-guides/images/ticket-detail-desktop.png" alt="Ticket detail with SLA status and rating" width="430"><br>**Ticket detail** — SLA status, people and rating in one view | <img src="docs/user-guides/images/reports-incidents-desktop.png" alt="Incident report with filters and response times" width="430"><br>**Reports** — filters, calendar and SLA times, Excel export |
-| <img src="docs/user-guides/images/change-calendar-desktop.png" alt="Change calendar" width="430"><br>**Change calendar** — planned windows of approved changes | <img src="docs/user-guides/images/asset-detail-desktop.png" alt="Asset detail" width="430"><br>**Inventory** — asset history, assignment and QR label |
-
-More screens: the [user guide](docs/user-guides/README.md) (Turkish, also as PDF).
 
 ## Getting started
 
