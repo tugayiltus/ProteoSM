@@ -13,7 +13,7 @@ export function BrandLogo() {
   const { t } = useTranslation();
   return (
     <HStack gap={2} vAlign="center">
-      <Icon icon={Icons.brand} size="lg" color="accent" />
+      <Icon icon={Icons.brand} size="lg" />
       <Heading level={2}>{t('appName')}</Heading>
     </HStack>
   );
