@@ -62,13 +62,25 @@ public sealed class OidcIdentityMapperTests
         Assert.Null(OidcIdentityMapper.Map(Principal([.. all.Where(c => c.Type != missing)]), Settings()));
     }
 
+    [Theory]
+    [InlineData("upn")]
+    [InlineData("preferred_username")]
+    [InlineData("Email")]
+    public void A_verified_email_says_nothing_about_another_claim(string emailClaim)
+    {
+        var claims = OidcClaimMap.Standard with { Email = emailClaim };
+
+        Assert.Null(OidcIdentityMapper.Map(
+            Principal([.. Base(), (emailClaim, "yonetici@sirket.com"), ("email", "saldirgan@sirket.com"), ("email_verified", "true")]), Settings(claims: claims)));
+    }
+
     [Fact]
     public void The_claim_names_of_the_provider_are_used()
     {
         var claims = new OidcClaimMap("login", "mail", "ad", "soyad");
 
         var identity = OidcIdentityMapper.Map(
-            Principal(("iss", Issuer), ("sub", "abc-1"), ("mail", "ahmet@sirket.com"), ("email_verified", "true"), ("ad", "Ahmet"), ("soyad", "Yılmaz")), Settings(claims: claims));
+            Principal(("iss", Issuer), ("sub", "abc-1"), ("mail", "ahmet@sirket.com"), ("ad", "Ahmet"), ("soyad", "Yılmaz")), Settings(requireVerifiedEmail: false, claims));
 
         Assert.Equal(("ahmet@sirket.com", "Ahmet", "Yılmaz"), (identity?.Email, identity?.FirstName, identity?.LastName));
     }

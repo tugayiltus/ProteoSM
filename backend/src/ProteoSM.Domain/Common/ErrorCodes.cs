@@ -99,6 +99,7 @@ public static class ErrorCodes
     public const string AuthProviderNoLocalAdmin = "auth_providers.no_local_admin";
     public const string AuthProviderBuiltIn = "auth_providers.built_in";
     public const string AuthProviderUniqueIdInUse = "auth_providers.unique_id_in_use";
+    public const string AuthProviderEmailClaimUnverifiable = "auth_providers.email_claim_unverifiable";
     public const string TicketAssetNotReportable = "tickets.asset_not_reportable";
 
     public const string EmailSettingsNotTested = "email_settings.not_tested";

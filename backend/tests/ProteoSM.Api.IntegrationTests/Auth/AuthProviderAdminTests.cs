@@ -257,6 +257,20 @@ public sealed class AuthProviderAdminTests(ApiFactory factory) : IAsyncLifetime
         Assert.Contains("authority", (await ApiClient.ReadFieldCodesAsync(response)).Keys);
     }
 
+    [Fact]
+    public async Task A_verified_email_can_only_be_required_of_the_email_claim()
+    {
+        var input = OidcInput();
+        input["emailClaim"] = "upn";
+
+        using var refused = await _admin.PostAsync(Providers + "/oidc", input);
+        input["requireVerifiedEmail"] = false;
+        using var accepted = await _admin.PostAsync(Providers + "/oidc", input);
+
+        Assert.Equal((HttpStatusCode.BadRequest, HttpStatusCode.Created), (refused.StatusCode, accepted.StatusCode));
+        Assert.Contains(ErrorCodes.AuthProviderEmailClaimUnverifiable, (await ApiClient.ReadFieldCodesAsync(refused))["emailClaim"]);
+    }
+
     [Theory]
     [InlineData("servers", null)]
     [InlineData("bindPassword", null)]

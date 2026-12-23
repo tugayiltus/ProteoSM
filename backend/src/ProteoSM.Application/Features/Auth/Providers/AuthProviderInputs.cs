@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentValidation;
 using FluentValidation.Results;
+using ProteoSM.Application.Features.Auth.Directory;
 using ProteoSM.Domain.Auth;
 using ProteoSM.Domain.Common;
 
@@ -137,6 +138,8 @@ internal sealed class OidcProviderInputValidator : AbstractValidator<OidcProvide
             || (s.Count <= AuthProviderRules.MaxScopes && s.All(AuthProviderRules.IsScope) && s.Contains(AuthProviderRules.OpenIdScope, StringComparer.Ordinal)));
         RuleFor(c => c.UsernameClaim).ValidClaim();
         RuleFor(c => c.EmailClaim).ValidClaim();
+        RuleFor(c => c.EmailClaim).Must(OidcIdentityMapper.CanBeVerified).WithErrorCode(ErrorCodes.AuthProviderEmailClaimUnverifiable)
+            .When(c => c.RequireVerifiedEmail && !string.IsNullOrWhiteSpace(c.EmailClaim));
         RuleFor(c => c.FirstNameClaim).ValidClaim();
         RuleFor(c => c.LastNameClaim).ValidClaim();
     }

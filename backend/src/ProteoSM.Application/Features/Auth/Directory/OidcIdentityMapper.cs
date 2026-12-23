@@ -13,6 +13,7 @@ public static class OidcIdentityMapper
 {
     public const string IssuerClaim = "iss";
     public const string SubjectClaim = "sub";
+    public const string EmailClaim = "email";
     public const string EmailVerifiedClaim = "email_verified";
 
     public static DirectoryIdentity? Map(ClaimsPrincipal principal, OidcProviderSettings settings)
@@ -20,7 +21,7 @@ public static class OidcIdentityMapper
         var issuer = TokenClaims.Value(principal, IssuerClaim);
         var subject = TokenClaims.Value(principal, SubjectClaim);
         var email = TokenClaims.Value(principal, settings.EmailClaim);
-        if (issuer is null || subject is null || email is null || (settings.RequireVerifiedEmail && !IsEmailVerified(principal)))
+        if (issuer is null || subject is null || email is null || (settings.RequireVerifiedEmail && !(CanBeVerified(settings.EmailClaim) && IsEmailVerified(principal))))
         {
             return null;
         }
@@ -33,6 +34,9 @@ public static class OidcIdentityMapper
 
         return new DirectoryIdentity(settings.ProviderId, AuthorityKeys.Oidc(issuer), subject, email, first, last);
     }
+
+    /// <summary>The standard defines "email_verified" for the "email" claim only; it says nothing about any other claim.</summary>
+    public static bool CanBeVerified(string? emailClaim) => string.Equals(emailClaim?.Trim(), EmailClaim, StringComparison.Ordinal);
 
     /// <summary>Some providers send the boolean as text. Two different values count as not verified.</summary>
     private static bool IsEmailVerified(ClaimsPrincipal principal)

@@ -50,7 +50,8 @@
     "enabled": "Açık olan bir sağlayıcı kaldırılamaz. Önce kapatın.",
     "no_local_admin": "Yerel şifresi olan en az bir etkin yönetici kalmalı.",
     "built_in": "Bu işlem yerel sağlayıcı için yapılamaz.",
-    "unique_id_in_use": "Bu sağlayıcıya bağlı kullanıcılar varken benzersiz kimlik alanı değiştirilemez."
+    "unique_id_in_use": "Bu sağlayıcıya bağlı kullanıcılar varken benzersiz kimlik alanı değiştirilemez.",
+    "email_claim_unverifiable": "Sağlayıcı yalnızca email bilgisini doğrular. email yazın ya da doğrulanmış e-posta şartını kapatın."
   },
   "setup": {
     "already_completed": "Kurulum zaten tamamlanmış."
