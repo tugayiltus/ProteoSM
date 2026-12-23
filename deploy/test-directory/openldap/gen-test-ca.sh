@@ -1,5 +1,5 @@
 #!/bin/sh
-# Creates a throw-away test CA and a server certificate for the "openldap" service in the shared certs volume.
+# Creates a throw-away test CA and a server certificate for the "openldap" and "openldap-partner" services in the shared certs volume.
 # The CA key is deleted at once, so nothing else can be signed with it. Skips when a certificate already exists.
 set -eu
 
@@ -9,7 +9,7 @@ readonly KEY_BITS=2048
 readonly CA_NAME="ProteoSM Test Directory CA"
 # The tests reach the server by its compose service name; localhost covers the health check and manual checks.
 readonly SERVER_NAME=openldap
-readonly SUBJECT_ALT_NAMES="DNS:openldap,DNS:localhost,IP:127.0.0.1"
+readonly SUBJECT_ALT_NAMES="DNS:openldap,DNS:openldap-partner,DNS:localhost,IP:127.0.0.1"
 
 if [ -f "$CERT_DIR/server.crt" ]; then
   echo "test CA: certificate already present"

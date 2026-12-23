@@ -1,0 +1,36 @@
+# Second fake directory (service openldap-partner) for tools/directory-contract-test.sh: no real people or secrets.
+# Same suffix, user name and objectGUID as deniz.test in seed.ldif on purpose, but another person: ProteoSM must keep
+# the two apart by the login provider (ADR-0063).
+
+dn: dc=proteosm-test,dc=example
+objectClass: dcObject
+objectClass: organization
+dc: proteosm-test
+o: ProteoSM Test Directory
+
+dn: ou=service-accounts,dc=proteosm-test,dc=example
+objectClass: organizationalUnit
+ou: service-accounts
+
+dn: ou=people,dc=proteosm-test,dc=example
+objectClass: organizationalUnit
+ou: people
+
+# The service account ProteoSM binds as to find users (PROTEOSM_TEST_LDAP_BIND_DN / _BIND_PASSWORD).
+dn: cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example
+objectClass: inetOrgPerson
+cn: svc-proteosm
+sn: svc-proteosm
+userPassword: Svc-test-pass-2026
+
+# Signs in by Windows user name with PROTEOSM_TEST_LDAP_PARTNER_PASSWORD.
+dn: cn=Deniz Ortak,ou=people,dc=proteosm-test,dc=example
+objectClass: user
+cn: Deniz Ortak
+givenName: Deniz
+sn: Ortak
+sAMAccountName: deniz.test
+userPrincipalName: deniz.test@ortak-test.example
+mail: deniz.test@ortak-test.example
+objectGUID:: 3sCh0wEAX06Ka3yNng8aKw==
+userPassword: Ortak-test-pass-2026

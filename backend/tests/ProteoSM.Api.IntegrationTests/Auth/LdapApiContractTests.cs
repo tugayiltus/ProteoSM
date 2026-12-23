@@ -19,6 +19,7 @@ public sealed class LdapApiContractTests(LdapContractFixture fixture) : IClassFi
     private const string ProvidersPath = "/api/v1/admin/auth-providers";
     private const string LdapLoginPath = "/api/v1/auth/login/ldap";
     private const string AdminEmail = "yonetici@proteosm-test.example";
+    private const string PartnerAdminEmail = "yonetici2@proteosm-test.example";
     private const string WrongPassword = "yanlis-sifre";
     private const string NoDirectory = "No test directory configured (tools/directory-contract-test.sh).";
     private const int LockThreshold = 5;
@@ -112,6 +113,28 @@ public sealed class LdapApiContractTests(LdapContractFixture fixture) : IClassFi
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
     }
 
+    [Fact]
+    public async Task The_same_user_name_and_id_in_two_directories_are_two_people()
+    {
+        var (factory, server) = Directory();
+        var partner = LdapDirectoryServer.PartnerFromEnvironment();
+        Assert.SkipWhen(partner is null, NoDirectory);
+        var (own, other) = (await ActivateAsync(factory, server), await ActivateAsync(factory, partner!, PartnerAdminEmail));
+
+        using var first = await LoginAsync(ApiClient.Create(factory), own, server.User, server.Password);
+        using var second = await LoginAsync(ApiClient.Create(factory), other, partner!.User, partner.Password);
+        // The password of one directory opens nothing in the other one.
+        using var crossed = await LoginAsync(ApiClient.Create(factory), other, server.User, server.Password);
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.Unauthorized), (first.StatusCode, second.StatusCode, crossed.StatusCode));
+        await using var db = factory.Database.CreateDbContext();
+        var identities = await db.ExternalIdentities.ToListAsync(Ct);
+        Assert.Equal(new HashSet<Guid> { own, other }, identities.Select(i => i.ProviderId).ToHashSet());
+        Assert.Equal(2, identities.Select(i => i.UserId).Distinct().Count());
+        var emails = new[] { User.NormalizeEmail(server.Email), User.NormalizeEmail(partner.Email) };
+        Assert.Equal(2, await db.Users.CountAsync(u => emails.Contains(u.NormalizedEmail), Ct));
+    }
+
     private (LdapContractFactory Factory, LdapDirectoryServer Server) Directory()
     {
         Assert.SkipWhen(fixture.Factory is null, NoDirectory);
@@ -119,13 +142,13 @@ public sealed class LdapApiContractTests(LdapContractFixture fixture) : IClassFi
     }
 
     /// <summary>What an admin does: create the provider, run the test, enable it; the admin keeps a local password.</summary>
-    private static async Task<Guid> ActivateAsync(LdapContractFactory factory, LdapDirectoryServer server)
+    private static async Task<Guid> ActivateAsync(LdapContractFactory factory, LdapDirectoryServer server, string adminEmail = AdminEmail)
     {
-        var (admin, _) = await ApiClient.LoginAsNewUserAsync(factory, UserRole.Admin, AdminEmail);
+        var (admin, _) = await ApiClient.LoginAsNewUserAsync(factory, UserRole.Admin, adminEmail);
         var map = LdapAttributeMap.ActiveDirectory;
         using var created = await admin.PostAsync(ProvidersPath + "/ldap", new
         {
-            displayName = "Active Directory",
+            displayName = "Active Directory " + server.Host,
             servers = new[] { new { host = server.Host, port = server.Port } },
             security = server.Security,
             baseDn = server.BaseDn,

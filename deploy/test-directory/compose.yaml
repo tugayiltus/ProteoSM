@@ -1,10 +1,11 @@
 # Local stand-ins for the company directory in the directory sign-in contract test (Phase 11 Task 10, ADR-0030).
-# Run only through tools/directory-contract-test.sh: it sets PROTEOSM_TEST_OIDC_TENANT, starts and stops everything.
+# Run only through tools/directory-contract-test.sh: it sets the tenant variables, starts and stops everything.
 # Everything here is fake test data and listens on 127.0.0.1 only.
 #
 #   test-ca     one-shot: throw-away CA + server certificate for "openldap" into the directory-certs volume
 #   openldap    OpenLDAP shaped like Active Directory (openldap/ad-lite.schema, seed.ldif); LDAPS 636 and StartTLS 389
-#   oidc        mock-oauth2-server as the Microsoft Entra stand-in
+#   openldap-partner  second directory with its own seed (seed-partner.ldif), reached inside compose only
+#   oidc        mock-oauth2-server as the Microsoft Entra stand-in, with two issuers
 #   postgres    profile "runner": throw-away PostgreSQL for the API-level LDAP tests (no published port)
 #   ldap-tests  profile "runner": .NET SDK container that trusts the test CA and runs the LDAP contract classes
 #
@@ -57,6 +58,29 @@ services:
       timeout: 5s
       retries: 30
 
+  openldap-partner:
+    <<: *openldap-image
+    hostname: openldap-partner
+    depends_on:
+      test-ca:
+        condition: service_completed_successfully
+    volumes:
+      - directory-certs:/certs:ro
+      - ./seed-partner.ldif:/seed/seed.ldif:ro
+    environment:
+      LDAPTLS_CACERT: /certs/ca.crt
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          ldapsearch -x -LLL -H ldaps://openldap-partner:636 -D cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example
+          -w Svc-test-pass-2026 -b dc=proteosm-test,dc=example '(sAMAccountName=deniz.test)' dn | grep -q '^dn:'
+          && ldapsearch -x -ZZ -LLL -H ldap://openldap-partner:389 -D cn=svc-proteosm,ou=service-accounts,dc=proteosm-test,dc=example
+          -w Svc-test-pass-2026 -b dc=proteosm-test,dc=example -s base dn | grep -q '^dn:'
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   oidc:
     image: ghcr.io/navikt/mock-oauth2-server:2.1.10
     ports:
@@ -68,6 +92,7 @@ services:
       #   proteosm-member          member of the configured tenant with an allowed domain: signs in
       #   proteosm-other-tenant    tid of another tenant (9e2d4c6b-...): refused
       #   proteosm-foreign-domain  configured tenant, sign-in name outside the allowed domains: refused
+      #   proteosm-partner         member of the second issuer, with the same oid as proteosm-member: another person
       JSON_CONFIG: >-
         {
           "interactiveLogin": false,
@@ -116,6 +141,25 @@ services:
                   }
                 }
               ]
+            },
+            {
+              "issuerId": "${PROTEOSM_TEST_OIDC_PARTNER_TENANT:?run through tools/directory-contract-test.sh}",
+              "tokenExpiry": 300,
+              "requestMappings": [
+                {
+                  "requestParam": "client_id",
+                  "match": "proteosm-partner",
+                  "claims": {
+                    "sub": "defne-partner-subject",
+                    "aud": ["proteosm-partner"],
+                    "tid": "${PROTEOSM_TEST_OIDC_PARTNER_TENANT}",
+                    "oid": "0b7e3c1a-4d2f-4a6b-9c8d-1e2f3a4b5c6d",
+                    "preferred_username": "defne.ortak@ortak-test.example",
+                    "given_name": "Defne",
+                    "family_name": "Ortak"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -138,6 +182,8 @@ services:
     depends_on:
       openldap:
         condition: service_healthy
+      openldap-partner:
+        condition: service_healthy
       postgres:
         condition: service_healthy
     entrypoint: ["/bin/bash", "/repo/deploy/test-directory/ldap-tests-in-container.sh"]
@@ -152,6 +198,9 @@ services:
       - PROTEOSM_TEST_LDAP_USER
       - PROTEOSM_TEST_LDAP_PASSWORD
       - PROTEOSM_TEST_LDAP_EMAIL
+      - PROTEOSM_TEST_LDAP_PARTNER_HOST
+      - PROTEOSM_TEST_LDAP_PARTNER_PASSWORD
+      - PROTEOSM_TEST_LDAP_PARTNER_EMAIL
       - PROTEOSM_TEST_LDAP_STOPPED
       # PostgresDatabase creates its throw-away databases through this admin connection.
       - PROTEOSM_TEST_ADMIN_CONNECTION=Host=postgres;Database=postgres;Username=postgres;Password=test-only-pg-pass
