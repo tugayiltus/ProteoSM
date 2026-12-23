@@ -43,6 +43,7 @@ Run through `tools/` scripts.
 - `tools/check-doc-paths.sh [file ...]` — every `tools/`/`deploy/` path named in the docs exists; run after doc edits.
 - `tools/with-db.sh <command>` — start local PostgreSQL for one command and stop it again (when the owner keeps the database stopped).
 - `tools/progress.sh [plan-file]` — plan task status from the SDD ledger (`.superpowers/sdd/<plan>/progress.md`) + branch, recent commits, uncommitted changes. Default: newest plan. `tools/progress-watch.sh [seconds] [plan-file]` re-runs it on an interval.
+- `tools/dashboard.sh [--start|--stop|--force-stop|--render]` — local dashboard `.superpowers/dashboard/index.html`; phases and headline come from the hand-kept `status.json` next to it.
 - `tools/directory-contract-test.sh` — LDAP/OIDC sign-in contract tests against local fake directories (`deploy/test-directory/`); needs Docker (starts/stops Colima itself), not in CI; results in `docs/release/directory-contract-test.md`.
 
 ## Quality gates (must pass before commit)
