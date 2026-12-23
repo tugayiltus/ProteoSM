@@ -188,6 +188,7 @@ public sealed class DirectorySignInHandler(IAppDbContext db, IAuditLog audit, Ti
     {
         user.RefreshFromDirectory(identity.FirstName, identity.LastName, identity.Email, now);
         user.RegisterSuccessfulSignIn(now);
+        user.DropUnusedTemporaryPassword(now);
         link.RegisterSignIn(now);
         audit.Record(AuditActions.DirectorySignIn, AuditEntityTypes.User, user.Id, actorUserId: user.Id,
             newValues: new { Provider = provider.DisplayName, identity.ProviderId });

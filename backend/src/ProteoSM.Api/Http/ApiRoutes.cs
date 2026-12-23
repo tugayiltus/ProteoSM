@@ -47,7 +47,6 @@ internal static class ApiRoutes
     public const string Sla = "/sla";
     public const string Reports = "/reports";
     public const string System = "/system";
-    public const string AuthSettings = "/auth-settings";
     public const string AuthProviders = "/auth-providers";
     public const string EmailSettings = "/email-settings";
     public const string InboundMailSettings = "/inbound-mail-settings";

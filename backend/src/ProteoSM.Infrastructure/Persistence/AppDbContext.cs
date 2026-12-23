@@ -173,9 +173,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         version.OriginalValue = expectedVersion;
     }
 
-    public void SetExpectedVersion(AuthSettings settings, uint expectedVersion) =>
-        Entry(settings).Property(s => s.Version).OriginalValue = expectedVersion;
-
     public void SetExpectedVersion(EmailSettings settings, uint expectedVersion) =>
         Entry(settings).Property(s => s.Version).OriginalValue = expectedVersion;
 

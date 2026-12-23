@@ -17,7 +17,7 @@ public sealed record MeDto(
     string? LocationName,
     bool HasLocalPassword);
 
-public sealed class GetMeHandler(IAppDbContext db, ICurrentActor actor)
+public sealed class GetMeHandler(IAppDbContext db, SignInRouting routing, ICurrentActor actor)
 {
     public async Task<MeDto> HandleAsync(CancellationToken cancellationToken)
     {
@@ -42,6 +42,12 @@ public sealed class GetMeHandler(IAppDbContext db, ICurrentActor actor)
                 user.PasswordHash != string.Empty))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return me ?? throw new NotFoundException(AuditEntityTypes.User);
+        if (me is null)
+        {
+            throw new NotFoundException(AuditEntityTypes.User);
+        }
+
+        // A password that cannot sign in is not worth changing.
+        return me with { HasLocalPassword = me.HasLocalPassword && await routing.UsesLocalPasswordAsync(me.Email, me.Role, cancellationToken) };
     }
 }

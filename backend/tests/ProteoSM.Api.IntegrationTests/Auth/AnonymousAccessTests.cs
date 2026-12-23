@@ -23,10 +23,10 @@ public sealed class AnonymousAccessTests(ApiFactory factory) : IAsyncLifetime
     [
         "GET api/v1/auth/csrf",
         "POST api/v1/auth/login",
-        // Login method choice (ADR-0030): which form to show, LDAP sign-in and the Microsoft redirect.
-        "GET api/v1/auth/method",
+        // The login page (ADR-0063): the enabled providers, the one for a typed name, and LDAP sign-in.
+        "GET api/v1/auth/providers",
+        "POST api/v1/auth/route",
         "POST api/v1/auth/login/ldap",
-        "GET api/v1/auth/oidc/start",
         // One start and one callback per OpenID Connect provider (ADR-0063); the old callback belongs to the migrated one.
         "GET api/v1/auth/oidc/{providerId:guid}/start",
         "GET,POST api/v1/auth/oidc/{providerId:guid}/callback",

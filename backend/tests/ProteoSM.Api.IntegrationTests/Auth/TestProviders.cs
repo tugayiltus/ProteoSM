@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
 using ProteoSM.Application.Abstractions;
@@ -8,9 +9,14 @@ namespace ProteoSM.Api.IntegrationTests.Auth;
 /// <summary>Stores enabled login providers for a test (ADR-0063).</summary>
 internal static class TestProviders
 {
+    public const string TenantId = "6f1c2b5e-1a2b-4c3d-8e9f-0a1b2c3d4e5f";
+    public const string AllowedDomain = "sirket.com";
+
     public static ProviderDomainValue Default(string domain) => new(domain, IsDefault: true);
 
     public static ProviderDomainValue Alternative(string domain) => new(domain, IsDefault: false);
+
+    public static Task<AuthProvider> AddEntraAsync(ApiFactory factory) => AddEntraAsync(factory, "Microsoft", TenantId, Default(AllowedDomain));
 
     public static Task<AuthProvider> AddEntraAsync(ApiFactory factory, string name, string tenantId, params ProviderDomainValue[] domains) =>
         AddEntraAsync(factory, name, tenantId, "istemci-1", "secret", domains);
@@ -32,6 +38,22 @@ internal static class TestProviders
     {
         var values = new LdapProviderValues([server], security, baseDn, bindDn, Protect(factory, bindPassword), null, LdapAttributeMap.ActiveDirectory, 10);
         return AddAsync(factory, AuthProvider.CreateLdap(name, values, DateTimeOffset.UtcNow), domains);
+    }
+
+    public static async Task SetEnabledAsync(ApiFactory factory, Guid providerId, bool enabled)
+    {
+        await using var db = factory.Database.CreateDbContext();
+        var provider = await db.AuthProviders.SingleAsync(p => p.Id == providerId, TestContext.Current.CancellationToken);
+        if (enabled)
+        {
+            provider.Enable(DateTimeOffset.UtcNow);
+        }
+        else
+        {
+            provider.Disable(DateTimeOffset.UtcNow);
+        }
+
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
     private static string Protect(ApiFactory factory, string secret) => factory.Services.GetRequiredService<IAuthSecretProtector>().Protect(secret);

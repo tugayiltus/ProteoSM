@@ -28,13 +28,17 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
+    private Guid _providerId;
+
+    private async Task EnableLdapAsync() => _providerId = (await TestProviders.AddLdapAsync(factory, "Active Directory")).Id;
+
     private Task<HttpResponseMessage> LoginAsync(ApiClient client, string identifier, string password) =>
-        client.PostAsync(LdapLoginPath, new { identifier, password });
+        client.PostAsync(LdapLoginPath, new { providerId = _providerId, identifier, password });
 
     [Fact]
     public async Task The_windows_user_name_and_the_email_sign_in_the_same_person()
     {
-        await LoginMethods.EnableLdapAsync(factory);
+        await EnableLdapAsync();
 
         using var byName = await LoginAsync(ApiClient.Create(factory), "ahmet.yilmaz", Password);
         using var byEmail = await LoginAsync(ApiClient.Create(factory), "AHMET.YILMAZ@sirket.com", Password);
@@ -47,7 +51,7 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_session_follows_a_good_sign_in()
     {
-        await LoginMethods.EnableLdapAsync(factory);
+        await EnableLdapAsync();
         var client = ApiClient.Create(factory);
 
         using var login = await LoginAsync(client, "ahmet.yilmaz", Password);
@@ -59,7 +63,7 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task Five_wrong_passwords_lock_the_name_and_an_unknown_name_answers_the_same()
     {
-        await LoginMethods.EnableLdapAsync(factory);
+        await EnableLdapAsync();
         var client = ApiClient.Create(factory);
         for (var i = 0; i < LockThreshold; i++)
         {
@@ -78,7 +82,7 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task An_unreachable_directory_is_reported_as_unavailable()
     {
-        await LoginMethods.EnableLdapAsync(factory);
+        await EnableLdapAsync();
         factory.LdapDirectory.IsDown = true;
 
         using var login = await LoginAsync(ApiClient.Create(factory), "ahmet.yilmaz", Password);
@@ -88,7 +92,7 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_ldap_login_is_closed_while_another_method_is_active()
+    public async Task The_ldap_login_is_closed_without_a_known_provider()
     {
         using var login = await LoginAsync(ApiClient.Create(factory), "ahmet.yilmaz", Password);
 
@@ -98,7 +102,7 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task Switching_between_name_and_email_does_not_give_more_attempts()
     {
-        await LoginMethods.EnableLdapAsync(factory);
+        await EnableLdapAsync();
         var client = ApiClient.Create(factory);
         string[] aliases = ["ahmet.yilmaz", "ahmet.yilmaz@sirket.com", "AHMET.YILMAZ"];
         for (var i = 0; i < LockThreshold; i++)
@@ -114,7 +118,7 @@ public sealed class LdapLoginTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task Parallel_attempts_never_exceed_the_limit()
     {
-        await LoginMethods.EnableLdapAsync(factory);
+        await EnableLdapAsync();
         const int Parallel = 20;
 
         var responses = await Task.WhenAll(Enumerable.Range(0, Parallel).Select(_ => LoginAsync(ApiClient.Create(factory), "ahmet.yilmaz", "yanlış")));

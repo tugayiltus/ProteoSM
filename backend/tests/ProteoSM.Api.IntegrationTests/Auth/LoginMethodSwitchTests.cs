@@ -4,18 +4,24 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
 using ProteoSM.Application.Notifications;
+using ProteoSM.Domain.Auth;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Users;
+using static ProteoSM.Api.IntegrationTests.Auth.TestProviders;
 
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
-/// <summary>Testing, switching and the rules that follow the active login method (ADR-0030).</summary>
+/// <summary>Who may use a local password when Local is off or another provider has the email domain (ADR-0063).</summary>
 [Collection(ApiCollection4.Name)]
 public sealed class LoginMethodSwitchTests(ApiFactory factory) : IAsyncLifetime
 {
-    private const string SettingsPath = "/api/v1/admin/auth-settings";
+    private const string LdapLoginPath = "/api/v1/auth/login/ldap";
     private const string Password = TestUsers.DefaultPassword;
     private const string LdapPassword = "AdŞifresi-2026";
+    private const string MappedDomain = "sirket.com";
+    private const string LocalPath = "/api/v1/admin/auth-providers/00000000-0000-7000-8000-0000000010ca";
+
+    private AuthProvider _directory = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -24,101 +30,71 @@ public sealed class LoginMethodSwitchTests(ApiFactory factory) : IAsyncLifetime
         await factory.ResetAsync();
         factory.LdapDirectory.Reset();
         factory.LdapDirectory.Add("ahmet.yilmaz", "ahmet.yilmaz@sirket.com", LdapPassword);
-        await TestProviders.AddLdapAsync(factory, "Active Directory");
+        _directory = await AddLdapAsync(factory, "Active Directory", Default(MappedDomain));
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private Task<(ApiClient Client, User User)> AdminAsync() => ApiClient.LoginAsNewUserAsync(factory, UserRole.Admin, "yonetici@sirket.com");
 
-    private static async Task<uint> VersionAsync(ApiClient client)
+    private Task LocalOffAsync() => SetEnabledAsync(factory, AuthProvider.LocalId, enabled: false);
+
+    private async Task<HttpStatusCode> LocalLoginAsync(string email)
     {
-        using var get = await client.GetAsync(SettingsPath);
-        return (await client.ReadJsonAsync<JsonElement>(get)).GetProperty("version").GetUInt32();
+        using var response = await ApiClient.Create(factory).PostAsync(ApiClient.LoginPath, new { email, password = Password });
+        return response.StatusCode;
     }
 
-    private static async Task SaveLdapAsync(ApiClient admin, string host = "dc1.sirket.local")
+    private async Task<ApiClient> DirectoryLoginAsync(string identifier = "ahmet.yilmaz")
     {
-        using var put = await admin.PutAsync($"{SettingsPath}/ldap", new { host, port = 636, security = "ldaps", baseDn = "DC=sirket,DC=local", bindDn = "CN=svc,DC=sirket,DC=local", bindPassword = "svc", userFilter = (string?)null, version = await VersionAsync(admin) });
-        Assert.Equal(HttpStatusCode.OK, put.StatusCode);
+        var client = ApiClient.Create(factory);
+        using var login = await client.PostAsync(LdapLoginPath, new { providerId = _directory.Id, identifier, password = LdapPassword });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        // The antiforgery token is bound to the signed-in user; fetch a new one after login.
+        await client.RefreshCsrfAsync();
+        return client;
     }
 
-    private static async Task<HttpResponseMessage> SwitchAsync(ApiClient admin, string method) =>
-        await admin.PostAsync($"{SettingsPath}/method", new { method, version = await VersionAsync(admin) });
-
-    private static Task<HttpResponseMessage> TestAsync(ApiClient admin, string method) => admin.PostAsync($"{SettingsPath}/test", new { method });
-
-    private async Task<ApiClient> LdapActiveAsync()
+    private async Task<bool> HasTokenAsync(string email, PasswordTokenPurpose purpose)
     {
-        var (admin, _) = await AdminAsync();
-        await SaveLdapAsync(admin);
-        using var test = await TestAsync(admin, "ldap");
-        using var switched = await SwitchAsync(admin, "ldap");
-        Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
-        return admin;
+        await using var db = factory.Database.CreateDbContext();
+        return await db.PasswordTokens.AnyAsync(t => t.Purpose == purpose && db.Users.Any(u => u.Id == t.UserId && u.NormalizedEmail == email), Ct);
     }
 
     [Fact]
-    public async Task A_method_cannot_be_switched_on_before_a_passing_test()
+    public async Task While_local_is_off_only_admins_sign_in_with_a_local_password()
     {
-        var (admin, _) = await AdminAsync();
-        await SaveLdapAsync(admin);
+        await TestUsers.CreateAsync(factory, UserRole.Employee, "calisan@baska.com");
+        await TestUsers.CreateAsync(factory, UserRole.ItStaff, "bt@baska.com");
+        await TestUsers.CreateAsync(factory, UserRole.Admin, "yonetici@baska.com");
+        var before = await LocalLoginAsync("calisan@baska.com");
+        await LocalOffAsync();
 
-        using var refused = await SwitchAsync(admin, "ldap");
-        factory.LdapDirectory.TestResult = new(false, ErrorCodes.AuthLdapBindFailed);
-        using var failedTest = await TestAsync(admin, "ldap");
-        using var stillRefused = await SwitchAsync(admin, "ldap");
-
-        Assert.Equal(ErrorCodes.AuthMethodNotTested, await ApiClient.ReadCodeAsync(refused));
-        Assert.Equal(ErrorCodes.AuthLdapBindFailed, (await admin.ReadJsonAsync<JsonElement>(failedTest)).GetProperty("errorCode").GetString());
-        Assert.Equal(ErrorCodes.AuthMethodNotTested, await ApiClient.ReadCodeAsync(stillRefused));
+        Assert.Equal(HttpStatusCode.OK, before);
+        Assert.Equal(HttpStatusCode.Unauthorized, await LocalLoginAsync("calisan@baska.com"));
+        Assert.Equal(HttpStatusCode.Unauthorized, await LocalLoginAsync("bt@baska.com"));
+        Assert.Equal(HttpStatusCode.OK, await LocalLoginAsync("yonetici@baska.com"));
     }
 
     [Fact]
-    public async Task A_passing_test_allows_the_switch_and_the_login_page_learns_the_method()
+    public async Task A_domain_of_an_enabled_provider_closes_the_local_password_except_for_admins()
     {
-        await LdapActiveAsync();
-
-        using var method = await ApiClient.Create(factory).GetAsync("/api/v1/auth/method");
-
-        Assert.Equal("ldap", (await ApiClient.Create(factory).ReadJsonAsync<JsonElement>(method)).GetProperty("method").GetString());
-    }
-
-    [Fact]
-    public async Task Changing_a_setting_after_the_test_needs_a_new_test()
-    {
-        var (admin, _) = await AdminAsync();
-        await SaveLdapAsync(admin);
-        using var test = await TestAsync(admin, "ldap");
-        await SaveLdapAsync(admin, host: "dc2.sirket.local");
-
-        using var switched = await SwitchAsync(admin, "ldap");
-
-        Assert.Equal(ErrorCodes.AuthMethodNotTested, await ApiClient.ReadCodeAsync(switched));
-    }
-
-    [Fact]
-    public async Task Under_a_directory_method_only_admins_sign_in_with_a_local_password()
-    {
-        await LdapActiveAsync();
         await TestUsers.CreateAsync(factory, UserRole.Employee, "calisan@sirket.com");
+        await TestUsers.CreateAsync(factory, UserRole.Admin, "yonetici@sirket.com");
 
-        using var employee = await ApiClient.Create(factory).PostAsync("/api/v1/auth/login", new { email = "calisan@sirket.com", password = Password });
-        using var admin = await ApiClient.Create(factory).PostAsync("/api/v1/auth/login", new { email = "yonetici@sirket.com", password = Password });
+        Assert.Equal(HttpStatusCode.Unauthorized, await LocalLoginAsync("calisan@sirket.com"));
+        Assert.Equal(HttpStatusCode.OK, await LocalLoginAsync("yonetici@sirket.com"));
 
-        Assert.Equal((HttpStatusCode.Unauthorized, HttpStatusCode.OK), (employee.StatusCode, admin.StatusCode));
+        await SetEnabledAsync(factory, _directory.Id, enabled: false);
+        Assert.Equal(HttpStatusCode.OK, await LocalLoginAsync("calisan@sirket.com"));
     }
 
     [Fact]
     public async Task Directory_users_have_no_local_password_and_cannot_change_one()
     {
-        await LdapActiveAsync();
-        var client = ApiClient.Create(factory);
-        using var login = await client.PostAsync("/api/v1/auth/login/ldap", new { identifier = "ahmet.yilmaz", password = LdapPassword });
-        // The antiforgery token is bound to the signed-in user; fetch a new one after login.
-        await client.RefreshCsrfAsync();
+        var client = await DirectoryLoginAsync();
 
-        using var me = await client.GetAsync("/api/v1/auth/me");
+        using var me = await client.GetAsync(ApiClient.MePath);
         using var change = await client.PostAsync("/api/v1/auth/change-password", new { currentPassword = "x", newPassword = "YeniŞifre-2026" });
 
         Assert.False((await client.ReadJsonAsync<JsonElement>(me)).GetProperty("hasLocalPassword").GetBoolean());
@@ -126,67 +102,101 @@ public sealed class LoginMethodSwitchTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Switching_back_to_local_sends_a_set_password_link_to_every_directory_user()
+    public async Task A_password_that_no_longer_signs_in_is_not_offered_for_change()
     {
-        var admin = await LdapActiveAsync();
-        using (var login = await ApiClient.Create(factory).PostAsync("/api/v1/auth/login/ldap", new { identifier = "ahmet.yilmaz", password = LdapPassword }))
-        {
-            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
-        }
+        await TestUsers.CreateAsync(factory, UserRole.Employee, "ahmet.yilmaz@sirket.com");
+        var client = await DirectoryLoginAsync();
 
-        using var preview = await admin.GetAsync($"{SettingsPath}/switch-preview?method=local");
-        using var switched = await SwitchAsync(admin, "local");
+        using var me = await client.GetAsync(ApiClient.MePath);
 
-        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
-        Assert.Equal(1, (await admin.ReadJsonAsync<JsonElement>(preview)).GetProperty("usersWithoutPassword").GetInt32());
-        Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
-        await using var db = factory.Database.CreateDbContext();
-        var directoryUser = await db.Users.SingleAsync(u => u.NormalizedEmail == "ahmet.yilmaz@sirket.com", Ct);
-        Assert.True(await db.PasswordTokens.AnyAsync(t => t.UserId == directoryUser.Id && t.Purpose == PasswordTokenPurpose.Reset, Ct));
+        Assert.False((await client.ReadJsonAsync<JsonElement>(me)).GetProperty("hasLocalPassword").GetBoolean());
     }
 
     [Fact]
-    public async Task Forgot_password_sends_nothing_to_a_non_admin_while_a_directory_method_is_active()
+    public async Task A_temporary_password_never_blocks_a_directory_sign_in()
     {
-        await LdapActiveAsync();
-        var employee = await TestUsers.CreateAsync(factory, UserRole.Employee, "calisan@sirket.com");
+        await using (var db = factory.Database.CreateDbContext())
+        {
+            db.Users.Add(User.Create("Ahmet", "Yılmaz", "ahmet.yilmaz@sirket.com", UserRole.Employee, null, null, "hash-of-a-link-never-used", DateTimeOffset.UtcNow));
+            await db.SaveChangesAsync(Ct);
+        }
 
-        using var forgot = await ApiClient.Create(factory).PostAsync("/api/v1/auth/forgot-password", new { email = "calisan@sirket.com" });
+        var client = await DirectoryLoginAsync();
+        using var me = await client.GetAsync(ApiClient.MePath);
+
+        Assert.False((await client.ReadJsonAsync<JsonElement>(me)).GetProperty("mustChangePassword").GetBoolean());
+        await using var after = factory.Database.CreateDbContext();
+        Assert.False((await after.Users.SingleAsync(u => u.NormalizedEmail == "ahmet.yilmaz@sirket.com", Ct)).HasLocalPassword);
+    }
+
+    [Fact]
+    public async Task Enabling_local_sends_a_set_password_link_to_those_who_will_sign_in_locally()
+    {
+        var (admin, _) = await AdminAsync();
+        await LocalOffAsync();
+        await using (var db = factory.Database.CreateDbContext())
+        {
+            foreach (var email in (string[])["yerel@baska.com", "dizin@sirket.com", "pasif@baska.com"])
+            {
+                var user = User.CreateWithoutPassword("Ad", "Soyad", email, UserRole.Employee, null, null, DateTimeOffset.UtcNow);
+                if (email.StartsWith("pasif", StringComparison.Ordinal))
+                {
+                    user.Deactivate(DateTimeOffset.UtcNow);
+                }
+
+                db.Users.Add(user);
+            }
+
+            await db.SaveChangesAsync(Ct);
+        }
+
+        using var impact = await admin.GetAsync(LocalPath + "/impact");
+        using var get = await admin.GetAsync(LocalPath);
+        var version = (await admin.ReadJsonAsync<JsonElement>(get)).GetProperty("version").GetUInt32();
+        using var enabled = await admin.PostAsync(LocalPath + "/enable", new { version });
+
+        Assert.Equal(1, (await admin.ReadJsonAsync<JsonElement>(impact)).GetProperty("setPasswordLinks").GetInt32());
+        Assert.Equal(HttpStatusCode.OK, enabled.StatusCode);
+        Assert.True(await HasTokenAsync("yerel@baska.com", PasswordTokenPurpose.Reset));
+        Assert.False(await HasTokenAsync("dizin@sirket.com", PasswordTokenPurpose.Reset));
+        Assert.False(await HasTokenAsync("pasif@baska.com", PasswordTokenPurpose.Reset));
+    }
+
+    [Theory]
+    [InlineData("calisan@sirket.com", UserRole.Employee, true, false)]
+    [InlineData("calisan@baska.com", UserRole.Employee, true, true)]
+    [InlineData("calisan@baska.com", UserRole.Employee, false, false)]
+    [InlineData("yonetici@sirket.com", UserRole.Admin, false, true)]
+    public async Task Forgot_password_mails_only_admins_and_local_users(string email, UserRole role, bool localOn, bool mailed)
+    {
+        await TestUsers.CreateAsync(factory, role, email);
+        await SetEnabledAsync(factory, AuthProvider.LocalId, localOn);
+
+        using var forgot = await ApiClient.Create(factory).PostAsync("/api/v1/auth/forgot-password", new { email });
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             await scope.ServiceProvider.GetRequiredService<DispatchOutboxHandler>().HandleAsync(10, TimeSpan.FromMinutes(1), Ct);
         }
 
-        await using var db = factory.Database.CreateDbContext();
-        Assert.False(await db.PasswordTokens.AnyAsync(t => t.UserId == employee.Id, Ct));
+        Assert.Equal(HttpStatusCode.Accepted, forgot.StatusCode);
+        Assert.Equal(mailed, await HasTokenAsync(email, PasswordTokenPurpose.Reset));
     }
 
-    [Fact]
-    public async Task An_admin_creating_a_user_under_a_directory_method_sends_no_email()
+    [Theory]
+    [InlineData("ece@sirket.com", "employee", true, false)]
+    [InlineData("ece@baska.com", "employee", true, true)]
+    [InlineData("ece@baska.com", "itStaff", false, false)]
+    [InlineData("ece@sirket.com", "admin", false, true)]
+    public async Task A_new_user_gets_a_password_only_to_sign_in_locally(string email, string role, bool localOn, bool hasPassword)
     {
-        var admin = await LdapActiveAsync();
+        var (admin, _) = await AdminAsync();
+        await SetEnabledAsync(factory, AuthProvider.LocalId, localOn);
 
-        using var created = await admin.PostAsync("/api/v1/admin/users", new { firstName = "Ece", lastName = "Nur", email = "ece@sirket.com", role = "employee", departmentId = (Guid?)null, locationId = (Guid?)null });
+        using var created = await admin.PostAsync("/api/v1/admin/users", new { firstName = "Ece", lastName = "Nur", email, role, departmentId = (Guid?)null, locationId = (Guid?)null });
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         await using var db = factory.Database.CreateDbContext();
-        var user = await db.Users.SingleAsync(u => u.NormalizedEmail == "ece@sirket.com", Ct);
-        Assert.False(user.HasLocalPassword);
-        Assert.False(await db.PasswordTokens.AnyAsync(t => t.UserId == user.Id, Ct));
-    }
-
-    [Fact]
-    public async Task Settings_of_the_active_method_are_tested_before_they_go_live()
-    {
-        var admin = await LdapActiveAsync();
-        factory.LdapDirectory.TestResult = new(false, ErrorCodes.AuthLdapBindFailed);
-
-        using var put = await admin.PutAsync($"{SettingsPath}/ldap", new { host = "yazim-hatasi.local", port = 636, security = "ldaps", baseDn = "DC=sirket,DC=local", bindDn = "CN=svc,DC=sirket,DC=local", bindPassword = (string?)null, userFilter = (string?)null, version = await VersionAsync(admin) });
-
-        Assert.Equal(ErrorCodes.AuthLdapBindFailed, await ApiClient.ReadCodeAsync(put));
-        await using var db = factory.Database.CreateDbContext();
-        Assert.Equal("dc1.sirket.local", (await db.AuthSettings.SingleAsync(Ct)).LdapHost);
-        using var login = await ApiClient.Create(factory).PostAsync("/api/v1/auth/login/ldap", new { identifier = "ahmet.yilmaz", password = LdapPassword });
-        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.Equal(hasPassword, (await db.Users.SingleAsync(u => u.NormalizedEmail == email, Ct)).HasLocalPassword);
+        Assert.Equal(hasPassword, await HasTokenAsync(email, PasswordTokenPurpose.Activation));
     }
 }

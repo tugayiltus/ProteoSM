@@ -109,6 +109,9 @@ internal static class ApiServiceCollectionExtensions
                 ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status429TooManyRequests, ErrorCodes.RateLimited));
             options.AddPolicy(RateLimitPolicies.Login, context =>
                 PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.LoginPermitLimitPerMinute));
+            // One request per sign-in, counted on its own so that it does not halve the login limit.
+            options.AddPolicy(RateLimitPolicies.SignInRoute, context =>
+                PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.LoginPermitLimitPerMinute));
             options.AddPolicy(RateLimitPolicies.ForgotPassword, context =>
                 PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.ForgotPasswordPermitLimitPerMinute));
             options.AddPolicy(RateLimitPolicies.SetPassword, context =>

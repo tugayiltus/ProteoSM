@@ -37,9 +37,9 @@ public sealed class EntraCallbackTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_company_sign_in_stores_the_proteosm_session_principal()
     {
-        var provider = await LoginMethods.EnableEntraAsync(factory);
+        var provider = await TestProviders.AddEntraAsync(factory);
 
-        var context = await ReceiveAsync(provider.Id, Token(LoginMethods.TenantId));
+        var context = await ReceiveAsync(provider.Id, Token(TestProviders.TenantId));
 
         Assert.NotNull(context.Principal!.FindFirst(ClaimTypes.NameIdentifier));
         Assert.NotNull(context.Principal.FindFirst(SessionClaims.SecurityStamp));
@@ -50,7 +50,7 @@ public sealed class EntraCallbackTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_refused_sign_in_ends_at_the_login_page_with_an_error()
     {
-        var provider = await LoginMethods.EnableEntraAsync(factory);
+        var provider = await TestProviders.AddEntraAsync(factory);
 
         var context = await ReceiveAsync(provider.Id, Token("00000000-0000-0000-0000-000000000009"));
 

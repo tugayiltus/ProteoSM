@@ -1,8 +1,10 @@
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Application.Features.Users;
+using ProteoSM.Application.Security;
 using ProteoSM.Domain.Audit;
 using ProteoSM.Domain.Auth;
+using ProteoSM.Domain.Users;
 
 namespace ProteoSM.Application.Features.Auth.Providers;
 
@@ -10,9 +12,16 @@ public sealed record SetAuthProviderEnabledCommand(Guid Id, uint Version, bool I
 
 /// <summary>
 /// Opens a tested provider or closes one. Closing stops new sign-ins at once, open sessions go on, and an active admin
-/// with a local password must remain (ADR-0063).
+/// with a local password must remain. Opening Local mails a set-password link to its users without a password (ADR-0063).
 /// </summary>
-public sealed class SetAuthProviderEnabledHandler(IAppDbContext db, AuthProviderStore store, LastAdminGuard lastAdmin, IAuditLog audit, TimeProvider clock)
+public sealed class SetAuthProviderEnabledHandler(
+    IAppDbContext db,
+    AuthProviderStore store,
+    LastAdminGuard lastAdmin,
+    SignInRouting routing,
+    PasswordTokenIssuer tokens,
+    IAuditLog audit,
+    TimeProvider clock)
 {
     public async Task<AuthProviderDto> HandleAsync(SetAuthProviderEnabledCommand command, CancellationToken cancellationToken)
     {
@@ -25,9 +34,15 @@ public sealed class SetAuthProviderEnabledHandler(IAppDbContext db, AuthProvider
                 return;
             }
 
+            var links = new List<Guid>();
             if (command.IsEnabled)
             {
                 provider.Enable(clock.GetUtcNow());
+                if (provider.Type == AuthProviderType.Local)
+                {
+                    links = await routing.LocalUsersWithoutPasswordAsync(ct);
+                    await tokens.IssueManyAsync(links, PasswordTokenPurpose.Reset, ct);
+                }
             }
             else
             {
@@ -36,7 +51,7 @@ public sealed class SetAuthProviderEnabledHandler(IAppDbContext db, AuthProvider
                 provider.Disable(clock.GetUtcNow());
             }
 
-            audit.Record(command.IsEnabled ? AuditActions.AuthProviderEnabled : AuditActions.AuthProviderDisabled, AuditEntityTypes.AuthProvider, provider.Id, newValues: new { provider.DisplayName });
+            audit.Record(command.IsEnabled ? AuditActions.AuthProviderEnabled : AuditActions.AuthProviderDisabled, AuditEntityTypes.AuthProvider, provider.Id, newValues: new { provider.DisplayName, SetPasswordLinks = links.Count });
             await db.SaveChangesAsync(ct);
         }, cancellationToken);
         return store.ToDto(provider!);

@@ -35,7 +35,7 @@ public sealed class EntraSignInTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task Another_tenant_neither_signs_in_nor_creates_an_account()
     {
-        var provider = await LoginMethods.EnableEntraAsync(factory);
+        var provider = await TestProviders.AddEntraAsync(factory);
         var before = await UsersAsync();
 
         await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(provider.Id, Token("00000000-0000-0000-0000-000000000009", "ahmet@sirket.com")));
@@ -46,9 +46,9 @@ public sealed class EntraSignInTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task The_company_tenant_signs_in()
     {
-        var provider = await LoginMethods.EnableEntraAsync(factory);
+        var provider = await TestProviders.AddEntraAsync(factory);
 
-        await SignInAsync(provider.Id, Token(LoginMethods.TenantId, "ahmet@sirket.com"));
+        await SignInAsync(provider.Id, Token(TestProviders.TenantId, "ahmet@sirket.com"));
 
         await using var db = factory.Database.CreateDbContext();
         Assert.True(await db.ExternalIdentities.AnyAsync(i => i.SubjectId == "oid-1", Ct));
@@ -56,5 +56,5 @@ public sealed class EntraSignInTests(ApiFactory factory) : IAsyncLifetime
 
     [Fact]
     public async Task Nothing_signs_in_through_an_unknown_provider() =>
-        await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(Guid.CreateVersion7(), Token(LoginMethods.TenantId, "ahmet@sirket.com")));
+        await Assert.ThrowsAsync<AuthenticationFailedException>(() => SignInAsync(Guid.CreateVersion7(), Token(TestProviders.TenantId, "ahmet@sirket.com")));
 }

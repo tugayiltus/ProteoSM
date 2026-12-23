@@ -155,6 +155,22 @@ public sealed class User : Entity
         TouchAndRotateStamp(now);
     }
 
+    /// <summary>
+    /// After a directory sign-in: a temporary password its owner never replaced would send them to a change form that
+    /// asks for a password they may never have seen. Admins keep theirs for the emergency sign-in (ADR-0063).
+    /// </summary>
+    public void DropUnusedTemporaryPassword(DateTimeOffset now)
+    {
+        if (!MustChangePassword || Role == UserRole.Admin)
+        {
+            return;
+        }
+
+        PasswordHash = string.Empty;
+        MustChangePassword = false;
+        TouchAndRotateStamp(now);
+    }
+
     public bool IsLockedOut(DateTimeOffset now) => LockoutEnd is { } end && end > now;
 
     public bool CanSignIn(DateTimeOffset now) => IsActive && !IsLockedOut(now);

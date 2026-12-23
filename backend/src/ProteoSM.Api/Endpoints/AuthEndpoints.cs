@@ -1,8 +1,4 @@
-using ProteoSM.Application.Features.Auth.Settings;
-using ProteoSM.Domain.Auth;
-using ProteoSM.Application.Abstractions;
 using ProteoSM.Api.Auth;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -24,8 +20,10 @@ internal static class AuthEndpoints
         var auth = api.MapGroup(ApiRoutes.Auth).WithTags(Tag);
 
         auth.MapGet("/csrf", GetCsrfToken).AllowAnonymous();
-        auth.MapGet("/method", async (GetLoginMethodHandler handler, CancellationToken ct) => TypedResults.Ok(await handler.HandleAsync(ct))).AllowAnonymous();
-        auth.MapGet("/oidc/start", StartEntraAsync).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Login);
+        auth.MapGet("/providers", async (ListSignInProvidersHandler handler, CancellationToken ct) => TypedResults.Ok(await handler.HandleAsync(ct))).AllowAnonymous();
+        auth.MapPost("/route", async (RouteSignInCommand command, RouteSignInHandler handler, CancellationToken ct) => TypedResults.Ok(await handler.HandleAsync(command, ct)))
+            .AllowAnonymous().RequireRateLimiting(RateLimitPolicies.SignInRoute)
+            .ProducesValidationProblem().ProducesProblem(StatusCodes.Status429TooManyRequests);
         auth.MapGet("/oidc/{providerId:guid}/start", StartOidcAsync).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Login)
             .Produces(StatusCodes.Status302Found);
         // The handler of an enabled provider answers its callback before routing gets here; what arrives is off or unknown.
@@ -62,32 +60,13 @@ internal static class AuthEndpoints
         return TypedResults.Ok(new LoginResponse(session.MustChangePassword));
     }
 
-    /// <summary>"Microsoft ile giriş yap": a full-page navigation that redirects to Microsoft; 404 unless Entra is the method.</summary>
-    private static async Task<IResult> StartEntraAsync(IAppDbContext db, HttpContext context, ILoggerFactory loggers, CancellationToken cancellationToken)
-    {
-        var settings = await db.AuthSettings.AsNoTracking().SingleAsync(cancellationToken);
-        if (settings.Method != LoginMethod.Entra)
-        {
-            return Results.NotFound();
-        }
-
-        // The login page does not choose a provider yet: the first enabled one, while Entra is the login method.
-        var providerId = await db.AuthProviders.Where(p => p.Type == AuthProviderType.Entra && p.IsEnabled).OrderBy(p => p.DisplayOrder).Select(p => p.Id).FirstOrDefaultAsync(cancellationToken);
-        await StartOidcAsync(providerId, context, loggers);
-        return Results.Empty;
-    }
-
     /// <summary>A full-page navigation that redirects to the login provider, or back to the login page when it cannot start.</summary>
     private static Task StartOidcAsync(Guid providerId, HttpContext context, ILoggerFactory loggers) =>
         OidcAuthentication.StartAsync(context, providerId, loggers.CreateLogger(typeof(OidcAuthentication)));
 
-    private static async Task<Ok<LoginResponse>> LdapLoginAsync(LdapLoginRequest request, IAppDbContext db, LdapLoginHandler handler, HttpContext context, CancellationToken cancellationToken)
+    private static async Task<Ok<LoginResponse>> LdapLoginAsync(LdapLoginRequest request, LdapLoginHandler handler, HttpContext context, CancellationToken cancellationToken)
     {
-        // The login page does not choose a provider yet: the first enabled one, while LDAP is the login method.
-        var providerId = await db.AuthSettings.AnyAsync(s => s.Method == LoginMethod.Ldap, cancellationToken)
-            ? await db.AuthProviders.Where(p => p.Type == AuthProviderType.Ldap && p.IsEnabled).OrderBy(p => p.DisplayOrder).Select(p => p.Id).FirstOrDefaultAsync(cancellationToken)
-            : Guid.Empty;
-        var session = await handler.HandleAsync(new LdapLoginCommand(providerId, request.Identifier, request.Password), cancellationToken);
+        var session = await handler.HandleAsync(new LdapLoginCommand(request.ProviderId, request.Identifier, request.Password), cancellationToken);
         await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, SessionClaims.CreatePrincipal(session));
         return TypedResults.Ok(new LoginResponse(session.MustChangePassword));
     }
