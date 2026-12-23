@@ -135,6 +135,7 @@ Solution: `backend/ProteoSM.slnx`. Device catalog and generated asset tags: ADR-
 | Start local PostgreSQL for one command | `tools/with-db.sh <command>` |
 | Plan task status from the SDD ledger, branch, recent commits, uncommitted changes | `tools/progress.sh [plan-file]` |
 | Re-run `tools/progress.sh` on an interval (default 300 s) | `tools/progress-watch.sh [interval-seconds] [plan-file]` |
+| Local dashboard in the browser: plan progress, running scripts, services, git state | `tools/dashboard.sh [--start\|--stop]` |
 | Directory sign-in contract test: real LDAP client and OpenID Connect handler against local OpenLDAP and mock OIDC containers (`deploy/test-directory/compose.yaml`; starts and stops Colima as needed; needs Docker, not in CI; last results recorded in `docs/release/directory-contract-test.md`) | `tools/directory-contract-test.sh` |
 
 The launchd services run `tools/dev-api.sh`, `tools/dev-worker.sh` and `tools/dev-web.sh`; API and Worker go through `tools/dev-dotnet-host.sh`, which builds into `tmp/dev-artifacts/` and starts the last good build when the current build fails. Stop the services (`tools/dev-service.sh stop`) before `tools/e2e.sh`, which needs the same ports, and restart them afterwards.
