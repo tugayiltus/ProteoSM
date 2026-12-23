@@ -17,7 +17,7 @@ test('licence: IT assigns the only seat, the employee sees the software, a secon
   const software = `Çizim ${Date.now().toString()}`;
 
   await staff.page.goto('/software');
-  await staff.page.getByRole('button', { name: 'Yeni yazılım' }).click();
+  await staff.page.getByRole('button', { name: 'Yeni yazılım' }).first().click();
   let dialog = staff.page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: /^Üretici/ }).fill('Örnek Yazılım');
   await dialog.getByRole('textbox', { name: /^Yazılım/ }).fill(software);
@@ -25,7 +25,7 @@ test('licence: IT assigns the only seat, the employee sees the software, a secon
   await expect(dialog).toHaveCount(0);
 
   await staff.page.goto('/licences');
-  await staff.page.getByRole('button', { name: 'Yeni lisans' }).click();
+  await staff.page.getByRole('button', { name: 'Yeni lisans' }).first().click();
   dialog = staff.page.getByRole('dialog');
   await dialog.getByRole('searchbox', { name: 'Yazılım ara' }).fill(software);
   await chooseOption(dialog, /^Yazılım(?! ara)/, `Örnek Yazılım ${software}`);
@@ -65,7 +65,7 @@ test('release: a change joins, the release starts and frees the change when it i
   const change = await seedChange(staff, world, 'Sürüm değişikliği', null);
 
   await staff.page.goto('/releases');
-  await staff.page.getByRole('button', { name: 'Yeni sürüm' }).click();
+  await staff.page.getByRole('button', { name: 'Yeni sürüm' }).first().click();
   let dialog = staff.page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: /^Başlık/ }).fill('Kasım sürümü');
   await dialog.getByRole('textbox', { name: /^Açıklama/ }).fill('Birlikte çıkanlar');
@@ -98,7 +98,7 @@ test('monitoring: a signed event opens an incident, a wrong signature does not',
   const name = `İzleme ${Date.now().toString()}`;
 
   await admin.page.goto('/admin/monitoring');
-  await admin.page.getByRole('button', { name: 'Yeni kaynak' }).click();
+  await admin.page.getByRole('button', { name: 'Yeni kaynak' }).first().click();
   let dialog = admin.page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: /^Ad/ }).fill(name);
   await chooseOption(dialog, /^Ekip/, world.teamName);
