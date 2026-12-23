@@ -1,5 +1,6 @@
 export const adminKeys = {
   users: ['admin', 'users'],
+  authProviders: ['admin', 'auth-providers'],
   departments: ['admin', 'departments'],
   locations: ['admin', 'locations'],
   teams: ['admin', 'teams'],

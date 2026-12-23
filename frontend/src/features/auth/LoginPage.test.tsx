@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { findAlert } from '../../test/alerts';
 import { findFieldMessages } from '../../test/fieldMessages';
@@ -7,6 +7,10 @@ import { EMPLOYEE_ME, mockApi } from '../../test/mockApi';
 import { renderRoute } from '../../test/renderRoute';
 
 describe('LoginPage', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('shows Turkish field errors when submitted empty', async () => {
     mockApi({ 'GET /api/v1/auth/me': { status: 401, body: { code: 'auth.unauthenticated' } } });
     const { user } = renderRoute('/login');
@@ -58,14 +62,29 @@ describe('LoginPage', () => {
     expect(router.state.location.pathname).toBe('/profile');
   });
 
-  describe('login method', () => {
+  describe('identity providers', () => {
     const anonymous = { 'GET /api/v1/auth/me': { status: 401, body: { code: 'auth.unauthenticated' } } };
+    const LOCAL = { id: 'p-local', type: 'local', displayName: 'Yerel' };
+    const LDAP = { id: 'p-ldap', type: 'ldap', displayName: 'Merkez dizini' };
+    const ENTRA = { id: 'p-entra', type: 'entra', displayName: 'Microsoft' };
+    const OIDC = { id: 'p-oidc', type: 'oidc', displayName: 'Keycloak' };
+    const providers = (...body: unknown[]) => ({ ...anonymous, 'GET /api/v1/auth/providers': { status: 200, body } });
+    const route = (kind: string, ...list: unknown[]) => ({ 'POST /api/v1/auth/route': { status: 200, body: { kind, providers: list } } });
 
-    it('asks for the Windows user name or email and signs in through LDAP', async () => {
+    const stubNavigation = () => {
+      const assign = vi.fn();
+      vi.stubGlobal('location', { ...window.location, origin: window.location.origin, href: window.location.href, assign });
+      return assign;
+    };
+    const enterName = async (user: ReturnType<typeof renderRoute>['user'], name: string) => {
+      await user.type(await screen.findByLabelText('E-posta veya kullanıcı adı'), name);
+      await user.click(screen.getByRole('button', { name: 'Devam' }));
+    };
+
+    it('asks for the user name and password at once when LDAP is the only provider', async () => {
       let posted: unknown;
       mockApi({
-        ...anonymous,
-        'GET /api/v1/auth/method': { status: 200, body: { method: 'ldap' } },
+        ...providers(LDAP),
         'POST /api/v1/auth/login/ldap': async (request: Request) => {
           posted = await request.json();
           return { status: 401, body: { code: 'auth.invalid_credentials' } };
@@ -75,16 +94,15 @@ describe('LoginPage', () => {
       await user.type(await screen.findByLabelText('Kullanıcı adı veya e-posta'), 'ahmet.yilmaz');
       await user.type(screen.getByLabelText('Şifre'), 'AdŞifresi-2026');
       await user.click(screen.getByRole('button', { name: 'Giriş yap' }));
-      await waitFor(() => expect(posted).toEqual({ identifier: 'ahmet.yilmaz', password: 'AdŞifresi-2026' }));
+      await waitFor(() => expect(posted).toEqual({ providerId: 'p-ldap', identifier: 'ahmet.yilmaz', password: 'AdŞifresi-2026' }));
       expect(await findAlert('Kullanıcı adı veya şifre hatalı.')).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'Şifremi unuttum' })).not.toBeInTheDocument();
     });
 
-    it('offers only the Microsoft button, with a local admin form behind a link', async () => {
+    it('offers only the button of a single external provider, with a local admin form behind a link', async () => {
       let posted = false;
       mockApi({
-        ...anonymous,
-        'GET /api/v1/auth/method': { status: 200, body: { method: 'entra' } },
+        ...providers(ENTRA),
         'POST /api/v1/auth/login': () => {
           posted = true;
           return { status: 401, body: { code: 'auth.invalid_credentials' } };
@@ -101,17 +119,60 @@ describe('LoginPage', () => {
       await waitFor(() => expect(posted).toBe(true));
     });
 
-    it('says why a Microsoft sign-in came back refused', async () => {
-      mockApi({ ...anonymous, 'GET /api/v1/auth/method': { status: 200, body: { method: 'entra' } } });
-      renderRoute('/login?error=sso');
-      expect(await screen.findByText('Microsoft ile giriş yapılamadı. Hesabınızın yetkili olduğundan emin olun.')).toBeInTheDocument();
+    it('asks for the name first with several providers and goes to the one of the domain', async () => {
+      const assign = stubNavigation();
+      const mock = mockApi({ ...providers(LOCAL, ENTRA), ...route('provider', ENTRA) });
+      const { user } = renderRoute('/login');
+      await enterName(user, 'ayse@sirket.com');
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/api/v1/auth/oidc/p-entra/start'));
+      const call = mock.calls.find((request) => request.url.endsWith('/auth/route'));
+      expect(await call?.json()).toEqual({ identifier: 'ayse@sirket.com' });
     });
 
-    it('keeps the email form and the forgot-password link for the local method', async () => {
-      mockApi({ ...anonymous, 'GET /api/v1/auth/method': { status: 200, body: { method: 'local' } } });
+    it('names the authorised alternatives of a domain and starts nothing by itself', async () => {
+      const assign = stubNavigation();
+      mockApi({ ...providers(ENTRA, OIDC), ...route('provider', ENTRA, OIDC) });
+      const { user } = renderRoute('/login');
+      await enterName(user, 'ayse@sirket.com');
+      expect(await screen.findByRole('button', { name: 'Microsoft ile giriş yap' })).toBeInTheDocument();
+      expect(assign).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Keycloak ile giriş yap' }));
+      expect(assign).toHaveBeenCalledWith('/api/v1/auth/oidc/p-oidc/start');
+    });
+
+    it('lets the user pick when the name does not decide, and keeps the typed name', async () => {
+      mockApi({ ...providers(LOCAL, LDAP), ...route('choice', LOCAL, LDAP) });
+      const { user } = renderRoute('/login');
+      await enterName(user, 'ahmet.yilmaz');
+      expect(screen.queryByLabelText('Şifre')).not.toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Merkez dizini ile giriş yap' }));
+      expect(await screen.findByLabelText('Kullanıcı adı veya e-posta')).toHaveValue('ahmet.yilmaz');
+      expect(screen.getByLabelText('Şifre')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Başka bir hesap kullan' }));
+      expect(await screen.findByLabelText('E-posta veya kullanıcı adı')).toHaveValue('');
+    });
+
+    it('says so when no provider can sign the name in', async () => {
+      mockApi({ ...providers(ENTRA, OIDC), ...route('none') });
+      const { user } = renderRoute('/login');
+      await enterName(user, 'biri@baska.com');
+      expect(await screen.findByText('Bu hesap için açık bir giriş yöntemi yok. IT ekibinize başvurun.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Yerel yönetici girişi' })).toBeInTheDocument();
+    });
+
+    it('says why an external sign-in came back refused', async () => {
+      mockApi(providers(ENTRA));
+      renderRoute('/login?error=sso');
+      expect(await screen.findByText('Şirket hesabıyla giriş yapılamadı. Hesabınızın yetkili olduğundan emin olun.')).toBeInTheDocument();
+    });
+
+    it('keeps the email form and the forgot-password link when only local sign-in is open', async () => {
+      mockApi(providers(LOCAL));
       renderRoute('/login');
       expect(await screen.findByLabelText('E-posta')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Şifremi unuttum' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Yerel yönetici girişi' })).not.toBeInTheDocument();
     });
   });
 });

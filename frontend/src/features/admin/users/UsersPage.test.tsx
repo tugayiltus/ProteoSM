@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { LDAP_PROVIDER, LOCAL_PROVIDER } from '../../../test/authProviderData';
 import { ADMIN_ME, EMPLOYEE_ME, mockApi, type MockRoutes } from '../../../test/mockApi';
 import { renderRoute } from '../../../test/renderRoute';
 import { chooseOption } from '../../../test/select';
@@ -102,20 +103,21 @@ describe('UsersPage', () => {
     expect(posted.delivery).toBe('email_link');
   });
 
-  it('under a company-account login method, explains the first sign-in and offers no password or email choice', async () => {
+  it('for a domain of a company-account provider, explains the first sign-in and offers no password or email choice', async () => {
     setup({
-      'GET /api/v1/auth/method': { status: 200, body: { method: 'ldap' } },
+      'GET /api/v1/admin/auth-providers': { status: 200, body: [LOCAL_PROVIDER, { ...LDAP_PROVIDER, isEnabled: true }] },
       'POST /api/v1/admin/users': { status: 201, body: { userId: 'u-2', temporaryPassword: null } },
     });
     const { user } = renderRoute('/admin/users');
 
     await user.click(await screen.findByRole('button', { name: 'Yeni kullanıcı' }));
     const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByText('Kullanıcı ilk girişinde şirket hesabıyla bağlanır; e-posta gönderilmez.')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('radio', { name: 'E-posta ile bağlantı gönder' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'E-posta ile bağlantı gönder' })).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('Ad'), 'Deniz');
     await user.type(within(dialog).getByLabelText('Soyad'), 'Aydın');
     await user.type(within(dialog).getByLabelText('E-posta'), 'deniz@sirket.com');
+    expect(await within(dialog).findByText('Kullanıcı ilk girişinde şirket hesabıyla bağlanır; e-posta gönderilmez.')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio', { name: 'E-posta ile bağlantı gönder' })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Oluştur' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -273,5 +275,47 @@ describe('UsersPage', () => {
     expect(await within(dialog).findByText('Rol Çalışan yerine IT personeli olarak kaydedilecek.')).toBeInTheDocument();
     expect(within(dialog).getByText(/Ekip üyelikleri otomatik değişmez/)).toBeInTheDocument();
     expect(within(dialog).queryByText(/yeni bir ekibe eklenemez/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the password choice for an admin of a company-account domain', async () => {
+    setup({ 'GET /api/v1/admin/auth-providers': { status: 200, body: [LOCAL_PROVIDER, { ...LDAP_PROVIDER, isEnabled: true }] } });
+    const { user } = renderRoute('/admin/users');
+
+    await user.click(await screen.findByRole('button', { name: 'Yeni kullanıcı' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('E-posta'), 'deniz@sirket.com');
+    await within(dialog).findByText(/şirket hesabıyla bağlanır/);
+    await chooseOption(user, 'Rol', 'Yönetici', dialog);
+    expect(await within(dialog).findByRole('radio', { name: 'E-posta ile bağlantı gönder' })).toBeInTheDocument();
+  });
+
+  it('shows the linked accounts of a user, removes one and allows a new link', async () => {
+    const linked = { linkAllowedUntil: null, items: [{ id: 'i-1', providerId: 'p-ldap', providerName: 'Merkez dizini', providerType: 'ldap', linkedAt: '2026-12-20T09:00:00Z', lastSignInAt: null }] };
+    let removed = false;
+    let allowed = false;
+    setup({
+      'GET /api/v1/admin/users/u-1/identities': () => ({
+        status: 200,
+        body: { linkAllowedUntil: allowed ? '2026-12-24T09:00:00Z' : null, items: removed ? [] : linked.items },
+      }),
+      'DELETE /api/v1/admin/users/u-1/identities/i-1': () => {
+        removed = true;
+        return { status: 204 };
+      },
+      'POST /api/v1/admin/users/u-1/allow-identity-link': () => {
+        allowed = true;
+        return { status: 200, body: { linkAllowedUntil: '2026-12-24T09:00:00Z', items: [] } };
+      },
+    });
+    const { user } = renderRoute('/admin/users');
+
+    await user.click(await screen.findByRole('button', { name: 'Düzenle İlker Işık' }));
+    const section = within(await screen.findByRole('region', { name: 'Bağlı kimlikler' }));
+    expect(await section.findByText('Merkez dizini')).toBeInTheDocument();
+    await user.click(section.getByRole('button', { name: 'Bağlantıyı kaldır Merkez dizini' }));
+    await user.click(await screen.findByRole('button', { name: 'Onayla' }));
+    expect(await section.findByText('Bu kullanıcı henüz bir şirket hesabına bağlı değil.')).toBeInTheDocument();
+    await user.click(section.getByRole('button', { name: 'Yeni bağlantıya izin ver' }));
+    expect(await section.findByText(/Yeni bağlantıya izin var/)).toBeInTheDocument();
   });
 });
