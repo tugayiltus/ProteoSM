@@ -90,7 +90,7 @@ public sealed class MigrateCommandTests(ApiFactory factory) : IAsyncLifetime
     {
         await using var connection = new NpgsqlConnection(_adminConnectionString);
         await connection.OpenAsync(Ct);
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = PostgresDatabase.AdminCommandTimeoutSeconds };
         await command.ExecuteNonQueryAsync(Ct);
     }
 }

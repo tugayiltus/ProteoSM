@@ -15,6 +15,10 @@ public sealed class PostgresDatabase : IAsyncLifetime
     private const string AdminDatabase = "postgres";
     private const string LocalHost = "localhost";
 
+    // DROP DATABASE waits for a checkpoint and removes the files of every TRUNCATE before it, which can take longer than the
+    // default 30 seconds. A drop that times out marks every test of its collection as failed.
+    public const int AdminCommandTimeoutSeconds = 180;
+
     // replica mode skips the append-only triggers; only the test fixture may wipe audit rows.
     private const string TruncateAllSql =
         "SET session_replication_role = replica; "
@@ -95,7 +99,7 @@ public sealed class PostgresDatabase : IAsyncLifetime
     {
         await using var connection = new NpgsqlConnection(_adminConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = AdminCommandTimeoutSeconds };
         await command.ExecuteNonQueryAsync();
     }
 }
