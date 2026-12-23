@@ -43,7 +43,14 @@
   },
   "auth_providers": {
     "not_tested": "Önce bağlantıyı test edin; test başarılı olmadan bu sağlayıcı açılamaz.",
-    "domain_invalid": "Geçerli bir alan adı yazın (örneğin sirket.com)."
+    "domain_invalid": "Geçerli bir alan adı yazın (örneğin sirket.com).",
+    "domain_default_taken": "Bu alan adının varsayılan sağlayıcısı zaten var. Varsayılanı taşıyın ya da bu sağlayıcıyı alternatif olarak ekleyin.",
+    "alternative_not_confirmed": "Bu alan adı için başka bir sağlayıcı var. Alternatifin çok adımlı doğrulama uygulamayabileceğini onaylayın.",
+    "name_taken": "Bu ad başka bir sağlayıcıda kullanılıyor.",
+    "enabled": "Açık olan bir sağlayıcı kaldırılamaz. Önce kapatın.",
+    "no_local_admin": "Yerel şifresi olan en az bir etkin yönetici kalmalı.",
+    "built_in": "Bu işlem yerel sağlayıcı için yapılamaz.",
+    "unique_id_in_use": "Bu sağlayıcıya bağlı kullanıcılar varken benzersiz kimlik alanı değiştirilemez."
   },
   "setup": {
     "already_completed": "Kurulum zaten tamamlanmış."

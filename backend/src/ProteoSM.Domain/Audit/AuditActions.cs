@@ -17,9 +17,20 @@ public static class AuditActions
     public const string LoginMethodChanged = "auth.method_changed";
     public const string DirectorySignIn = "auth.directory_sign_in";
 
+    public const string AuthProviderCreated = "auth_providers.created";
+    public const string AuthProviderUpdated = "auth_providers.updated";
+    public const string AuthProviderTested = "auth_providers.tested";
+    public const string AuthProviderEnabled = "auth_providers.enabled";
+    public const string AuthProviderDisabled = "auth_providers.disabled";
+    public const string AuthProviderRemoved = "auth_providers.removed";
+    public const string AuthProviderDomainsChanged = "auth_providers.domains_changed";
+    public const string AuthProvidersReordered = "auth_providers.reordered";
+
     public const string UserCreated = "users.created";
     public const string UserCreatedFromDirectory = "users.created_from_directory";
     public const string UserIdentityLinked = "users.identity_linked";
+    public const string UserIdentityUnlinked = "users.identity_unlinked";
+    public const string UserIdentityLinkAllowed = "users.identity_link_allowed";
     public const string UserUpdated = "users.updated";
     public const string UserRoleChanged = "users.role_changed";
     public const string UserDeactivated = "users.deactivated";

@@ -24,6 +24,7 @@ internal static class AdminEndpoints
         admin.MapEmailDeliveryEndpoints();
         admin.MapSlaEndpoints();
         admin.MapAuthSettingsEndpoints();
+        admin.MapAuthProviderEndpoints();
         admin.MapEmailSettingsEndpoints();
         admin.MapInboundMailSettingsEndpoints();
         admin.MapSystemEndpoints();

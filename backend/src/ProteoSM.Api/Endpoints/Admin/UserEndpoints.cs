@@ -23,6 +23,15 @@ internal static class UserEndpoints
         users.MapPost("/{id:guid}/deactivate", DeactivateAsync).ProducesProblem(StatusCodes.Status409Conflict);
         users.MapPost("/{id:guid}/reactivate", ReactivateAsync).ProducesProblem(StatusCodes.Status409Conflict);
         users.MapPost("/{id:guid}/reset-password", ResetPasswordAsync).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound);
+        users.MapGet("/{id:guid}/identities", async (Guid id, ListUserIdentitiesHandler h, CancellationToken ct) => TypedResults.Ok(await h.HandleAsync(id, ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        users.MapDelete("/{id:guid}/identities/{identityId:guid}", async (Guid id, Guid identityId, UnlinkUserIdentityHandler h, CancellationToken ct) =>
+        {
+            await h.HandleAsync(new UnlinkUserIdentityCommand(id, identityId), ct);
+            return TypedResults.NoContent();
+        }).ProducesProblem(StatusCodes.Status404NotFound);
+        users.MapPost("/{id:guid}/allow-identity-link", async (Guid id, AllowIdentityLinkHandler h, CancellationToken ct) => TypedResults.Ok(await h.HandleAsync(id, ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return admin;
     }

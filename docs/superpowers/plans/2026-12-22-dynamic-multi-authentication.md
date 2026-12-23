@@ -81,8 +81,8 @@
 
 **Produces:** the endpoints of spec section 10; error codes `auth_providers.not_tested`, `.domain_default_taken`, `.alternative_not_confirmed`, `.name_taken`, `.enabled`, `.no_local_admin`.
 
-- [ ] Tests: no secret in any response or audit row; enabling untested refused; a failed test of an enabled provider leaves the stored settings unchanged; a second default for a domain 409, also with a disabled provider; moving the default in one request works; an alternative without the confirmation refused, with it audited; delete only when disabled; no step may leave zero active admins with a local password; stale version 409; changes are used by the next sign-in in the same host; non-admins get 403.
-- [ ] Code under `SerializationLocks.AuthProviders`, tests green, commit `feat(auth): administration of login providers`.
+- [x] Tests: no secret in any response or audit row; enabling untested refused; a failed test of an enabled provider leaves the stored settings unchanged; a second default for a domain 409, also with a disabled provider; moving the default in one request works; an alternative without the confirmation refused, with it audited; delete only when disabled; no step may leave zero active admins with a local password; stale version 409; changes are used by the next sign-in in the same host; non-admins get 403.
+- [x] Code under `SerializationLocks.AuthProviders`, tests green, commit `feat(auth): administration of login providers`.
 
 ### Task 6: Routing, Local rules, removal of the old path
 

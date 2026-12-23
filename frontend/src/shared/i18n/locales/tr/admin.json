@@ -213,6 +213,7 @@
     "export_job": "Rapor dışa aktarımı",
     "audit": "Denetim kaydı",
     "auth_settings": "Giriş yöntemi ayarları",
+    "auth_provider": "Kimlik sağlayıcı",
     "brand": "Marka",
     "asset_model": "Model",
     "task": "Görev",
@@ -244,10 +245,22 @@
       "method_changed": "Giriş yöntemi değiştirildi",
       "directory_sign_in": "Şirket hesabıyla giriş"
     },
+    "auth_providers": {
+      "created": "Kimlik sağlayıcı eklendi",
+      "updated": "Kimlik sağlayıcı ayarları değiştirildi",
+      "tested": "Kimlik sağlayıcı bağlantısı test edildi",
+      "enabled": "Kimlik sağlayıcı açıldı",
+      "disabled": "Kimlik sağlayıcı kapatıldı",
+      "removed": "Kimlik sağlayıcı kaldırıldı",
+      "domains_changed": "Kimlik sağlayıcının alan adları değiştirildi",
+      "reordered": "Kimlik sağlayıcıların sırası değiştirildi"
+    },
     "users": {
       "created": "Kullanıcı oluşturuldu",
       "created_from_directory": "Kullanıcı şirket hesabından oluşturuldu",
       "identity_linked": "Kullanıcıya şirket hesabı bağlandı",
+      "identity_unlinked": "Kullanıcının şirket hesabı bağlantısı kaldırıldı",
+      "identity_link_allowed": "Yeni şirket hesabı bağlamaya izin verildi",
       "updated": "Kullanıcı güncellendi",
       "role_changed": "Rol değiştirildi",
       "deactivated": "Kullanıcı pasifleştirildi",

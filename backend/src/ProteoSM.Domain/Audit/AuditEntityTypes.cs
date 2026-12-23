@@ -35,6 +35,7 @@ public static class AuditEntityTypes
     public const string Report = "report";
     public const string ExportJob = "export_job";
     public const string AuthSettings = "auth_settings";
+    public const string AuthProvider = "auth_provider";
     public const string Audit = "audit";
     public const string SystemSettings = "system_settings";
     public const string Announcement = "announcement";

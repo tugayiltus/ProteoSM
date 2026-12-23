@@ -51,4 +51,10 @@ public static class SerializationLocks
 
     /// <summary>The first sign-in of an external identity: one new user per person, one link per permission (ADR-0063).</summary>
     public const long IdentityLink = 7_015;
+
+    /// <summary>
+    /// Changes of login providers: one default per domain, the order, and an admin with a local password when one closes.
+    /// Those that check the admins take <see cref="AdminMembership"/> second (ADR-0063).
+    /// </summary>
+    public const long AuthProviders = 7_016;
 }
