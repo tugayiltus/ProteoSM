@@ -52,6 +52,7 @@ device.
 `change-password-first` marks one session answer as "must change password", because seed accounts have no temporary
 password. Screen still without a shot: the QR scan page (`/scan/asset/:id`), which only redirects; the guide describes it in text.
 On 2026-12-10 the queue cards of İş listem became always visible; `workspace`, `workspace-queue` and `search` were retaken.
+On 2026-12-24 all shots were retaken for the new logo, and the PDF was rebuilt.
 
 Retake all with
 `GUIDE_PASSWORD=<pilot password> tools/guide-screenshots.sh`, or single shots by id.

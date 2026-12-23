@@ -276,6 +276,8 @@ export const MANIFEST: readonly GuideShot[] = [
     setup: async (page) => {
       await openFirstRecord(page);
       await openFirstIncident(page);
+      // The problem page stays on screen until the incident renders; its heading must not be picked up.
+      await page.getByRole('heading', { name: 'İlgili arızalar' }).waitFor({ state: 'hidden' });
       await page.getByRole('heading', { name: 'Problem', exact: true }).scrollIntoViewIfNeeded();
     },
   },
