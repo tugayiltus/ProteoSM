@@ -36,14 +36,14 @@ describe('LocationsPage', () => {
   it('does not offer the location itself or its children as a new parent', async () => {
     mockApi({
       'GET /api/v1/auth/me': { status: 200, body: ADMIN_ME },
-      'GET /api/v1/admin/locations': { status: 200, body: LOCATIONS },
+      'GET /api/v1/admin/locations': { status: 200, body: [...LOCATIONS, { id: 'd', name: 'Depo', parentId: null, isActive: true, version: 1 }] },
     });
     const { user } = renderRoute('/admin/locations');
 
     const campusRow = (await screen.findByText('Merkez Kampüs')).closest<HTMLElement>('[role="listitem"]')!;
     await user.click(within(campusRow).getAllByRole('button', { name: /^Düzenle/ })[0]!);
     await user.click(within(await screen.findByRole('dialog')).getByRole('combobox', { name: 'Üst lokasyon' }));
-    expect(await screen.findByRole('listbox', { name: 'Üst lokasyon' })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: 'Depo' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /A Blok/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Merkez Kampüs' })).not.toBeInTheDocument();
   });
