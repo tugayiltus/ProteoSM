@@ -367,7 +367,7 @@ function routesFor(role: Role, s: Seeds): { routes: string[]; menu: Set<string> 
   ];
   const admin = [
     '/approvals', '/admin', '/admin/users', '/admin/departments', '/admin/locations', '/admin/teams', '/admin/categories', '/admin/request-types', '/admin/services', '/admin/brands', '/admin/models',
-    '/admin/email-templates', '/admin/email-deliveries', '/admin/email-sending', '/admin/announcements', '/admin/sla/calendar', '/admin/sla/policy', '/admin/settings', '/admin/login-method', '/admin/monitoring',
+    '/admin/email-templates', '/admin/email-deliveries', '/admin/email-sending', '/admin/announcements', '/admin/sla/calendar', '/admin/sla/policy', '/admin/settings', '/admin/identity-providers', '/admin/identity-providers/new', '/admin/monitoring',
     '/admin/system', '/admin/audit',
   ];
   const menu = new Set(['/', '/tickets', '/kb', '/assets/mine', '/software/mine', '/workspace', '/tasks', '/problems', '/changes', '/releases', '/assets', '/services', '/licences', '/reports', '/approvals', ...admin.filter((r) => r.startsWith('/admin'))]);

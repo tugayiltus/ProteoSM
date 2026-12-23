@@ -3,27 +3,48 @@ import { expect, test } from '@playwright/test';
 import { expectNoHorizontalScroll } from './helpers';
 import { adminSession } from './world';
 
-test('admin saves Active Directory settings; the method cannot be switched on untested and login stays local', async ({ browser }) => {
+test('admin adds an Active Directory provider; it stays closed until tested and login stays local', async ({ browser }) => {
   const admin = await adminSession(browser);
   const page = admin.page;
 
-  await page.goto('/admin/login-method');
-  const ldap = page.getByRole('region', { name: 'Active Directory (LDAP)' });
-  await ldap.getByLabel(/^Sunucu/).fill('dc1.sirket.local');
-  await ldap.getByLabel(/^Arama kökü/).fill('DC=sirket,DC=local');
-  await ldap.getByLabel(/^Servis hesabı DN/).fill('CN=svc,DC=sirket,DC=local');
-  await ldap.getByLabel(/^Servis hesabı şifresi/).fill('svc-şifre');
-  await ldap.getByRole('button', { name: 'Kaydet' }).click();
-
-  await expect(ldap.getByText('Kayıtlı. Değiştirmek için yeni değeri yazın.')).toBeVisible();
-  await expect(ldap.getByLabel(/^Servis hesabı şifresi/)).toHaveValue('');
-  await expect(ldap.getByRole('button', { name: 'Bu yöntemi aç' })).toHaveAttribute('aria-disabled', 'true');
+  await page.goto('/admin/identity-providers');
+  await expect(page.getByText('Yerel yönetici girişi')).toBeVisible();
   await expectNoHorizontalScroll(page);
+  await page.getByRole('button', { name: 'Sağlayıcı ekle' }).click();
+
+  const settings = page.getByRole('region', { name: 'Bağlantı ayarları' });
+  await settings.getByLabel(/^Görünen ad/).fill('Merkez dizini');
+  await settings.getByLabel(/^Sunucu 1/).fill('dc1.sirket.local');
+  await settings.getByLabel(/^Arama kökü/).fill('DC=sirket,DC=local');
+  await settings.getByLabel(/^Servis hesabı DN/).fill('CN=svc,DC=sirket,DC=local');
+  await settings.getByLabel(/^Servis hesabı şifresi/).fill('svc-şifre');
+  await settings.getByRole('button', { name: 'Oluştur' }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Merkez dizini' })).toBeVisible();
+  await expect(settings.getByText('Kayıtlı. Değiştirmek için yeni değeri yazın.')).toBeVisible();
+  await expect(settings.getByLabel(/^Servis hesabı şifresi/)).toHaveValue('');
+  const state = page.getByRole('region', { name: 'Durum' });
+  await expect(state.getByRole('button', { name: 'Aç', exact: true })).toHaveAttribute('aria-disabled', 'true');
+  await expectNoHorizontalScroll(page);
+
+  const domains = page.getByRole('region', { name: 'E-posta alan adları' });
+  await domains.getByLabel('Alan adı', { exact: true }).fill('dizin.example');
+  await domains.getByRole('button', { name: 'Ekle' }).click();
+  await domains.getByRole('button', { name: 'Alan adlarını kaydet' }).click();
+  await expect(domains.getByRole('button', { name: 'Alan adlarını kaydet' })).toHaveAttribute('aria-disabled', 'true');
+  await page.reload();
+  await expect(domains.getByText('dizin.example', { exact: true })).toBeVisible();
 
   const visitor = await browser.newContext();
   const login = await visitor.newPage();
   await login.goto('/login');
-  await expect(login.getByLabel('E-posta')).toBeVisible();
-  await expect(login.getByRole('button', { name: 'Microsoft ile giriş yap' })).toHaveCount(0);
+  await expect(login.getByLabel('E-posta', { exact: true })).toBeVisible();
+  await expect(login.getByRole('button', { name: 'Devam' })).toHaveCount(0);
   await visitor.close();
+
+  // The provider list is shared by the run: leave it as it was found.
+  await state.getByRole('button', { name: 'Sağlayıcıyı kaldır' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Kaldır', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/identity-providers$/);
+  await expect(page.getByText('Merkez dizini')).toHaveCount(0);
 });
