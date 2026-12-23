@@ -30,8 +30,10 @@ test('admin adds an Active Directory provider; it stays closed until tested and 
   const domains = page.getByRole('region', { name: 'E-posta alan adları' });
   await domains.getByLabel('Alan adı', { exact: true }).fill('dizin.example');
   await domains.getByRole('button', { name: 'Ekle' }).click();
+  // The button is also disabled while the request runs, so only the answer proves the save.
+  const saved = page.waitForResponse((response) => response.request().method() === 'PUT' && response.url().endsWith('/domains'));
   await domains.getByRole('button', { name: 'Alan adlarını kaydet' }).click();
-  await expect(domains.getByRole('button', { name: 'Alan adlarını kaydet' })).toHaveAttribute('aria-disabled', 'true');
+  expect((await saved).status()).toBe(200);
   await page.reload();
   await expect(domains.getByText('dizin.example', { exact: true })).toBeVisible();
 
