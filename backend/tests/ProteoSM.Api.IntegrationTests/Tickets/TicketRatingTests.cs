@@ -30,7 +30,9 @@ internal static class TicketRatingSteps
 [Collection(ApiCollection3.Name)]
 public sealed class TicketRatingTests(ApiFactory factory) : IAsyncLifetime
 {
-    private const int ParallelRounds = 10;
+    private const int ParallelRatings = 2;
+    private static readonly TimeSpan InsertWaitTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan InsertPollInterval = TimeSpan.FromMilliseconds(20);
     private const string ServiceAction = "service";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -201,36 +203,56 @@ public sealed class TicketRatingTests(ApiFactory factory) : IAsyncLifetime
     }
 
     /// <summary>
-    /// Two first ratings at once: the unique index keeps one row and the loser gets 409, never 500. The race is not
-    /// forced, so the test repeats on fresh tickets until both requests insert at the same time at least once.
+    /// Two first ratings at once: the unique index keeps one row and the loser gets 409, never 500. A table lock that
+    /// allows reads and stops inserts holds both requests after they saw no rating, so they always collide.
     /// </summary>
     [Fact]
     public async Task Two_parallel_first_ratings_leave_one_row_and_one_409()
     {
         var world = await TicketWorld.CreateAsync(factory);
-        var conflicts = 0;
+        var completed = await TicketRatingSteps.CompleteAsync(world.Desk, await TicketWorld.CreateIncidentAsync(world.Employee));
 
-        for (var round = 0; round < ParallelRounds && conflicts == 0; round++)
+        await using var holder = factory.Database.CreateDbContext();
+        await using var transaction = await holder.Database.BeginTransactionAsync(Ct);
+        await holder.Database.ExecuteSqlAsync($"LOCK TABLE ticket_ratings IN SHARE MODE", Ct);
+        var calls = Task.WhenAll(
+            TicketRatingSteps.RateAsync(world.Employee, completed, 4),
+            TicketRatingSteps.RateAsync(world.Employee, completed, 2));
+        await WaitUntilInsertsBlockedAsync(calls);
+        await transaction.CommitAsync(Ct);
+
+        var responses = await calls;
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).Order());
+        Assert.Equal(ErrorCodes.ConcurrencyConflict, await ApiClient.ReadCodeAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict)));
+        responses.ToList().ForEach(r => r.Dispose());
+
+        await using var db = factory.Database.CreateDbContext();
+        var ticketId = completed.GetProperty("id").GetGuid();
+        Assert.Equal(1, await db.TicketRatings.CountAsync(r => r.TicketId == ticketId, Ct));
+    }
+
+    /// <summary>Returns once both inserts wait for the table lock; pg_locks spans all databases, so it filters on this one.</summary>
+    private async Task WaitUntilInsertsBlockedAsync(Task calls)
+    {
+        var deadline = DateTimeOffset.UtcNow + InsertWaitTimeout;
+        while (!calls.IsCompleted && DateTimeOffset.UtcNow < deadline)
         {
-            var completed = await TicketRatingSteps.CompleteAsync(world.Desk, await TicketWorld.CreateIncidentAsync(world.Employee));
-            var responses = await Task.WhenAll(
-                TicketRatingSteps.RateAsync(world.Employee, completed, 4),
-                TicketRatingSteps.RateAsync(world.Employee, completed, 2));
-            var codes = responses.Select(r => r.StatusCode).Order().ToArray();
-            foreach (var response in responses.Where(r => r.StatusCode == HttpStatusCode.Conflict))
+            await using var probe = factory.Database.CreateDbContext();
+            var waiting = await probe.Database
+                .SqlQuery<int>($"""
+                    SELECT count(*)::int AS "Value" FROM pg_locks
+                    WHERE relation = 'ticket_ratings'::regclass AND NOT granted
+                      AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                    """)
+                .SingleAsync(Ct);
+            if (waiting == ParallelRatings)
             {
-                Assert.Equal(ErrorCodes.ConcurrencyConflict, await ApiClient.ReadCodeAsync(response));
+                return;
             }
 
-            Assert.True(codes is [HttpStatusCode.OK, HttpStatusCode.OK] or [HttpStatusCode.OK, HttpStatusCode.Conflict], string.Join(",", codes));
-            conflicts += codes.Count(c => c == HttpStatusCode.Conflict);
-            responses.ToList().ForEach(r => r.Dispose());
-
-            await using var db = factory.Database.CreateDbContext();
-            var ticketId = completed.GetProperty("id").GetGuid();
-            Assert.Equal(1, await db.TicketRatings.CountAsync(r => r.TicketId == ticketId, Ct));
+            await Task.Delay(InsertPollInterval, Ct);
         }
 
-        Assert.Equal(1, conflicts);
+        Assert.Fail("The two ratings did not both wait to insert.");
     }
 }
