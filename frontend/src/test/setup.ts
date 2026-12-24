@@ -24,10 +24,17 @@ if (typeof window.matchMedia !== 'function') {
   });
 }
 
+/** Astryx draws toasts in this separate React root when the tree has no `LayerProvider`. */
+const TOAST_FALLBACK_SELECTOR = '[data-astryx-toast-fallback]';
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   resetColorModeForTests();
+  // `cleanup` does not unmount that root. Its late renders fail the run with "window is not defined" after jsdom closes.
+  if (document.querySelector(TOAST_FALLBACK_SELECTOR) !== null) {
+    throw new Error('A toast rendered outside LayerProvider. Render the page with renderRoute, or add LayerProvider.');
+  }
 });
 
 // jsdom has no canvas: Chart.js cannot draw or measure and throws while resizing a detached canvas. Tests check the
