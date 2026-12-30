@@ -11,7 +11,9 @@ dotnet format backend/ProteoSM.slnx --verify-no-changes --exclude "$MIGRATIONS_D
 # The budget covers the known, reasoned exceptions: native download links (the router must not handle a file URL),
 # the Chart.js canvas parent (position + height), and native <form>/<main> semantics. Lower it when one goes away.
 export DOCTOR_FINDINGS_BUDGET=16
-doctor_json="$(cd frontend && npx astryx doctor --built . --json)"
+# The doctor exits non-zero when a check fails: keep the status, so the report below still names the failed check.
+doctor_status=0
+doctor_json="$(cd frontend && npx astryx doctor --built . --json)" || doctor_status=$?
 DOCTOR_JSON="$doctor_json" node -e '
   const report = JSON.parse(process.env.DOCTOR_JSON);
   const checks = [];
@@ -32,4 +34,8 @@ DOCTOR_JSON="$doctor_json" node -e '
   if (checks.length === 0) console.error("astryx doctor: no checks in the JSON report");
   process.exit(failed.length > 0 || findings > budget || checks.length === 0 ? 1 : 0);
 '
+if [ "$doctor_status" -ne 0 ]; then
+  echo "astryx doctor exited with $doctor_status." >&2
+  exit "$doctor_status"
+fi
 tools/check-doc-paths.sh
