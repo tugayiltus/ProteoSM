@@ -50,7 +50,7 @@ Adapted from the Astryx design records (`docs/design/` in `meta/astryx`). Astryx
 - Names, structure and control flow explain the code. A comment explains only what the code cannot show: a reason, a constraint, an invariant, or a browser quirk.
 - Never narrate the code or restate a name or a type. Never cite a pull request, an issue or a date. Cite an ADR as `(ADR-NNNN)` only where that decision applies.
 - Write comments in Simplified Technical English: at most 20 words in an instruction, 25 in a description. One topic per sentence, active voice, present tense, simple words with one meaning, no filler.
-- A file created or rewritten in the migration starts with a short header (about 12 lines at most): `@input` (what it takes), `@output` (what it renders or returns), `@position` (where it sits in the app). Keep the header true when the file changes.
+- A new or rewritten file starts with a short header (about 12 lines at most): `@input` (what it takes), `@output` (what it renders or returns), `@position` (where it sits in the app). Keep the header true when the file changes.
 - Keep JSDoc on exported components, props, hooks and utilities. `@example` fences are plain ```` ``` ````, never ```` ```tsx ````.
 - Every `useEffect` has one line that names the external system it synchronizes.
 
