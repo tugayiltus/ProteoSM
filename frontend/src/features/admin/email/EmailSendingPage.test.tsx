@@ -85,8 +85,12 @@ describe('EmailSendingPage', () => {
   });
 
   it('allows Yok only without a user name and says why', async () => {
-    const { form } = await openPage();
-    expect(within(form).getByRole('radio', { name: /^Yok/ })).toBeDisabled();
+    const { user, form } = await openPage();
+    // Astryx keeps the option focusable so its reason can be read; it must still refuse the click.
+    const none = within(form).getByRole('radio', { name: /^Yok/ });
+    expect(none).toHaveAttribute('aria-disabled', 'true');
+    await user.click(none);
+    expect(none).not.toBeChecked();
     expect(within(form).getByText(/Kullanıcı adı varken seçilemez/)).toBeInTheDocument();
   });
 
