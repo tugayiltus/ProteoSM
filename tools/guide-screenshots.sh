@@ -7,7 +7,8 @@
 #   GUIDE_PASSWORD=<pilot password> tools/guide-screenshots.sh [id ...]
 #
 # Optional ids limit the run to those manifest entries. Environment: GUIDE_PASSWORD (required; never stored),
-# PROTEOSM_DB_HOST / PROTEOSM_DB_NAME / PROTEOSM_DB_USER. Only databases named proteosm_pilot* are used, never the development one.
+# PROTEOSM_DB_HOST / PROTEOSM_DB_NAME / PROTEOSM_DB_USER, GUIDE_IMAGES_DIR (absolute target folder; the README shots live in
+# docs/brand/screens). Only databases named proteosm_pilot* are used, never the development one.
 # Uses API port 5313 and preview port 5312; both must be free (tools/e2e.sh and tools/perf-measure.sh use the same ports).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -29,7 +30,7 @@ readonly JOB_INTERVAL_SECONDS=2
 readonly WORKER_JOB_COUNT=5
 readonly HEARTBEAT_TABLE="worker_heartbeats"
 readonly LOG_DIR="frontend/e2e-logs"
-readonly IMAGES_DIR="$PWD/docs/user-guides/images"
+readonly IMAGES_DIR="${GUIDE_IMAGES_DIR:-$PWD/docs/user-guides/images}"
 
 if [[ -z "${GUIDE_PASSWORD:-}" ]]; then
   echo "GUIDE_PASSWORD is not set (the pilot password printed by tools/seed-pilot.sh --fresh)." >&2

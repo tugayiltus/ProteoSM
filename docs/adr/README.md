@@ -33,7 +33,7 @@ Template: `~/.claude/templates/adr-template.md`. File names: `NNNN-kebab-case-ti
 | [0027](0027-astryx-design-system.md) | Astryx Design System Replaces CoreUI | accepted | 2026-11-10 |
 | [0028](0028-incident-device-from-qr-scan.md) | A New Incident May Name Any Reportable Device (QR Scan) | accepted | 2026-11-12 |
 | [0029](0029-yearly-asset-tags.md) | Yearly Asset Tags (ASSET-YYYY-NNNN) | accepted | 2026-11-12 |
-| [0030](0030-login-method-chosen-in-the-admin-panel.md) | Login Method Chosen in the Admin Panel (Local, Microsoft Entra ID or Active Directory) | accepted | 2026-11-12 |
+| [0030](0030-login-method-chosen-in-the-admin-panel.md) | Login Method Chosen in the Admin Panel (Local, Microsoft Entra ID or Active Directory) | superseded by ADR-0063 | 2026-11-12 |
 | [0031](0031-tasks-and-changes-as-separate-records.md) | Tasks and Changes as Separate Records with One Combined Work List | accepted | 2026-11-13 |
 | [0032](0032-change-approval.md) | Change Approval in Its Own Table with a Plan Fingerprint | accepted | 2026-11-13 |
 | [0033](0033-ticket-change-links-and-central-search.md) | Ticket-Change Links and Central Search | accepted | 2026-11-19 |
@@ -66,3 +66,4 @@ Template: `~/.claude/templates/adr-template.md`. File names: `NNNN-kebab-case-ti
 | [0060](0060-browser-security-headers.md) | Browser Security Headers from the API | accepted | 2026-12-05 |
 | [0061](0061-clamav-file-scanner.md) | Scan Uploaded Files with ClamAV | accepted | 2026-12-05 |
 | [0062](0062-app-theme-on-neutral.md) | App Theme on Top of the Neutral Theme | accepted | 2026-12-05 |
+| [0063](0063-many-login-providers-from-the-database.md) | Many Login Providers at the Same Time, Managed in the Admin Panel | accepted | 2026-12-23 |

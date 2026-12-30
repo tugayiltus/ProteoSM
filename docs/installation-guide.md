@@ -138,9 +138,10 @@ Giriş yaptıktan sonra sağ üstteki **Yönetim** bağlantısını açın.
    `deploy/.env` içindeki SMTP değerlerini veya panel ayarlarını düzeltin
    (bkz. [Yönetim: e-posta ve sistem](user-guides/admin-email-and-system.md)).
 3. **Genel ayarlar:** SLA eskalasyonu için iletişim kişisini ve diğer genel ayarları girin.
-4. **Giriş yöntemi (isteğe bağlı):** Kullanıcılar şirket hesabıyla girecekse **Giriş yöntemi** sayfasında
-   **Microsoft (Entra ID)** veya **Active Directory (LDAP)** bilgilerini girin, **Bağlantıyı test et**, sonra
-   **Bu yöntemi aç**. Yöneticiler her zaman yerel şifreyle de girebilir
+4. **Kimlik sağlayıcıları (isteğe bağlı):** Kullanıcılar şirket hesabıyla girecekse **Kimlik sağlayıcıları** sayfasında
+   **Sağlayıcı ekle** ile **Microsoft (Entra ID)**, **Active Directory (LDAP)** veya **OpenID Connect** ekleyin. Bilgileri
+   ve şirketin e-posta alan adını kaydedin, **Bağlantıyı test et**, sonra **Aç**. Birden çok sağlayıcı aynı anda açık
+   olabilir. Yöneticiler her zaman yerel şifreyle de girebilir
    (bkz. [Yönetim: kullanıcılar ve organizasyon](user-guides/admin-users-and-organization.md)).
 5. **Gelen posta (isteğe bağlı):** Çalışanların bildirim e-postalarına verdiği yanıtlar kayda eklensin isteniyorsa
    **Gelen posta ayarları** sayfasında ortak posta kutusunun IMAP bilgilerini girin.

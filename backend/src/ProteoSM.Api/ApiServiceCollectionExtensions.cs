@@ -21,6 +21,7 @@ internal static class ApiServiceCollectionExtensions
 {
     private const string SessionCookieName = "__Host-proteosm";
     private const string AntiforgeryCookieName = "__Host-proteosm-af";
+    private const string ApiTitle = "ProteoSM API";
     private const string UnknownClient = "unknown";
     private static readonly TimeSpan RateLimitWindow = TimeSpan.FromMinutes(1);
 
@@ -60,7 +61,15 @@ internal static class ApiServiceCollectionExtensions
         services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
         services.AddProblemDetails();
         services.AddExceptionHandler<ApiExceptionHandler>();
-        services.AddOpenApi(options => options.AddSchemaTransformer<OmittedWhenNullSchemaTransformer>());
+        services.AddOpenApi(options =>
+        {
+            options.AddSchemaTransformer<OmittedWhenNullSchemaTransformer>();
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = ApiTitle;
+                return Task.CompletedTask;
+            });
+        });
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
@@ -76,7 +85,7 @@ internal static class ApiServiceCollectionExtensions
                 options.Events.OnRedirectToLogin = context => ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status401Unauthorized, ErrorCodes.Unauthenticated);
                 options.Events.OnRedirectToAccessDenied = context => ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status403Forbidden, ErrorCodes.Forbidden);
             })
-            .AddEntra();
+            .AddOidcProviders();
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<IOptions<SecurityOptions>>((cookie, security) => cookie.ExpireTimeSpan = TimeSpan.FromHours(security.Value.SessionHours));
 
@@ -108,6 +117,9 @@ internal static class ApiServiceCollectionExtensions
             options.OnRejected = (context, _) => new ValueTask(
                 ApiProblem.WriteAsync(context.HttpContext, StatusCodes.Status429TooManyRequests, ErrorCodes.RateLimited));
             options.AddPolicy(RateLimitPolicies.Login, context =>
+                PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.LoginPermitLimitPerMinute));
+            // One request per sign-in, counted on its own so that it does not halve the login limit.
+            options.AddPolicy(RateLimitPolicies.SignInRoute, context =>
                 PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.LoginPermitLimitPerMinute));
             options.AddPolicy(RateLimitPolicies.ForgotPassword, context =>
                 PerClientPerMinute(context, context.RequestServices.GetRequiredService<IOptions<SecurityOptions>>().Value.ForgotPasswordPermitLimitPerMinute));

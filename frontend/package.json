@@ -15,8 +15,8 @@
     "gen:api": "openapi-typescript openapi/ProteoSM.Api.json -o src/shared/api/schema.d.ts"
   },
   "dependencies": {
-    "@astryxdesign/core": "^0.7.17",
-    "@astryxdesign/theme-neutral": "^0.7.17",
+    "@astryxdesign/core": "^0.7.28",
+    "@astryxdesign/theme-neutral": "^0.7.28",
     "@fontsource/figtree": "^5.3.0",
     "@hookform/resolvers": "^7.0.9",
     "@stylexjs/stylex": "^0.19.2",
@@ -36,7 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "^0.7.17",
+    "@astryxdesign/cli": "^0.7.28",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^8.0.0",

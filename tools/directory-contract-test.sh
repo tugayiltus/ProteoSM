@@ -20,6 +20,7 @@ readonly LDAP_API_TEST_CLASS=ProteoSM.Api.IntegrationTests.Auth.LdapApiContractT
 readonly LDAP_OUTAGE_TEST_CLASS=ProteoSM.Api.IntegrationTests.Auth.LdapOutageContractTests
 readonly OIDC_TEST_CLASS=ProteoSM.Api.IntegrationTests.Auth.OidcContractTests
 readonly LDAP_SERVICE=openldap
+readonly LDAP_PARTNER_SERVICE=openldap-partner
 readonly OIDC_SERVICE=oidc
 readonly RUNNER_SERVICE=ldap-tests
 readonly READY_ATTEMPTS=60
@@ -35,13 +36,17 @@ readonly LDAP_BIND_PASSWORD="Svc-test-pass-2026"
 readonly LDAP_USER="deniz.test"
 readonly LDAP_PASSWORD="Deniz-test-pass-2026"
 readonly LDAP_EMAIL="deniz.test@proteosm-test.example"
+# The second directory (seed-partner.ldif): same user name and id, another person.
+readonly LDAP_PARTNER_PASSWORD="Ortak-test-pass-2026"
+readonly LDAP_PARTNER_EMAIL="deniz.test@ortak-test.example"
 
 # mock-oauth2-server on the host port published in compose.yaml; the issuer id doubles as the tenant id.
 readonly OIDC_URL="http://127.0.0.1:8089"
 readonly OIDC_TENANT="3c0f7a2e-5b1d-4e8a-9c6f-2d4b8e1a7f30"
+readonly OIDC_PARTNER_TENANT="8d5e2b7c-6f3a-4c1d-9b8e-7a6f5e4d3c2b"
 readonly OIDC_METADATA_PATH="/.well-known/openid-configuration"
 
-export PROTEOSM_TEST_OIDC_TENANT="$OIDC_TENANT"
+export PROTEOSM_TEST_OIDC_TENANT="$OIDC_TENANT" PROTEOSM_TEST_OIDC_PARTNER_TENANT="$OIDC_PARTNER_TENANT"
 
 colima_started_here=false
 
@@ -78,7 +83,7 @@ if ! colima status >/dev/null 2>&1; then
 fi
 
 echo "==> Starting OpenLDAP (test CA, seed) and the OIDC mock"
-compose up --detach --build "$LDAP_SERVICE" "$OIDC_SERVICE"
+compose up --detach --build "$LDAP_SERVICE" "$LDAP_PARTNER_SERVICE" "$OIDC_SERVICE"
 
 wait_for() {
   local description=$1
@@ -92,15 +97,16 @@ wait_for() {
     sleep "$READY_DELAY_SECONDS"
   done
   echo "error: $description did not become ready" >&2
-  compose logs "$LDAP_SERVICE" "$OIDC_SERVICE" >&2 || true
+  compose logs "$LDAP_SERVICE" "$LDAP_PARTNER_SERVICE" "$OIDC_SERVICE" >&2 || true
   return 1
 }
 
 ldap_healthy() {
-  [[ "$(docker inspect --format '{{.State.Health.Status}}' "$(compose ps --quiet "$LDAP_SERVICE")")" == healthy ]]
+  [[ "$(docker inspect --format '{{.State.Health.Status}}' "$(compose ps --quiet "$1")")" == healthy ]]
 }
 
-wait_for "OpenLDAP (seed loaded, LDAPS and StartTLS bind)" ldap_healthy
+wait_for "OpenLDAP (seed loaded, LDAPS and StartTLS bind)" ldap_healthy "$LDAP_SERVICE"
+wait_for "OpenLDAP of the partner" ldap_healthy "$LDAP_PARTNER_SERVICE"
 wait_for "OIDC mock metadata" curl --silent --fail "$OIDC_URL/$OIDC_TENANT$OIDC_METADATA_PATH"
 
 # The seed is loaded by the container on its first start (deploy/test-directory/openldap/entrypoint.sh); check
@@ -127,6 +133,9 @@ export PROTEOSM_TEST_LDAP_BIND_PASSWORD="$LDAP_BIND_PASSWORD"
 export PROTEOSM_TEST_LDAP_USER="$LDAP_USER"
 export PROTEOSM_TEST_LDAP_PASSWORD="$LDAP_PASSWORD"
 export PROTEOSM_TEST_LDAP_EMAIL="$LDAP_EMAIL"
+export PROTEOSM_TEST_LDAP_PARTNER_HOST="$LDAP_PARTNER_SERVICE"
+export PROTEOSM_TEST_LDAP_PARTNER_PASSWORD="$LDAP_PARTNER_PASSWORD"
+export PROTEOSM_TEST_LDAP_PARTNER_EMAIL="$LDAP_PARTNER_EMAIL"
 
 echo "==> LDAP contract over LDAPS (port $LDAPS_PORT)"
 export PROTEOSM_TEST_LDAP_PORT="$LDAPS_PORT" PROTEOSM_TEST_LDAP_SECURITY=Ldaps

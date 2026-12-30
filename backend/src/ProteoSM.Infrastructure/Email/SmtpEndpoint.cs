@@ -2,6 +2,7 @@ using MailKit.Security;
 using MimeKit;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Domain.Email;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Email;
 
@@ -24,7 +25,7 @@ internal sealed class SmtpEndpoint
     public string? Password { get; init; }
 
     /// <summary>
-    /// True for an admin-chosen host: the connection goes only to addresses <see cref="SmtpTargetPolicy"/> allows, checked
+    /// True for an admin-chosen host: the connection goes only to addresses <see cref="OutboundTargetPolicy"/> allows, checked
     /// at each send, because the host name can point somewhere else after the test send.
     /// </summary>
     public bool CheckTarget { get; init; }

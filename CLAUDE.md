@@ -39,10 +39,12 @@ Run through `tools/` scripts.
 - `tools/perf-measure.sh` (`PERF_PASSWORD`) — perf run, writes `docs/release/performance.md`.
 - `tools/load-pilot.sh` (`LOAD_PASSWORD`) — pilot capacity run (1x/2x/5x virtual users, burst, mail drain) on the local pilot DB, writes `docs/release/capacity.md`.
 - `tools/guide-screenshots.sh` (`GUIDE_PASSWORD`), `tools/build-user-guide.sh` — guide screenshots; `combined.md` + A4 `combined.pdf`.
+- `tools/brand-social-preview.sh` — render `docs/brand/cover.html` to the README covers and `docs/brand/social-preview.png` (GitHub social preview; upload by hand in the repository settings).
 - `tools/ci-lint.sh` — actionlint on the workflows.
 - `tools/check-doc-paths.sh [file ...]` — every `tools/`/`deploy/` path named in the docs exists; run after doc edits.
 - `tools/with-db.sh <command>` — start local PostgreSQL for one command and stop it again (when the owner keeps the database stopped).
 - `tools/progress.sh [plan-file]` — plan task status from the SDD ledger (`.superpowers/sdd/<plan>/progress.md`) + branch, recent commits, uncommitted changes. Default: newest plan. `tools/progress-watch.sh [seconds] [plan-file]` re-runs it on an interval.
+- `tools/dashboard.sh [--start|--stop|--force-stop|--render]` — local dashboard `.superpowers/dashboard/index.html`; phases and headline come from the hand-kept `status.json` next to it.
 - `tools/directory-contract-test.sh` — LDAP/OIDC sign-in contract tests against local fake directories (`deploy/test-directory/`); needs Docker (starts/stops Colima itself), not in CI; results in `docs/release/directory-contract-test.md`.
 
 ## Quality gates (must pass before commit)
@@ -69,7 +71,7 @@ Run through `tools/` scripts.
 
 ## Architectural decisions
 - Recorded as ADRs in `docs/adr/`, template `~/.claude/templates/adr-template.md`, index `docs/adr/README.md`.
-- Significant architectural decision: add an ADR in the same change.
+- Significant architectural decision: add an ADR on the same branch, in a commit after the one that lands the decision, and cite that commit's SHA.
 
 ## Docs
 - `README.md` — overview, architecture, commands, quality gates.
@@ -87,4 +89,4 @@ Run through `tools/` scripts.
 
 ## Graphify
 
-This repo is indexed in Graphify. For questions about code structure, callers, dependencies, or the impact of a change, use Graphify's MCP tools before grep or reading files one by one: query_graph for how something works, graphify_find for where a symbol is defined, graphify_callers for who calls it, graphify_impact for what a change could affect, review_status for Graphify's review of a pull request. Use grep for exact strings, such as error messages or config keys. If a Graphify tool fails or the repository isn't indexed, say so, then fall back to grep.
+This repo is indexed in Graphify. For one symbol (definition, references, callers), use the `LSP` tool. For how something works, dependencies across files, or the impact of a change, use Graphify's MCP tools before grep or reading files one by one: query_graph for how something works, graphify_file_neighbors for a file's dependencies, graphify_impact for what a change could affect, review_status for Graphify's review of a pull request. Use grep for exact strings, such as error messages or config keys. If a Graphify tool fails or the repository isn't indexed, say so, then fall back to grep.

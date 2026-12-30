@@ -52,6 +52,16 @@ Rules kept: moving a screen never changes a right (ADR-0038). The software list 
 - `capabilities.md`, the admin guide pages and `combined.pdf` describe those changes.
 - `docs/release/acceptance.md` maps the phase 7–9 criteria A1–A9 to the tests that prove them; all nine pass.
 
+## Done on 2026-12-23 (PR #24, `feature/dynamic-multi-authentication`)
+
+- Several login providers at the same time (Local, Entra ID, LDAP, OpenID Connect), routed by email domain (ADR-0063).
+  Plan: `docs/superpowers/plans/2026-12-22-dynamic-multi-authentication.md`.
+- Installation guide, architecture document, user guide and PDF describe the new pages. `tools/dashboard.sh` added.
+- Open: sign-in against a real Entra ID tenant and a real Active Directory is not tested.
+- Open, minor: the "unique id attribute in use" check in `UpdateAuthProvider` runs before the lock, so a first link made
+  in the same moment is not seen. Renaming an enabled provider also runs its connection test, so a rename is refused
+  while the directory is down.
+
 ## Open check
 
 - One E2E run on 2026-11-25 stayed on the login page after a successful sign-in (`frontend/e2e/tasks.spec.ts`, `mobile-360`). Cause unknown; not seen since. `tools/e2e.sh` keeps the trace and the API, Worker and preview logs of a failed test in `tmp/e2e-failures/`, so the next occurrence can be diagnosed.

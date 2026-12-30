@@ -29,7 +29,9 @@ namespace ProteoSM.Application.Abstractions;
 public interface IAppDbContext
 {
     DbSet<User> Users { get; }
-    DbSet<AuthSettings> AuthSettings { get; }
+    DbSet<AuthProvider> AuthProviders { get; }
+    DbSet<AuthProviderDomain> AuthProviderDomains { get; }
+    DbSet<ExternalIdentity> ExternalIdentities { get; }
     DbSet<EmailSettings> EmailSettings { get; }
     DbSet<InboundMailSettings> InboundMailSettings { get; }
     DbSet<InboundMessage> InboundMessages { get; }
@@ -117,9 +119,6 @@ public interface IAppDbContext
     /// <summary>Makes the next save fail with a concurrency error unless the row still has <paramref name="expectedVersion"/>.</summary>
     void SetExpectedVersion<TEntity>(TEntity entity, uint expectedVersion)
         where TEntity : Entity;
-
-    /// <summary>The same check for the login settings row, which is not an <see cref="Entity"/> (fixed singleton id).</summary>
-    void SetExpectedVersion(AuthSettings settings, uint expectedVersion);
 
     /// <summary>The same check for the outgoing mail settings row (fixed singleton id).</summary>
     void SetExpectedVersion(EmailSettings settings, uint expectedVersion);

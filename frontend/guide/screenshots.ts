@@ -15,6 +15,7 @@ const TIMEZONE = 'Europe/Istanbul';
 const LOGIN_PATH = '/login';
 const SETTLE_TIMEOUT_MS = 15_000;
 const SIGNED_IN_TIMEOUT_MS = 20_000;
+const LOADING_TEXT = 'Yükleniyor…';
 const ANIMATION_SETTLE_MS = 400;
 
 function env(name: string): string {
@@ -83,6 +84,8 @@ async function shootRole(
         await shot.setup(page);
         await page.waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS });
       }
+      // A link inside the app loads no new document, so `networkidle` can already be true while the record still loads.
+      await page.getByRole('main').getByText(LOADING_TEXT, { exact: true }).first().waitFor({ state: 'hidden', timeout: SETTLE_TIMEOUT_MS });
       await page.waitForTimeout(ANIMATION_SETTLE_MS);
       await page.screenshot({ path: join(outDir, `${shot.id}${IMAGE_SUFFIX}`) });
     }

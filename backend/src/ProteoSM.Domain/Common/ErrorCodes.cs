@@ -83,7 +83,23 @@ public static class ErrorCodes
     public const string AuthEntraTenantNotFound = "auth.entra_tenant_not_found";
     public const string AuthEntraClientInvalid = "auth.entra_client_invalid";
     public const string AuthEntraSecretInvalid = "auth.entra_secret_invalid";
+    public const string AuthLdapCertificateInvalid = "auth.ldap_certificate_invalid";
     public const string AuthLdapBaseDnNotFound = "auth.ldap_base_dn_not_found";
+    public const string AuthLdapUniqueIdNotPermanent = "auth.ldap_unique_id_not_permanent";
+    public const string AuthOidcAddressRefused = "auth.oidc_address_refused";
+    public const string AuthOidcDiscoveryFailed = "auth.oidc_discovery_failed";
+    public const string AuthOidcIssuerMismatch = "auth.oidc_issuer_mismatch";
+    public const string AuthOidcClientInvalid = "auth.oidc_client_invalid";
+    public const string AuthProviderNotTested = "auth_providers.not_tested";
+    public const string AuthProviderDomainInvalid = "auth_providers.domain_invalid";
+    public const string AuthProviderDomainDefaultTaken = "auth_providers.domain_default_taken";
+    public const string AuthProviderAlternativeNotConfirmed = "auth_providers.alternative_not_confirmed";
+    public const string AuthProviderNameTaken = "auth_providers.name_taken";
+    public const string AuthProviderEnabled = "auth_providers.enabled";
+    public const string AuthProviderNoLocalAdmin = "auth_providers.no_local_admin";
+    public const string AuthProviderBuiltIn = "auth_providers.built_in";
+    public const string AuthProviderUniqueIdInUse = "auth_providers.unique_id_in_use";
+    public const string AuthProviderEmailClaimUnverifiable = "auth_providers.email_claim_unverifiable";
     public const string TicketAssetNotReportable = "tickets.asset_not_reportable";
 
     public const string EmailSettingsNotTested = "email_settings.not_tested";

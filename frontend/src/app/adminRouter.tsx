@@ -55,7 +55,21 @@ export const adminPages: RouteObject[] = [
                   { id: 'adminEmailDeliveries', path: ROUTES.adminEmailDeliveries, lazy: async () => ({ Component: (await import('../features/admin/email/EmailDeliveriesPage')).EmailDeliveriesPage }) },
                   { id: 'adminSlaCalendar', path: ROUTES.adminSlaCalendar, lazy: async () => ({ Component: (await import('../features/admin/sla/SlaCalendarPage')).SlaCalendarPage }) },
                   { id: 'adminSlaPolicy', path: ROUTES.adminSlaPolicy, lazy: async () => ({ Component: (await import('../features/admin/sla/SlaPolicyPage')).SlaPolicyPage }) },
-                  { id: 'adminLoginMethod', path: ROUTES.adminLoginMethod, lazy: async () => ({ Component: (await import('../features/admin/auth/LoginMethodPage')).LoginMethodPage }) },
+                  {
+                    id: 'adminIdentityProviders',
+                    path: ROUTES.adminIdentityProviders,
+                    lazy: async () => ({ Component: (await import('../features/admin/auth/IdentityProvidersPage')).IdentityProvidersPage }),
+                  },
+                  {
+                    id: 'adminIdentityProviderNew',
+                    path: ROUTES.adminIdentityProviderNew,
+                    lazy: async () => ({ Component: (await import('../features/admin/auth/IdentityProviderPage')).NewIdentityProviderPage }),
+                  },
+                  {
+                    id: 'adminIdentityProvider',
+                    path: `${ROUTES.adminIdentityProviders}/:id`,
+                    lazy: async () => ({ Component: (await import('../features/admin/auth/IdentityProviderPage')).IdentityProviderPage }),
+                  },
                   { id: 'adminInboundMail', path: ROUTES.adminInboundMail, lazy: async () => ({ Component: (await import('../features/admin/email/InboundMailSettingsPage')).InboundMailSettingsPage }) },
                   { id: 'adminEmailSending', path: ROUTES.adminEmailSending, lazy: async () => ({ Component: (await import('../features/admin/email/EmailSendingPage')).EmailSendingPage }) },
                   { id: 'adminMonitoring', path: ROUTES.adminMonitoring, lazy: async () => ({ Component: (await import('../features/admin/monitoring/MonitoringPage')).MonitoringPage }) },

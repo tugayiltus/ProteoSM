@@ -84,3 +84,31 @@ export function useResetUserPassword() {
     onSuccess: invalidate,
   });
 }
+
+const identitiesKey = (userId: string) => [...adminKeys.users, userId, 'identities'];
+
+/** The company accounts that sign in as this user (ADR-0063). */
+export function useUserIdentities(userId: string) {
+  return useQuery({
+    queryKey: identitiesKey(userId),
+    queryFn: () => unwrap(api.GET('/api/v1/admin/users/{id}/identities', { params: { path: { id: userId } } })),
+  });
+}
+
+export function useRemoveIdentity(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (identityId: string) =>
+      unwrap(api.DELETE('/api/v1/admin/users/{id}/identities/{identityId}', { params: { path: { id: userId, identityId } } })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: identitiesKey(userId) }),
+  });
+}
+
+/** Lets the next company-account sign-in link to this user, for a limited time. */
+export function useAllowIdentityLink(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/admin/users/{id}/allow-identity-link', { params: { path: { id: userId } } })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: identitiesKey(userId) }),
+  });
+}

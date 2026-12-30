@@ -38,6 +38,21 @@ public sealed class RateLimitTests(LowRateLimitApiFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Sign_in_routing_has_its_own_limit()
+    {
+        const string routePath = "/api/v1/auth/route";
+        var client = ApiClient.Create(factory);
+        for (var attempt = 0; attempt < LowRateLimitApiFactory.Limit; attempt++)
+        {
+            using var allowed = await client.PostAsync(routePath, new { identifier = "biri" });
+            Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+        }
+
+        using var limited = await client.PostAsync(routePath, new { identifier = "biri" });
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+    }
+
+    [Fact]
     public async Task Monitoring_events_over_the_limit_get_429_before_any_check()
     {
         var path = $"/api/v1/monitoring/{Guid.NewGuid()}/events";

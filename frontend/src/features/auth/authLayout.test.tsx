@@ -66,9 +66,8 @@ describe('sign-in look', () => {
   it('shows the sign-in fields with leading icons under the product brand', async () => {
     mockApi({ 'GET /api/v1/auth/me': { status: 401, body: { code: 'auth.unauthenticated' } } });
     renderRoute('/login');
-    await screen.findByRole('heading', { level: 1 });
     for (const label of ['E-posta', 'Şifre']) {
-      expect(screen.getByLabelText(label).parentElement?.querySelector('svg')).not.toBeNull();
+      expect((await screen.findByLabelText(label)).parentElement?.querySelector('svg')).not.toBeNull();
     }
     expect(within(screen.getByRole('main')).getByRole('heading', { level: 2, name: 'ProteoSM' })).toBeInTheDocument();
     expect(within(screen.getByRole('main')).getByText('ProteoSM · bir ProteONE ürünü')).toBeInTheDocument();

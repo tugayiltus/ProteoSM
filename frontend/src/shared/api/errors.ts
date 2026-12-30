@@ -12,6 +12,7 @@ export const ERROR_CODES = {
   concurrencyConflict: 'concurrency.conflict',
   referenceInactive: 'common.reference_inactive',
   emailTaken: 'users.email_taken',
+  authProviderNameTaken: 'auth_providers.name_taken',
   departmentNameTaken: 'departments.name_taken',
   approverInvalid: 'departments.approver_invalid',
   locationNameTaken: 'locations.name_taken',

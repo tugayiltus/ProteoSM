@@ -2,10 +2,10 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
+using ProteoSM.Application.Features.Auth;
 using ProteoSM.Application.Features.Organization;
 using ProteoSM.Application.Security;
 using ProteoSM.Domain.Audit;
-using ProteoSM.Domain.Auth;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Users;
 
@@ -44,6 +44,7 @@ public sealed class CreateUserHandler(
     IPasswordService passwords,
     ITemporaryPasswordGenerator temporaryPasswords,
     PasswordTokenIssuer tokens,
+    SignInRouting routing,
     IAuditLog audit,
     TimeProvider clock)
 {
@@ -59,10 +60,9 @@ public sealed class CreateUserHandler(
 
         await references.EnsureActiveAsync(command.DepartmentId, command.LocationId, cancellationToken);
 
-        // Under a directory method the user signs in with the company account and is linked by email on first sign-in:
-        // no password and no email from ProteoSM (ADR-0030).
-        var method = await db.AuthSettings.AsNoTracking().Select(s => s.Method).SingleAsync(cancellationToken);
-        if (method != LoginMethod.Local)
+        // A user of another login provider signs in with the company account and is linked by email on first sign-in:
+        // no password and no email from ProteoSM (ADR-0063).
+        if (!await routing.UsesLocalPasswordAsync(command.Email, command.Role, cancellationToken))
         {
             var directoryUser = User.CreateWithoutPassword(command.FirstName, command.LastName, command.Email, command.Role, command.DepartmentId, command.LocationId, clock.GetUtcNow());
             db.Users.Add(directoryUser);

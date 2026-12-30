@@ -11,7 +11,7 @@ flowchart LR
   emp["[Person]<br/>Employee<br/>Reports faults and requests"]
   it["[Person]<br/>IT staff / admin<br/>Works tickets, tasks, changes, assets"]
   system["[Software System]<br/>ProteoSM<br/>IT service management for one company"]
-  dir["[External System]<br/>Microsoft Entra ID or Active Directory<br/>Directory sign-in"]
+  dir["[External System]<br/>Microsoft Entra ID, OpenID Connect or Active Directory<br/>Directory sign-in"]
   smtp["[External System]<br/>SMTP server<br/>Outgoing email"]
   imap["[External System]<br/>IMAP mailbox<br/>Replies to notification email"]
   mon["[External System]<br/>Monitoring tool<br/>Raises events"]
@@ -29,7 +29,7 @@ flowchart LR
 | --- | --- | --- |
 | Employee | Person | Opens tickets, follows own tickets, reads published knowledge base articles |
 | IT staff / admin | Person | Ticket, task, change, problem, asset, service, licence and release work; admins run `/admin` |
-| Microsoft Entra ID / Active Directory | External system | Sign-in when the admin selects that login method (ADR-0030) |
+| Microsoft Entra ID / OpenID Connect provider / Active Directory | External system | Sign-in through the providers an admin enables; the email domain selects the provider (ADR-0063) |
 | SMTP server | External system | Delivers notification and account email (ADR-0015, ADR-0045) |
 | IMAP mailbox | External system | Shared mailbox the Worker reads for replies to notification email (ADR-0056) |
 | Monitoring tool | External system | Posts signed events to `/monitoring/{sourceId}/events` (ADR-0041) |
@@ -41,7 +41,7 @@ flowchart LR
 flowchart LR
   user["[Person]<br/>Employee / IT staff / admin"]
   mon["[External System]<br/>Monitoring tool"]
-  dir["[External System]<br/>Entra ID / AD"]
+  dir["[External System]<br/>Entra ID / OIDC / AD"]
   smtp["[External System]<br/>SMTP server"]
   imap["[External System]<br/>IMAP mailbox"]
   offsite["[External System]<br/>Off-server storage"]
@@ -142,7 +142,7 @@ Local development: `tools/run.sh` or `tools/dev-service.sh` (API `http://localho
 ## 5. Cross-cutting
 
 - Authentication: session cookie `__Host-proteosm`, antiforgery on unsafe requests, local passwords
-  or one directory login method (ADR-0004, ADR-0030). Roles and scope: ADR-0005, ADR-0013.
+  and any number of Entra ID, OpenID Connect and LDAP providers (ADR-0004, ADR-0063). Roles and scope: ADR-0005, ADR-0013.
 - Configuration and secrets: `deploy/.env` at run time; directory and mail secrets encrypted with
   Data Protection (ADR-0024, ADR-0045).
 - Background work: Worker with row leases and heartbeats (ADR-0014).

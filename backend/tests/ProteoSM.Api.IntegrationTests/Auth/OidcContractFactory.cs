@@ -8,7 +8,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
-using ProteoSM.Api.Auth;
 using ProteoSM.Api.IntegrationTests.Infrastructure;
 using ProteoSM.Application.Abstractions;
 using ProteoSM.Infrastructure.Identity;
@@ -16,21 +15,22 @@ using ProteoSM.Infrastructure.Identity;
 namespace ProteoSM.Api.IntegrationTests.Auth;
 
 /// <summary>
-/// The local OpenID Connect server named by PROTEOSM_TEST_OIDC_URL and PROTEOSM_TEST_OIDC_TENANT
-/// (tools/directory-contract-test.sh, deploy/test-directory/compose.yaml); null when either is missing.
+/// The local OpenID Connect server named by PROTEOSM_TEST_OIDC_URL, PROTEOSM_TEST_OIDC_TENANT and
+/// PROTEOSM_TEST_OIDC_PARTNER_TENANT (tools/directory-contract-test.sh, deploy/test-directory/compose.yaml); null when one is missing.
 /// </summary>
-public sealed record OidcServer(Uri BaseUrl, string Tenant)
+public sealed record OidcServer(Uri BaseUrl, string Tenant, string PartnerTenant)
 {
     private const string Prefix = "TEST_OIDC_";
     private const string MetadataPath = ".well-known/openid-configuration";
 
     public static OidcServer? FromEnvironment() =>
         TestEnvironment.Get(Prefix + "URL") is { Length: > 0 } url && TestEnvironment.Get(Prefix + "TENANT") is { Length: > 0 } tenant
-            ? new OidcServer(new Uri(url.TrimEnd('/') + "/"), tenant)
+        && TestEnvironment.Get(Prefix + "PARTNER_TENANT") is { Length: > 0 } partner
+            ? new OidcServer(new Uri(url.TrimEnd('/') + "/"), tenant, partner)
             : null;
 
     /// <summary>mock-oauth2-server serves one issuer per first path segment; the tenant id is the issuer id.</summary>
-    public Uri Metadata => new(BaseUrl, $"{Tenant}/{MetadataPath}");
+    public Uri MetadataOf(string tenant) => new(BaseUrl, $"{tenant}/{MetadataPath}");
 }
 
 /// <summary>Builds the API host only when a server is configured, so the skipped run never creates a database.</summary>
@@ -68,9 +68,14 @@ public sealed class OidcContractFactory(OidcServer server) : ApiFactory
 {
     private readonly HttpClient _testerHttp = new(new MicrosoftAuthorityRewrite(server.BaseUrl));
 
+    private readonly HttpClient _tokenHttp = new();
+
     public OidcServer OidcServer { get; } = server;
 
-    public TamperingConfigurationManager Configuration { get; } = new(server.Metadata);
+    public TamperingConfigurationManager Configuration { get; } = new(server.MetadataOf(server.Tenant));
+
+    /// <summary>The second issuer, for the provider of the partner tenant.</summary>
+    public TamperingConfigurationManager PartnerConfiguration { get; } = new(server.MetadataOf(server.PartnerTenant));
 
     /// <summary>Where the last sign-in on this host was refused, so each refusal test can assert its own cause.</summary>
     public OidcOutcome Outcome { get; } = new();
@@ -79,7 +84,9 @@ public sealed class OidcContractFactory(OidcServer server) : ApiFactory
     {
         await base.DisposeAsync();
         _testerHttp.Dispose();
+        _tokenHttp.Dispose();
         Configuration.Dispose();
+        PartnerConfiguration.Dispose();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -88,11 +95,14 @@ public sealed class OidcContractFactory(OidcServer server) : ApiFactory
         builder.ConfigureTestServices(services =>
         {
             // Registered after ApiFactory's static endpoints, so this configuration is the one the handler uses.
-            // Runs after the production setup (EntraAuthentication), so the recorders wrap its events and then call them
+            // Runs after the production setup (OidcAuthentication), so the recorders wrap its events and then call them
             // unchanged: the production handling of every ticket and failure still decides the response.
-            services.PostConfigure<OpenIdConnectOptions>(EntraAuthentication.Scheme, options =>
+            services.PostConfigureAll<OpenIdConnectOptions>(options =>
             {
-                options.ConfigurationManager = Configuration;
+                var isPartner = options.Authority?.Contains(OidcServer.PartnerTenant, StringComparison.OrdinalIgnoreCase) == true;
+                options.ConfigurationManager = isPartner ? PartnerConfiguration : Configuration;
+                // The token endpoint is on the local server too, so the backchannel must reach the network.
+                options.Backchannel = _tokenHttp;
                 var onRemoteFailure = options.Events.OnRemoteFailure;
                 options.Events.OnRemoteFailure = context =>
                 {

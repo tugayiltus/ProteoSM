@@ -14,6 +14,7 @@ public sealed class User : Entity
     public const int SecurityStampMaxLength = 64;
     public const int MaxFailedSignInAttempts = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+    public static readonly TimeSpan IdentityLinkPermissionDuration = TimeSpan.FromHours(24);
 
     private const string SecurityStampFormat = "N";
 
@@ -32,10 +33,11 @@ public sealed class User : Entity
     public bool IsActive { get; private set; }
     public bool MustChangePassword { get; private set; }
     public string PasswordHash { get; private set; } = string.Empty;
-    /// <summary>Microsoft Entra object id (<c>oid</c>) once linked (ADR-0030).</summary>
+    /// <summary>Only the previous version reads this and <see cref="LdapObjectGuid"/>; <see cref="ExternalIdentity"/> replaces both (ADR-0063).</summary>
     public string? EntraObjectId { get; private set; }
-    /// <summary>Active Directory <c>objectGUID</c> once linked (ADR-0030).</summary>
     public Guid? LdapObjectGuid { get; private set; }
+    /// <summary>Until then one more identity may be linked by email; an admin allows it (ADR-0063).</summary>
+    public DateTimeOffset? IdentityLinkAllowedUntil { get; private set; }
     public string SecurityStamp { get; private set; } = string.Empty;
     public int AccessFailedCount { get; private set; }
     public DateTimeOffset? LockoutEnd { get; private set; }
@@ -77,15 +79,18 @@ public sealed class User : Entity
     /// <summary>False for a user who signs in only through the directory.</summary>
     public bool HasLocalPassword => PasswordHash.Length > 0;
 
-    public void LinkEntra(string objectId, DateTimeOffset now)
+    public void AllowIdentityLink(DateTimeOffset now)
     {
-        EntraObjectId = objectId;
+        IdentityLinkAllowedUntil = now + IdentityLinkPermissionDuration;
         UpdatedAt = now;
     }
 
-    public void LinkLdap(Guid objectGuid, DateTimeOffset now)
+    public bool CanLinkIdentity(DateTimeOffset now) => IdentityLinkAllowedUntil is { } until && until > now;
+
+    /// <summary>A link uses the permission up.</summary>
+    public void RegisterIdentityLink(DateTimeOffset now)
     {
-        LdapObjectGuid = objectGuid;
+        IdentityLinkAllowedUntil = null;
         UpdatedAt = now;
     }
 
@@ -146,6 +151,22 @@ public sealed class User : Entity
     public void ChangePassword(string passwordHash, DateTimeOffset now)
     {
         PasswordHash = passwordHash;
+        MustChangePassword = false;
+        TouchAndRotateStamp(now);
+    }
+
+    /// <summary>
+    /// After a directory sign-in: a temporary password its owner never replaced would send them to a change form that
+    /// asks for a password they may never have seen. Admins keep theirs for the emergency sign-in (ADR-0063).
+    /// </summary>
+    public void DropUnusedTemporaryPassword(DateTimeOffset now)
+    {
+        if (!MustChangePassword || Role == UserRole.Admin)
+        {
+            return;
+        }
+
+        PasswordHash = string.Empty;
         MustChangePassword = false;
         TouchAndRotateStamp(now);
     }

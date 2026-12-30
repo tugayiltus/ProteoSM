@@ -77,26 +77,23 @@ export function useForgotPassword() {
   return useMutation({ mutationFn: (email: string) => unwrap(api.POST('/api/v1/auth/forgot-password', { body: { email } })) });
 }
 
-export type LoginMethod = components['schemas']['LoginMethod'];
-const LOGIN_METHOD_KEY = ['auth', 'method'] as const;
-const LOCAL_METHOD: LoginMethod = 'local';
+export type PublicProvider = components['schemas']['PublicProvider'];
+export type SignInRoute = components['schemas']['SignInRoute'];
+export type LdapLoginInput = components['schemas']['LdapLoginRequest'];
 
-/** Which sign-in form to show (ADR-0030); falls back to the local form when the API cannot be asked. */
-export function useLoginMethod() {
-  const query = useQuery({
-    queryKey: LOGIN_METHOD_KEY,
-    queryFn: async () => (await unwrap(api.GET('/api/v1/auth/method'))).method,
-    retry: false,
-  });
-  return { method: query.data ?? LOCAL_METHOD, isPending: query.isPending };
+const PROVIDERS_KEY = ['auth', 'providers'] as const;
+
+/** The open login providers in the order of the login page (ADR-0063). */
+export function useSignInProviders() {
+  return useQuery({ queryKey: PROVIDERS_KEY, queryFn: () => unwrap(api.GET('/api/v1/auth/providers')), retry: false });
 }
 
-export interface LdapLoginInput {
-  identifier: string;
-  password: string;
+/** Which provider signs this name in. The answer never says whether the account exists. */
+export function useRouteSignIn() {
+  return useMutation({ mutationFn: (identifier: string) => unwrap(api.POST('/api/v1/auth/route', { body: { identifier } })) });
 }
 
-/** Active Directory sign-in with the Windows user name or email (ADR-0030). */
+/** Active Directory sign-in with the Windows user name or email (ADR-0063). */
 export function useLdapLogin() {
   const queryClient = useQueryClient();
   return useMutation({

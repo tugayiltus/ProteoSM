@@ -75,3 +75,15 @@ every run with `--fail-skips on`.
 | LDAPS, port 636 | 9 | 0 | 0 |
 | StartTLS, port 389 | 9 | 0 | 0 |
 | OpenLDAP container stopped | 1 | 0 | 0 |
+
+## Rerun 2026-12-23
+
+Run by `tools/directory-contract-test.sh` on the code of commit `4e4081c3`, after ADR-0063 (many login providers from the
+database). The fake directories now include a second OpenLDAP and a second OIDC issuer.
+
+| Run | Passed | Failed | Skipped |
+|---|---|---|---|
+| OIDC (host) | 9 | 0 | 0 |
+| LDAPS, port 636 | 9 | 0 | 0 |
+| StartTLS, port 389 | 9 | 0 | 0 |
+| OpenLDAP container stopped | 1 | 0 | 0 |

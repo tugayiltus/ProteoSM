@@ -1,3 +1,4 @@
+import { LayerProvider } from '@astryxdesign/core/Layer';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -17,7 +18,10 @@ export function renderRoute(path: InitialEntry) {
   render(
     <QueryClientProvider client={queryClient}>
       <AstryxProvider>
-        <RouterProvider router={router} />
+        {/* Keeps toasts in this tree, so the cleanup after each test unmounts them. */}
+        <LayerProvider>
+          <RouterProvider router={router} />
+        </LayerProvider>
       </AstryxProvider>
     </QueryClientProvider>,
   );

@@ -3,6 +3,7 @@ using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Email;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Email;
 
@@ -26,7 +27,7 @@ internal sealed class MailKitEmailTestSender(IOptionsMonitor<EmailOptions> optio
             else
             {
                 // An admin chooses this host, so the test send refuses link-local and unspecified targets.
-                await SmtpMailClient.SendAsync(endpoint, message, settings.Smtp.EffectiveTimeout, cancellationToken, SmtpTargetPolicy.IsAllowed);
+                await SmtpMailClient.SendAsync(endpoint, message, settings.Smtp.EffectiveTimeout, cancellationToken, OutboundTargetPolicy.IsAllowed);
             }
 
             return new EmailTestResult(true, null, null);

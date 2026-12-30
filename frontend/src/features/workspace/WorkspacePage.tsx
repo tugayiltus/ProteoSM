@@ -32,7 +32,7 @@ export function WorkspacePage() {
   );
 }
 
-/** Only these two queues have their own counted view; every other queue falls under "Diğer kuyruklar". */
+/** Only these two queues have their own counted view; every other queue is a card. */
 const queueView = (queue: WorkQueue | typeof ALL_QUEUE): WorkView => (queue === 'unassigned' || queue === 'sla_risk' ? queue : 'other');
 
 export function QueuePage() {
@@ -45,7 +45,7 @@ export function QueuePage() {
   return (
     <VStack gap={4}>
       <PageHeader icon={ROUTE_META.workspace.icon} titleOverride={t('workspace.title')} />
-      <WorkViewBar key={queueView(scope)} view={queueView(scope)} />
+      <WorkViewBar view={queueView(scope)} />
       <Heading level={2}>{t(`workspace.listTitles.${scope}`)}</Heading>
       <TicketList key={scope} queue={isAll ? undefined : queue} showWorkColumns title={t(`workspace.listTitles.${scope}`)} />
     </VStack>

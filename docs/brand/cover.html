@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Source of cover-en.png, cover-tr.png (README) and social-preview.png; tools/brand-social-preview.sh renders them.
+     The address ends in #en or #tr; the window size decides the crop. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProteoSM cover</title>
+<style>
+@font-face{font-family:Figtree;font-weight:500;src:url(../../frontend/node_modules/@fontsource/figtree/files/figtree-latin-500-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:700;src:url(../../frontend/node_modules/@fontsource/figtree/files/figtree-latin-700-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:500;unicode-range:U+0100-02FF;src:url(../../frontend/node_modules/@fontsource/figtree/files/figtree-latin-ext-500-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:700;unicode-range:U+0100-02FF;src:url(../../frontend/node_modules/@fontsource/figtree/files/figtree-latin-ext-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1280px;height:100vh;overflow:hidden;position:relative;background:#06201d;color:#fff;font:500 24px/1.4 Figtree}
+main{position:absolute;left:64px;top:0;width:520px;height:100vh;display:flex;flex-direction:column;justify-content:center}
+.name{display:flex;align-items:center;gap:18px;font-weight:700;font-size:58px;line-height:1}
+.name img{width:72px;height:72px}
+h1{margin-top:36px;font-size:43px;line-height:1.2;font-weight:700}
+h1 em{font-style:normal;color:#5eead4;display:block}
+.text{margin-top:22px;color:#cfe5e1}
+.brand{margin-top:26px;font-size:20px;color:#9fc4be}
+.shot{position:absolute;left:640px;top:64px;width:980px;border-radius:16px}
+html[lang=en] [data-l=tr],html[lang=tr] [data-l=en]{display:none}
+</style>
+<script>document.documentElement.lang = location.hash === '#tr' ? 'tr' : 'en';</script>
+</head>
+<body>
+<main>
+<div class="name"><img src="logo.svg" alt="">ProteoSM</div>
+<h1 data-l="en">Every request seen.<em>Every job owned.</em></h1>
+<h1 data-l="tr">Her talep görünür.<em>Her iş sahibini bulur.</em></h1>
+<p class="text" data-l="en">The service desk for small and medium IT teams, on your own server.</p>
+<p class="text" data-l="tr">Küçük ve orta ölçekli BT ekipleri için, kendi sunucunuzda çalışan destek masası.</p>
+<p class="brand" data-l="en">ProteoSM by ProteONE</p>
+<p class="brand" data-l="tr">ProteoSM · bir ProteONE ürünü</p>
+</main>
+<img class="shot" src="screens/workspace-desktop.png" alt="">
+</body>
+</html>

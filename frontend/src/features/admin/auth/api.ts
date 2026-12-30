@@ -1,52 +1,131 @@
-/**
- * @input Nothing; talks to `/api/v1/admin/auth-settings`.
- * @output Hooks to read and save the login method settings, test a provider and switch the method (ADR-0030).
- * @position The admin "Giriş yöntemi" page.
- */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { adminKeys } from '../../../shared/api/adminKeys';
 import { api, unwrap } from '../../../shared/api/client';
 import type { components } from '../../../shared/api/schema';
 
-export type AuthSettings = components['schemas']['AuthSettingsDto'];
-export type LoginMethod = components['schemas']['LoginMethod'];
-export type EntraSettingsInput = components['schemas']['UpdateEntraSettingsRequest'];
-export type LdapSettingsInput = components['schemas']['UpdateLdapSettingsRequest'];
+export type AuthProvider = components['schemas']['AuthProviderDto'];
+export type AuthProviderType = AuthProvider['type'];
+export type ProviderDomain = AuthProvider['domains'][number];
+export type LdapProviderInput = components['schemas']['LdapProviderInput'];
+export type EntraProviderInput = components['schemas']['EntraProviderInput'];
+export type OidcProviderInput = components['schemas']['OidcProviderInput'];
 
-const SETTINGS_KEY = ['admin', 'auth-settings'] as const;
-const PREVIEW_KEY = ['admin', 'auth-settings', 'preview'] as const;
+/** The settings of one provider kind; the API has one address per kind. */
+export type ProviderSettings =
+  | { type: 'ldap'; input: LdapProviderInput }
+  | { type: 'entra'; input: EntraProviderInput }
+  | { type: 'oidc'; input: OidcProviderInput };
 
-export function useAuthSettings() {
-  return useQuery({ queryKey: SETTINGS_KEY, queryFn: () => unwrap(api.GET('/api/v1/admin/auth-settings')) });
+/** The local provider is built in: it has no settings, domains or test. */
+export const isBuiltIn = (provider: AuthProvider) => provider.type === 'local';
+
+/** A provider opens only after a successful test of its current settings; the server enforces it too. */
+export const canEnable = (provider: AuthProvider) => isBuiltIn(provider) || provider.isTested;
+
+const readProviders = () => unwrap(api.GET('/api/v1/admin/auth-providers'));
+
+export function useAuthProviders() {
+  return useQuery({ queryKey: adminKeys.authProviders, queryFn: readProviders });
 }
 
-function useSettingsMutation<TInput>(send: (input: TInput) => Promise<AuthSettings>) {
-  const queryClient = useQueryClient();
-  return useMutation({ mutationFn: send, onSuccess: (settings) => queryClient.setQueryData(SETTINGS_KEY, settings) });
-}
-
-export const useSaveEntra = () =>
-  useSettingsMutation((input: EntraSettingsInput) => unwrap(api.PUT('/api/v1/admin/auth-settings/entra', { body: input })));
-
-export const useSaveLdap = () =>
-  useSettingsMutation((input: LdapSettingsInput) => unwrap(api.PUT('/api/v1/admin/auth-settings/ldap', { body: input })));
-
-export const useSwitchMethod = () =>
-  useSettingsMutation((input: { method: LoginMethod; version: number }) => unwrap(api.POST('/api/v1/admin/auth-settings/method', { body: input })));
-
-/** A passing test marks the provider tested on the server, so the settings are read again. */
-export function useTestProvider() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (method: LoginMethod) => unwrap(api.POST('/api/v1/admin/auth-settings/test', { body: { method } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SETTINGS_KEY }),
+/** What opening, closing or removing a provider touches; asked when the confirm dialog opens. */
+export function useProviderImpact(id: string) {
+  return useQuery({
+    queryKey: [...adminKeys.authProviders, id, 'impact'],
+    queryFn: () => unwrap(api.GET('/api/v1/admin/auth-providers/{id}/impact', { params: { path: { id } } })),
+    gcTime: 0,
   });
 }
 
-export function useLocalSwitchPreview(enabled: boolean) {
-  return useQuery({
-    queryKey: PREVIEW_KEY,
-    queryFn: () => unwrap(api.GET('/api/v1/admin/auth-settings/switch-preview', { params: { query: { method: 'local' } } })),
-    enabled,
+/** Puts a changed provider into the list at once, so a form that follows its version restarts from the saved values. */
+function useProviderSaved() {
+  const queryClient = useQueryClient();
+  return (saved?: AuthProvider) => {
+    if (saved !== undefined) {
+      queryClient.setQueryData<AuthProvider[]>(adminKeys.authProviders, (list) =>
+        list?.some((item) => item.id === saved.id) === true ? list.map((item) => (item.id === saved.id ? saved : item)) : [...(list ?? []), saved],
+      );
+    }
+    return queryClient.invalidateQueries({ queryKey: adminKeys.authProviders, exact: true });
+  };
+}
+
+function createProvider(settings: ProviderSettings) {
+  switch (settings.type) {
+    case 'ldap':
+      return unwrap(api.POST('/api/v1/admin/auth-providers/ldap', { body: settings.input }));
+    case 'entra':
+      return unwrap(api.POST('/api/v1/admin/auth-providers/entra', { body: settings.input }));
+    case 'oidc':
+      return unwrap(api.POST('/api/v1/admin/auth-providers/oidc', { body: settings.input }));
+  }
+}
+
+function updateProvider({ id, version }: AuthProvider, settings: ProviderSettings) {
+  const params = { path: { id } };
+  switch (settings.type) {
+    case 'ldap':
+      return unwrap(api.PUT('/api/v1/admin/auth-providers/{id}/ldap', { params, body: { version, settings: settings.input } }));
+    case 'entra':
+      return unwrap(api.PUT('/api/v1/admin/auth-providers/{id}/entra', { params, body: { version, settings: settings.input } }));
+    case 'oidc':
+      return unwrap(api.PUT('/api/v1/admin/auth-providers/{id}/oidc', { params, body: { version, settings: settings.input } }));
+  }
+}
+
+/** Creates a provider when `provider` is null, else changes it. */
+export function useSaveProvider(provider: AuthProvider | null) {
+  const saved = useProviderSaved();
+  return useMutation({
+    mutationFn: (settings: ProviderSettings) => (provider === null ? createProvider(settings) : updateProvider(provider, settings)),
+    onSuccess: (result) => void saved(result),
+  });
+}
+
+export function useSaveDomains({ id, version }: AuthProvider) {
+  const saved = useProviderSaved();
+  return useMutation({
+    mutationFn: (body: { domains: ProviderDomain[]; alternativesConfirmed: boolean; moveDefaults: boolean }) =>
+      unwrap(api.PUT('/api/v1/admin/auth-providers/{id}/domains', { params: { path: { id } }, body: { version, ...body } })),
+    onSuccess: (result) => void saved(result),
+  });
+}
+
+export function useOrderProviders() {
+  const saved = useProviderSaved();
+  return useMutation({
+    mutationFn: (ids: string[]) => unwrap(api.PUT('/api/v1/admin/auth-providers/order', { body: { ids } })),
+    onSuccess: () => saved(),
+  });
+}
+
+/** The test stores its outcome, and with it a new version. */
+export function useTestProvider(id: string) {
+  const saved = useProviderSaved();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/admin/auth-providers/{id}/test', { params: { path: { id } } })),
+    onSettled: () => saved(),
+  });
+}
+
+export function useToggleProvider({ id, version, isEnabled }: AuthProvider) {
+  const saved = useProviderSaved();
+  return useMutation({
+    mutationFn: () => {
+      const options = { params: { path: { id } }, body: { version } };
+      return isEnabled
+        ? unwrap(api.POST('/api/v1/admin/auth-providers/{id}/disable', options))
+        : unwrap(api.POST('/api/v1/admin/auth-providers/{id}/enable', options));
+    },
+    onSuccess: (result) => void saved(result),
+  });
+}
+
+export function useRemoveProvider({ id, version }: AuthProvider) {
+  const saved = useProviderSaved();
+  return useMutation({
+    mutationFn: () => unwrap(api.DELETE('/api/v1/admin/auth-providers/{id}', { params: { path: { id }, query: { version } } })),
+    onSuccess: () => saved(),
   });
 }

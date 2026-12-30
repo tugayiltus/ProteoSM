@@ -472,11 +472,13 @@ public sealed class MonitoringWebhookTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public void Only_the_webhook_skips_the_antiforgery_check()
+    public void Only_the_webhook_and_the_provider_callbacks_skip_the_antiforgery_check()
     {
         var skipped = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .Where(e => e.Metadata.GetMetadata<SkipCsrfMetadata>() is not null).Cast<RouteEndpoint>()
             .Select(e => e.RoutePattern.RawText);
-        Assert.Equal(["/api/v1/monitoring/{sourceId:guid}/events"], skipped);
+        // A provider posts its callback from another site without our token. These two endpoints only redirect to the login page.
+        string[] expected = ["/api/v1/auth/oidc/callback", "/api/v1/auth/oidc/{providerId:guid}/callback", "/api/v1/monitoring/{sourceId:guid}/events"];
+        Assert.Equal(expected, skipped.Order(StringComparer.Ordinal));
     }
 }

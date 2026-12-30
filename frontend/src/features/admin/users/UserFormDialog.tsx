@@ -1,6 +1,7 @@
 /**
  * @input The user to edit, or null to create one, and the close and created callbacks.
- * @output A form dialog with name, e-mail, role, department, location and, on create, the credential delivery.
+ * @output A form dialog with name, e-mail, role, department, location and, on create, the credential delivery;
+ *   on edit, the linked company accounts.
  * @position Opened from the user list.
  */
 import { Banner } from '@astryxdesign/core/Banner';
@@ -16,11 +17,12 @@ import { ERROR_CODES } from '../../../shared/api/errors';
 import { FormDialog } from '../../../shared/feedback/FormDialog';
 import { FormSelector, FormTextInput } from '../../../shared/form/formFields';
 import { withCurrentOption } from '../../../shared/reference/referenceOptions';
-import { useLoginMethod } from '../../auth/api';
+import { useAuthProviders } from '../auth/api';
 import { useDepartmentOptions, useLocationOptions } from '../shared/referenceOptions';
 
 import { DEFAULT_DELIVERY, useCreateUser, useUpdateUser, type CredentialDelivery, type UserListItem } from './api';
 import { DeliveryChoice } from './DeliveryChoice';
+import { UserIdentities } from './UserIdentities';
 import { toFormValues, toRequestFields, USER_ROLES, userFormSchema, type UserFormValues } from './userSchema';
 
 const FORM_FIELDS = ['firstName', 'lastName', 'email', 'role', 'departmentId', 'locationId'] as const;
@@ -45,8 +47,7 @@ export function UserFormDialog({ user, onClose, onCreated }: UserFormDialogProps
   const departmentOptions = withCurrentOption(useDepartmentOptions(), user?.departmentId, user?.departmentName);
   const locationOptions = withCurrentOption(useLocationOptions(), user?.locationId, user?.locationName);
   const [delivery, setDelivery] = useState<CredentialDelivery>(DEFAULT_DELIVERY);
-  // Under a company-account method the server sets no password and sends no email (ADR-0030).
-  const viaDirectory = useLoginMethod().method !== 'local';
+  const providers = useAuthProviders().data ?? [];
   const create = useCreateUser();
   const update = useUpdateUser();
   const mutation = user === null ? create : update;
@@ -58,6 +59,11 @@ export function UserFormDialog({ user, onClose, onCreated }: UserFormDialogProps
   } = useForm<UserFormValues>({ resolver: zodResolver(userFormSchema), defaultValues: toFormValues(user) });
 
   const chosenRole = useWatch({ control, name: 'role' });
+  const domain = useWatch({ control, name: 'email' }).split('@')[1]?.trim().toLowerCase();
+  // The same rule as the server: it sets no password and sends no email for a company account (ADR-0063).
+  const isLocalOpen = providers.length === 0 || providers.some((provider) => provider.type === 'local' && provider.isEnabled);
+  const hasDomainProvider = providers.some((provider) => provider.isEnabled && provider.domains.some((item) => item.domain === domain));
+  const viaDirectory = chosenRole !== 'admin' && (!isLocalOpen || hasDomainProvider);
   const roleChange = user !== null && chosenRole !== user.role ? { from: user.role, to: chosenRole } : null;
 
   // Closing while a create is in flight would unmount the dialog and lose the one-time temporary password.
@@ -109,6 +115,7 @@ export function UserFormDialog({ user, onClose, onCreated }: UserFormDialogProps
       <FormSelector control={control} name="departmentId" label={t('users.fields.department')} options={departmentOptions} placeholder={tc('none')} isClearable />
       <FormSelector control={control} name="locationId" label={t('users.fields.location')} options={locationOptions} placeholder={tc('none')} isClearable />
       {user === null && (viaDirectory ? <Text type="supporting">{t('users.directoryNote')}</Text> : <DeliveryChoice value={delivery} onChange={setDelivery} />)}
+      {user !== null && <UserIdentities userId={user.id} />}
     </FormDialog>
   );
 }

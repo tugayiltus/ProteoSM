@@ -40,6 +40,16 @@ Bağlantı sınırlı bir süre geçerlidir. Süresi dolduysa giriş ekranındak
 
 Art arda 5 hatalı denemede hesabınız 15 dakika kilitlenir. 15 dakika bekleyip tekrar deneyin.
 
+### Şirket hesabıyla giriş
+
+Şirketiniz başka giriş yolları açtıysa ekran biraz farklıdır:
+
+1. **E-posta veya kullanıcı adı** alanını doldurup **Devam** düğmesine basın.
+2. ProteoSM hesabınıza uygun yolu açar: şirketinizin giriş sayfası açılır ya da şifreniz istenir.
+3. Birden çok yol varsa **Diğer giriş yolları** altından seçebilirsiniz. Yanlış ad yazdıysanız **Başka bir hesap kullan** ile başa dönün.
+
+Tek bir şirket hesabı türü kullanılıyorsa ad sorulmaz; doğrudan o yol görünür. Şirket hesabınızın şifresini ProteoSM'den sıfırlayamazsınız; IT ekibinize başvurun.
+
 ## İlk girişte şifre değiştirme
 
 Geçici şifre ile girdiyseniz **Şifre değiştir** ekranı açılır ve "İlk girişte şifrenizi değiştirmeniz gerekiyor." uyarısı görünür.

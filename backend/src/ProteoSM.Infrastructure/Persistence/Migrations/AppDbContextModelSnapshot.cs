@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205192802_StatusCheckConstraints";
+    public override string LastMigrationId => "20261222205200_UserIdentityLinkPermission";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -588,6 +588,114 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("audit_events");
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Auth.AuthProvider", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("ConfigVersion")
+                    .HasColumnType("integer")
+                    .HasColumnName("config_version");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("display_name");
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer")
+                    .HasColumnName("display_order");
+
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_enabled");
+
+                b.Property<DateTimeOffset?>("LastSuccessfulTestAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_successful_test_at");
+
+                b.Property<DateTimeOffset?>("LastTestAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_test_at");
+
+                b.Property<string>("LastTestError")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("last_test_error");
+
+                b.Property<int?>("TestedVersion")
+                    .HasColumnType("integer")
+                    .HasColumnName("tested_version");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("type");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_auth_providers");
+
+                b.HasIndex("DisplayName")
+                    .IsUnique()
+                    .HasDatabaseName("ux_auth_providers_display_name");
+
+                b.HasIndex("Type")
+                    .IsUnique()
+                    .HasDatabaseName("ux_auth_providers_one_local")
+                    .HasFilter("type = 'local'");
+
+                b.ToTable("auth_providers", t =>
+                    {
+                        t.HasCheckConstraint("ck_auth_providers_type", "type IN ('local', 'ldap', 'entra', 'oidc')");
+                    });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.AuthProviderDomain", b =>
+            {
+                b.Property<string>("Domain")
+                    .HasMaxLength(253)
+                    .HasColumnType("character varying(253)")
+                    .HasColumnName("domain");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("provider_id");
+
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_default");
+
+                b.HasKey("Domain", "ProviderId")
+                    .HasName("pk_auth_provider_domains");
+
+                b.HasIndex("Domain")
+                    .IsUnique()
+                    .HasDatabaseName("ux_auth_provider_domains_one_default")
+                    .HasFilter("is_default");
+
+                b.HasIndex("ProviderId")
+                    .HasDatabaseName("ix_auth_provider_domains_provider_id");
+
+                b.ToTable("auth_provider_domains");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Auth.AuthSettings", b =>
             {
                 b.Property<Guid>("Id")
@@ -683,6 +791,188 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("ck_auth_settings_method", "method IN ('local', 'entra', 'ldap')");
                     });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.LdapProviderServer", b =>
+            {
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("provider_id");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer")
+                    .HasColumnName("position");
+
+                b.Property<string>("Host")
+                    .IsRequired()
+                    .HasMaxLength(253)
+                    .HasColumnType("character varying(253)")
+                    .HasColumnName("host");
+
+                b.Property<int>("Port")
+                    .HasColumnType("integer")
+                    .HasColumnName("port");
+
+                b.HasKey("ProviderId", "Position")
+                    .HasName("pk_ldap_provider_servers");
+
+                b.ToTable("ldap_provider_servers");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.LdapProviderSettings", b =>
+            {
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("provider_id");
+
+                b.Property<string>("BaseDn")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("base_dn");
+
+                b.Property<string>("BindDn")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("bind_dn");
+
+                b.Property<string>("BindPasswordProtected")
+                    .HasColumnType("text")
+                    .HasColumnName("bind_password_protected");
+
+                b.Property<string>("EmailAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("email_attribute");
+
+                b.Property<string>("FirstNameAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("first_name_attribute");
+
+                b.Property<string>("LastNameAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("last_name_attribute");
+
+                b.Property<string>("Security")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("security");
+
+                b.Property<int>("TimeoutSeconds")
+                    .HasColumnType("integer")
+                    .HasColumnName("timeout_seconds");
+
+                b.Property<string>("UniqueIdAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("unique_id_attribute");
+
+                b.Property<string>("UserFilter")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("user_filter");
+
+                b.Property<string>("UsernameAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("username_attribute");
+
+                b.HasKey("ProviderId")
+                    .HasName("pk_ldap_provider_settings");
+
+                b.ToTable("ldap_provider_settings", t =>
+                    {
+                        t.HasCheckConstraint("ck_ldap_provider_settings_security", "security IN ('ldaps', 'start_tls')");
+                    });
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.OidcProviderSettings", b =>
+            {
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("provider_id");
+
+                b.Property<string>("Authority")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("authority");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("client_id");
+
+                b.Property<string>("ClientSecretProtected")
+                    .HasColumnType("text")
+                    .HasColumnName("client_secret_protected");
+
+                b.Property<string>("DiscoveryUrl")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("discovery_url");
+
+                b.Property<string>("EmailClaim")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("email_claim");
+
+                b.Property<string>("FirstNameClaim")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("first_name_claim");
+
+                b.Property<string>("LastNameClaim")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("last_name_claim");
+
+                b.Property<bool>("RequireVerifiedEmail")
+                    .HasColumnType("boolean")
+                    .HasColumnName("require_verified_email");
+
+                b.PrimitiveCollection<List<string>>("Scopes")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("scopes");
+
+                b.Property<string>("TenantId")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("UsernameClaim")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("username_claim");
+
+                b.Property<bool>("UsesLegacyCallback")
+                    .HasColumnType("boolean")
+                    .HasColumnName("uses_legacy_callback");
+
+                b.HasKey("ProviderId")
+                    .HasName("pk_oidc_provider_settings");
+
+                b.HasIndex("UsesLegacyCallback")
+                    .IsUnique()
+                    .HasDatabaseName("ux_oidc_provider_settings_one_legacy_callback")
+                    .HasFilter("uses_legacy_callback");
+
+                b.ToTable("oidc_provider_settings");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Catalog.Category", b =>
@@ -5200,6 +5490,57 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ticket_relations");
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Users.ExternalIdentity", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AuthorityKey")
+                    .IsRequired()
+                    .HasMaxLength(600)
+                    .HasColumnType("character varying(600)")
+                    .HasColumnName("authority_key");
+
+                b.Property<DateTimeOffset?>("LastSignInAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_sign_in_at");
+
+                b.Property<DateTimeOffset>("LinkedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("linked_at");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("provider_id");
+
+                b.Property<string>("SubjectId")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)")
+                    .HasColumnName("subject_id");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_external_identities");
+
+                b.HasIndex("ProviderId")
+                    .HasDatabaseName("ix_external_identities_provider_id");
+
+                b.HasIndex("AuthorityKey", "SubjectId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_external_identities_authority_subject");
+
+                b.HasIndex("UserId", "AuthorityKey")
+                    .IsUnique()
+                    .HasDatabaseName("ux_external_identities_user_authority");
+
+                b.ToTable("external_identities");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Users.PasswordToken", b =>
             {
                 b.Property<Guid>("Id")
@@ -5287,6 +5628,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("first_name");
+
+                b.Property<DateTimeOffset?>("IdentityLinkAllowedUntil")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("identity_link_allowed_until");
 
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean")
@@ -5532,6 +5877,46 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_asset_movements_assets_asset_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.AuthProviderDomain", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Auth.AuthProvider", null)
+                    .WithMany("Domains")
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_auth_provider_domains_auth_providers_provider_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.LdapProviderServer", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Auth.LdapProviderSettings", null)
+                    .WithMany("Servers")
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_ldap_provider_servers_ldap_provider_settings_provider_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.LdapProviderSettings", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Auth.AuthProvider", null)
+                    .WithOne("Ldap")
+                    .HasForeignKey("ProteoSM.Domain.Auth.LdapProviderSettings", "ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_ldap_provider_settings_auth_providers_provider_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.OidcProviderSettings", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Auth.AuthProvider", null)
+                    .WithOne("Oidc")
+                    .HasForeignKey("ProteoSM.Domain.Auth.OidcProviderSettings", "ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_oidc_provider_settings_auth_providers_provider_id");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Catalog.Category", b =>
@@ -6667,6 +7052,23 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_ticket_relations_tickets_request_id");
             });
 
+        modelBuilder.Entity("ProteoSM.Domain.Users.ExternalIdentity", b =>
+            {
+                b.HasOne("ProteoSM.Domain.Auth.AuthProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_external_identities_auth_providers_provider_id");
+
+                b.HasOne("ProteoSM.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_external_identities_users_user_id");
+            });
+
         modelBuilder.Entity("ProteoSM.Domain.Users.PasswordToken", b =>
             {
                 b.HasOne("ProteoSM.Domain.Users.User", null)
@@ -6690,6 +7092,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("LocationId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("fk_users_locations_location_id");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.AuthProvider", b =>
+            {
+                b.Navigation("Domains");
+
+                b.Navigation("Ldap");
+
+                b.Navigation("Oidc");
+            });
+
+        modelBuilder.Entity("ProteoSM.Domain.Auth.LdapProviderSettings", b =>
+            {
+                b.Navigation("Servers");
             });
 
         modelBuilder.Entity("ProteoSM.Domain.Changes.ChangeTemplate", b =>

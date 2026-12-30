@@ -36,6 +36,15 @@ public sealed record LdapDirectoryServer(
                 Enum.Parse<LdapSecurity>(security, ignoreCase: true), baseDn, bindDn, bindPassword, user, password, email)
             : null;
 
+    /// <summary>
+    /// The second directory (PROTEOSM_TEST_LDAP_PARTNER_HOST, _PASSWORD, _EMAIL). Its user has the same user name and the
+    /// same unique id as the user of the first one, but is another person.
+    /// </summary>
+    public static LdapDirectoryServer? PartnerFromEnvironment() =>
+        FromEnvironment() is { } first && Env("PARTNER_HOST") is { } host && Env("PARTNER_PASSWORD") is { } password && Env("PARTNER_EMAIL") is { } email
+            ? first with { Host = host, Password = password, Email = email }
+            : null;
+
     private static string? Env(string name) => TestEnvironment.Get(Prefix + name) is { Length: > 0 } value ? value : null;
 }
 

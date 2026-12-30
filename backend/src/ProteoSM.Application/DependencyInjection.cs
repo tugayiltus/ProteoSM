@@ -37,7 +37,9 @@ public static class DependencyInjection
         services.AddScoped<ICompanyClock, CompanyClock>();
         services.AddSingleton<ITemporaryPasswordGenerator, TemporaryPasswordGenerator>();
         services.AddScoped<PasswordTokenIssuer>();
-        services.AddScoped<Features.Auth.Settings.LoginProviderTester>();
+        services.AddScoped<Features.Auth.SignInRouting>();
+        services.AddScoped<Features.Auth.Providers.AuthProviderStore>();
+        services.AddScoped<Features.Auth.Providers.AuthProviderTester>();
         services.AddScoped<Features.Email.Settings.EmailSettingsTester>();
         services.AddScoped<Features.Email.Inbound.InboundMailConnectionFactory>();
         services.AddScoped<Features.Email.Inbound.InboundReviewAccess>();

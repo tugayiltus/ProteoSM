@@ -40,6 +40,16 @@ Bağlantı sınırlı bir süre geçerlidir. Süresi dolduysa giriş ekranındak
 
 Art arda 5 hatalı denemede hesabınız 15 dakika kilitlenir. 15 dakika bekleyip tekrar deneyin.
 
+### Şirket hesabıyla giriş
+
+Şirketiniz başka giriş yolları açtıysa ekran biraz farklıdır:
+
+1. **E-posta veya kullanıcı adı** alanını doldurup **Devam** düğmesine basın.
+2. ProteoSM hesabınıza uygun yolu açar: şirketinizin giriş sayfası açılır ya da şifreniz istenir.
+3. Birden çok yol varsa **Diğer giriş yolları** altından seçebilirsiniz. Yanlış ad yazdıysanız **Başka bir hesap kullan** ile başa dönün.
+
+Tek bir şirket hesabı türü kullanılıyorsa ad sorulmaz; doğrudan o yol görünür. Şirket hesabınızın şifresini ProteoSM'den sıfırlayamazsınız; IT ekibinize başvurun.
+
 ## İlk girişte şifre değiştirme
 
 Geçici şifre ile girdiyseniz **Şifre değiştir** ekranı açılır ve "İlk girişte şifrenizi değiştirmeniz gerekiyor." uyarısı görünür.
@@ -430,13 +440,12 @@ Menüden **İş listem** sayfasını açın. Sayfa en üstte üç sayaçlı gör
 | **Bana atanan** | Size atanmış arıza, talep, görev ve değişikliklerin tek listesi. Sayfa bununla açılır. |
 | **Atanmamış** | Ekiplerinizde henüz kimsenin üzerine almadığı arıza ve talepler. |
 | **SLA riski** | SLA hedefi yaklaşan veya geçmiş açık arıza ve talepler; hedef zamanı en yakın olan en üstte. Önce bunlara bakın. |
-| **Diğer kuyruklar** | Düğmeye basınca diğer kuyruk kartları açılır (aşağıya bakın). |
 
 Düğmedeki rozet kayıt sayısını gösterir; sayı alınamazsa "sayı alınamadı" yazar. Listenin başlığı hangi görünümde olduğunuzu söyler (örneğin "Atanmamış arıza ve talepler"). Arıza ve talep satırlarında **Bitiş tarihi** sütunu, çalışan SLA sayaçlarından hedefi en yakın olanı gösterir.
 
 ![İş listem](images/workspace-desktop.png)
 
-**Diğer kuyruklar** düğmesi şu kartları açar; bir karta basınca o kuyruk açılır:
+Görünüm düğmelerinin altında diğer kuyrukların kartları durur; bir karta basınca o kuyruk açılır:
 
 | Kart | İçindekiler |
 |---|---|
@@ -453,7 +462,7 @@ Süren bir kritik kesinti varsa İş listem'de **Süren kesintiler** bölümü g
 
 ## Kuyruk
 
-Kuyrukta kayıtlar tablo halinde görünür: numara, konu, tür, durum, öncelik, ekip, atanan kişi ve **Son tarih** (SLA hedef zamanı ya da sonucu). Üstteki üç görünüm düğmesi kuyruk sayfalarında da durur.
+Kuyrukta kayıtlar tablo halinde görünür: numara, konu, tür, durum, öncelik, ekip, atanan kişi ve **Son tarih** (SLA hedef zamanı ya da sonucu). Üstteki üç görünüm düğmesi ve kuyruk kartları arıza ve talep kuyruklarının sayfalarında da durur.
 
 - **Numara veya konu ara**, **Durum** ve **Öncelik** ile listeyi daraltın.
 - Kaydı açmak için kayıt numarasına basın.
@@ -554,7 +563,7 @@ Kesintide koordinatör, yöneticiler ve hizmetin sahip ekibi çalışır. Arıza
 
 ## Gelen e-postalar
 
-Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Diğer kuyruklar** altındaki **Gelen e-postalar** kartına basın.
+Çalışanlar bildirim e-postalarına yanıt verebilir. Talep sahibinin açık kaydı için verdiği ve doğrulanan yanıt kayda kendiliğinden yorum olarak eklenir. Eklenemeyen e-postalar **Gelen e-postalar** kuyruğunda bekler. Kuyruğu yöneticiler ve yeni kayıtları alan ekipteki IT personeli görür; açmak için İş listem'de **Gelen e-postalar** kartına basın.
 
 Listede **Gönderen**, **Konu**, **Neden**, **Kayıt** ve **Geliş zamanı** görünür. Nedenler: Gönderen tanınmıyor, Kayıt bulunamadı, Gönderen, kaydın talep sahibi değil, Kayıt kapalı, Şüpheli ileti, İleti boş, İleti çok büyük, Gönderen doğrulanamadı. "Gönderen doğrulanamadı", konuda kayıt numarası olsa bile e-postanın bir bildirim e-postasına yanıt olarak gelmediği anlamına gelir; gönderene güvenip güvenmeyeceğinize siz karar verin.
 
@@ -1424,13 +1433,44 @@ Var olan bir ekibi düzenlerken **SLA eskalasyon alıcısı** seçebilirsiniz. B
 
 Bir ekibi **Pasifleştir** ile kapatırken onay penceresi ekibin açık kayıt ve üye sayısını gösterir. Kayıt alan ekip pasifleştirilemez ve **Yeni kayıtları bu ekip alsın** kutusu onun için kapalıdır: bu ekip olmadan çalışanlar kayıt açamaz. Önce başka bir ekipte bu kutuyu işaretleyin; işaret o ekibe geçer.
 
-## Giriş yöntemi
+## Kimlik sağlayıcıları
 
-**Giriş yöntemi** sayfasında kullanıcıların nasıl giriş yapacağını seçersiniz: **Yerel (ProteoSM şifresi)**, **Microsoft (Entra ID)** veya **Active Directory (LDAP)**. Aynı anda tek yöntem açıktır; sayfa **Etkin yöntem**i ve altında **Diğer yöntemler**i gösterir. Her aday için son bağlantı testinin sonucu yazar: "bağlantı testi başarılı, açılmaya hazır. Açmak ayrı bir işlemdir." ya da "henüz test edilmedi". Yöntemi açmak için önce **Bağlantıyı test et**, sonra **Bu yöntemi aç** düğmesine basın.
+**Kimlik sağlayıcıları** sayfasında kullanıcıların hangi hesaplarla giriş yapacağını yönetirsiniz. Dört tür vardır: **Yerel (ProteoSM şifresi)**, **Microsoft (Entra ID)**, **Active Directory (LDAP)** ve **OpenID Connect**. Birden çok sağlayıcı aynı anda açık olabilir. Kullanıcının hangisiyle gireceğini e-posta adresinin alan adı belirler.
 
-**Yerel yönetici girişi** notu, yöneticilerin yöntem ne olursa olsun yerel ProteoSM şifresiyle girebildiğini söyler; dizin veya Microsoft hesabı çalışmazsa bu yol açık kalır. Hesabınızın yerel şifresi yoksa sayfa bunu uyarır.
+Liste her sağlayıcının türünü, alan adlarını, durumunu (**Açık**, **Kapalı**, **Test edilmedi**) ve son testini gösterir. **Yukarı taşı** sırayı değiştirir.
 
-![Giriş yöntemi](images/admin-login-method-desktop.png)
+![Kimlik sağlayıcıları](images/admin-identity-providers-desktop.png)
+
+### Yeni sağlayıcı ekleme
+
+1. **Sağlayıcı ekle** düğmesine basın ve **Tür** seçin.
+2. **Görünen ad** yazın. Kullanıcılar giriş sayfasında bu adı görür.
+3. Bağlantı bilgilerini girip kaydedin. Microsoft ve OpenID Connect için sayfadaki **Yönlendirme adresi (sağlayıcıya kaydedin)** değerini sağlayıcının kendi yönetim ekranına da girin.
+4. **E-posta alan adları** bölümüne şirketinizin alan adını (örneğin `sirket.com`) ekleyin ve **Alan adlarını kaydet** düğmesine basın.
+5. **Bağlantıyı test et** düğmesine basın. Test başarılı olmadan sağlayıcı açılamaz.
+6. **Aç** düğmesine basın. Kullanıcılar bir sonraki girişten itibaren bu sağlayıcıyla girebilir.
+
+Kayıtlı şifre ve istemci sırrı ekranda gösterilmez; değiştirmek için yeni değeri yazın. Sunucu adresini değiştirirseniz şifreyi yeniden girmeniz gerekir.
+
+### Alan adları
+
+- Bir alan adında birden çok sağlayıcı olabilir. Biri varsayılandır; diğerleri giriş sayfasında alternatif olarak görünür.
+- Alternatif eklerken onay istenir: İki sağlayıcıdan biri çok adımlı doğrulama (MFA) uygulamıyorsa kullanıcılar onu seçerek doğrulamayı atlayabilir.
+- Microsoft ve OpenID Connect yalnızca kendi listesindeki alan adlarını kabul eder. Active Directory, hiçbir sağlayıcıda olmayan alan adlarını da kabul eder.
+- Bir alan adının açık sağlayıcısı varsa o alan adındaki kullanıcılar yerel ProteoSM şifresiyle giremez; yöneticiler girebilir.
+
+### OpenID Connect: doğrulanmış e-posta
+
+**Yalnızca doğrulanmış e-postayı kabul et** açıkken **E-posta bilgisi (claim)** alanı `email` olmalıdır; sağlayıcılar yalnızca bu bilgiyi doğrular. Başka bir alan kullanmak için bu seçeneği kapatmanız gerekir. Bunu yalnızca o alanı kullanıcıların kendisi değiştiremiyorsa yapın; yoksa biri başkasının hesabına bağlanabilir.
+
+### Kapatma ve kaldırma
+
+- **Kapat**: Bu sağlayıcıyla yeni giriş yapılamaz; açık oturumlar devam eder. Bir kişinin erişimini hemen kesmek için kullanıcıyı pasifleştirin.
+- **Sağlayıcıyı kaldır**: Önce kapatmanız gerekir. Ayarları, alan adları ve kullanıcı bağlantıları silinir; kullanıcı hesapları kalır.
+
+### Yerel yönetici girişi
+
+Hangi sağlayıcı açık olursa olsun yöneticiler yerel ProteoSM şifreleriyle girebilir; giriş sayfasında **Yerel yönetici girişi** düğmesi vardır. Diğer sağlayıcılar çalışmazsa bu yol açık kalır. Hesabınızın yerel şifresi yoksa sayfa bunu uyarır.
 
 ## Denetim kayıtları
 
@@ -1812,6 +1852,14 @@ Bu sayfa herkes içindir: sık görülen uyarılar ve ne yapılacağı.
 - E-posta adresinizi ve şifrenizi kontrol edin. Büyük-küçük harf önemlidir; klavye dilinizi kontrol edin.
 - Art arda 5 hatalı denemede hesabınız 15 dakika kilitlenir. 15 dakika sonra tekrar deneyin.
 - Şifrenizi hatırlamıyorsanız **Şifremi unuttum** bağlantısını kullanın.
+
+### "Bu hesap için açık bir giriş yöntemi yok. IT ekibinize başvurun."
+
+Yazdığınız adresi kontrol edin. Doğruysa e-posta alan adınız için açık bir giriş yolu yoktur; IT ekibinize başvurun.
+
+### "Şirket hesabıyla giriş yapılamadı. Hesabınızın yetkili olduğundan emin olun."
+
+Başka bir şirket hesabıyla açık oturumunuz olabilir; doğru hesabı seçip tekrar deneyin. Sorun sürerse IT ekibinize başvurun.
 
 ### "Bağlantı geçersiz veya süresi dolmuş."
 

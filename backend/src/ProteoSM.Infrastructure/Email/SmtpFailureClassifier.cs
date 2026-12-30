@@ -3,6 +3,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using ProteoSM.Domain.Common;
 using TlsAuthenticationException = System.Security.Authentication.AuthenticationException;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Email;
 
@@ -31,7 +32,7 @@ internal static class SmtpFailureClassifier
 
     private static string ClassifyConnect(Exception inner) => inner switch
     {
-        SmtpHostNotAllowedException => ErrorCodes.EmailSettingsHostNotAllowed,
+        OutboundTargetRefusedException => ErrorCodes.EmailSettingsHostNotAllowed,
         SocketException or { InnerException: SocketException } => ErrorCodes.EmailSettingsConnectFailed,
 
         // The TLS handshake failed (MailKit wraps it, .NET may throw its own AuthenticationException), or the server

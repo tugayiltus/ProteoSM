@@ -1,7 +1,7 @@
 # ADR-0030: Login Method Chosen in the Admin Panel (Local, Microsoft Entra ID or Active Directory)
 
 **Date**: 2026-11-12
-**Status**: accepted
+**Status**: superseded by ADR-0063
 **Deciders**: Tugay İLTUŞ
 
 ## Context

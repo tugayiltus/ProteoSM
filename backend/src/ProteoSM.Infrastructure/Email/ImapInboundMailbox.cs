@@ -8,11 +8,12 @@ using ProteoSM.Application.Abstractions;
 using ProteoSM.Application.Common;
 using ProteoSM.Domain.Common;
 using ProteoSM.Domain.Email;
+using ProteoSM.Infrastructure.Net;
 
 namespace ProteoSM.Infrastructure.Email;
 
 /// <summary>
-/// Reads the shared mailbox over IMAP with MailKit (ADR-0056). The host passes <see cref="SmtpTargetPolicy"/> like an
+/// Reads the shared mailbox over IMAP with MailKit (ADR-0056). The host passes <see cref="OutboundTargetPolicy"/> like an
 /// SMTP host. Messages are fetched with <c>BODY.PEEK</c>, so only <see cref="IInboundMailbox.ReadAsync"/> marks them seen,
 /// after the caller saved them.
 /// </summary>
@@ -86,7 +87,7 @@ internal sealed class ImapInboundMailbox(ILogger<ImapInboundMailbox> logger) : I
         var client = new ImapClient { Timeout = (int)Timeout.TotalMilliseconds };
         try
         {
-            var socket = await SmtpMailClient.ConnectCheckedAsync(connection.Host, connection.Port, SmtpTargetPolicy.IsAllowed, cancellationToken);
+            var socket = await OutboundTargetPolicy.ConnectAsync(connection.Host, connection.Port, OutboundTargetPolicy.IsAllowed, cancellationToken);
             var options = connection.Security == EmailSecurity.StartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.SslOnConnect;
             // The host name still goes to MailKit for the TLS certificate check.
             await client.ConnectAsync(socket, connection.Host, connection.Port, options, cancellationToken);
@@ -153,7 +154,7 @@ internal sealed class ImapInboundMailbox(ILogger<ImapInboundMailbox> logger) : I
 
     private static string CodeOf(Exception exception) => exception switch
     {
-        SmtpHostNotAllowedException => ErrorCodes.InboundMailHostNotAllowed,
+        OutboundTargetRefusedException => ErrorCodes.InboundMailHostNotAllowed,
         AuthenticationException => ErrorCodes.InboundMailAuthFailed,
         FolderNotFoundException => ErrorCodes.InboundMailFolderNotFound,
         TimeoutException => ErrorCodes.InboundMailTimeout,

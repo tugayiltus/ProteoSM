@@ -49,10 +49,12 @@ public static class DependencyInjection
         services.AddSingleton<IMonitoringSecretProtector, MonitoringSecretProtector>();
         services.AddSingleton<ILicenceKeyProtector, LicenceKeyProtector>();
         services.AddSingleton<IEmailSecretProtector, EmailSecretProtector>();
+        services.AddSingleton<Identity.LdapServerSelector>();
         services.AddSingleton<ILdapDirectory, Identity.NovellLdapDirectory>();
-        // One client for the occasional connection test; the Worker composes this too, so it lives here, not in ProteoSM.Api.
-        services.AddSingleton<IEntraConnectionTester>(_ => new Identity.EntraConnectionTester(new HttpClient()));
-        services.AddSingleton<ILoginProviderCache, Identity.NoLoginProviderCache>();
+        // The Worker composes this too, so it lives here, not in ProteoSM.Api.
+        services.AddSingleton(provider => Net.OidcBackchannel.Create(allowLoopback: provider.GetRequiredService<IHostEnvironment>().IsDevelopment()));
+        services.AddSingleton<IEntraConnectionTester>(provider => new Identity.EntraConnectionTester(provider.GetRequiredService<Net.OidcBackchannel>().Entra));
+        services.AddSingleton<IOidcConnectionTester, Identity.OidcConnectionTester>();
         services.AddScoped<ILdapSignInThrottle, LdapSignInThrottle>();
 
         // Email:Mode picks the transport (spec §3.5); resolving IEmailSender with a missing/unrecognized Mode
