@@ -40,3 +40,8 @@ updates:
     groups:
       docker-minor-patch:
         update-types: [minor, patch]
+    # A new PostgreSQL major needs a data directory upgrade, and the server (deploy/compose.yaml), CI and the backup image
+    # must move together; only the backup image is updated from here.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
