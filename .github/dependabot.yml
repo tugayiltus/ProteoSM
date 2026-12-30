@@ -24,6 +24,9 @@ updates:
       # Pinned to 6.x until typescript-eslint supports TypeScript 7 (its peer range is <6.1.0).
       - dependency-name: typescript
         versions: [">=7"]
+      # Vitest 5.1.2 cannot read a File of jsdom 31.3.0 ("cannot read the bytes of a jsdom Blob"): the upload tests fail.
+      - dependency-name: jsdom
+        versions: [">=31.3"]
 
   - package-ecosystem: github-actions
     directory: /
