@@ -1,8 +1,11 @@
 name: CI
 
+# A pull request runs once, on its merge result; a push runs only on master. Other branches: start it by hand.
 on:
   push:
+    branches: [master]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
