@@ -298,7 +298,7 @@
     --color-warning-muted: light-dark(#fae19e, #e2b6233D);
     --color-border: light-dark(#00000014, #ffffff1A);
     --color-border-emphasized: light-dark(#d4d4d4, #525252);
-    --color-border-control: light-dark(#d4d4d4, #525252);
+    --color-border-control: light-dark(#848484, #777777);
     --color-skeleton: light-dark(#d4d4d4, #525252);
     --color-track: light-dark(#c6c6c6, #5e5e5e);
     --color-shadow: light-dark(#0000001A, #0000004D);
@@ -971,7 +971,7 @@
     --color-warning-muted: light-dark(#fae19e, #e2b6233D);
     --color-border: light-dark(#00000014, #ffffff1A);
     --color-border-emphasized: light-dark(#d4d4d4, #525252);
-    --color-border-control: light-dark(#d4d4d4, #525252);
+    --color-border-control: light-dark(#848484, #777777);
     --color-skeleton: light-dark(#d4d4d4, #525252);
     --color-track: light-dark(#c6c6c6, #5e5e5e);
     --color-shadow: light-dark(#0000001A, #0000004D);
