@@ -51,11 +51,11 @@
   - `void ChangeTarget(int targetMinutes, int warningPercent, DateTimeOffset now, BusinessCalendarRules rules)` and `void ApplyCalendarChange(DateTimeOffset now, BusinessCalendarRules oldRules, BusinessCalendarRules newRules)` — same math as `SlaInstance` (no pauses: the timer always runs from `StartedAt`); throw on stopped for `ChangeTarget`, no-op on stopped for `ApplyCalendarChange`.
   - Check `SlaResult` has `Met`, `Breached`, `Cancelled`; if a value is missing, add it there (it is shared by ticket instances; adding a value is safe).
 
-- [ ] **Step 1: Write failing tests** — `Start_sets_due_and_warn_from_business_time` (Mon 09:00, 960 min on a 09:00–17:00 calendar → due Tue 17:00; warn at 80 %), `Stop_before_due_is_met`, `Stop_after_due_is_breached`, `Stop_twice_keeps_first_result`, `Cancel_sets_cancelled`, `ChangeTarget_keeps_start_and_breach_and_resets_warning_below_threshold`, `ApplyCalendarChange_counts_elapsed_under_old_rules`, `ProblemSlaTarget_rejects_zero_minutes_and_out_of_range_percent`.
-- [ ] **Step 2:** `dotnet test --solution backend/Proteone.slnx --filter-class "*ProblemSla*"` — FAIL (types missing).
-- [ ] **Step 3:** Implement both entities; reuse `BusinessTimeCalculator.AddSeconds` / `SecondsBetween`.
-- [ ] **Step 4:** Same command — PASS.
-- [ ] **Step 5:** Commit `feat(problem-sla): domain targets and timer to known error`.
+- [x] **Step 1: Write failing tests** — `Start_sets_due_and_warn_from_business_time` (Mon 09:00, 960 min on a 09:00–17:00 calendar → due Tue 17:00; warn at 80 %), `Stop_before_due_is_met`, `Stop_after_due_is_breached`, `Stop_twice_keeps_first_result`, `Cancel_sets_cancelled`, `ChangeTarget_keeps_start_and_breach_and_resets_warning_below_threshold`, `ApplyCalendarChange_counts_elapsed_under_old_rules`, `ProblemSlaTarget_rejects_zero_minutes_and_out_of_range_percent`.
+- [x] **Step 2:** `dotnet test --solution backend/Proteone.slnx --filter-class "*ProblemSla*"` — FAIL (types missing).
+- [x] **Step 3:** Implement both entities; reuse `BusinessTimeCalculator.AddSeconds` / `SecondsBetween`.
+- [x] **Step 4:** Same command — PASS.
+- [x] **Step 5:** Commit `feat(problem-sla): domain targets and timer to known error`.
 
 ### Task 2: Persistence and migration
 
@@ -67,11 +67,11 @@
 **Interfaces:**
 - Produces tables `problem_sla_targets` (unique `impact`, CHECK on the three values, `xmin`) seeded with `ProblemSlaTarget.Defaults`, and `problem_sla_timers` (unique FK `problem_id` → `problems` cascade, `result` CHECK, `xmin`, partial index on `(due_at)` and `(warn_at)` where `stopped_at IS NULL`).
 
-- [ ] **Step 1:** Failing tests `Targets_are_seeded_for_every_impact` (3 rows, defaults), `Second_timer_for_a_problem_is_rejected` (unique violation).
-- [ ] **Step 2:** Run `--filter-class "*ProblemSlaPersistenceTests"` — FAIL.
-- [ ] **Step 3:** Configurations + migration (seed rows with fixed `uuid` v7 constants named in the migration).
-- [ ] **Step 4:** Run — PASS; `tools/migrate.sh` on the dev database.
-- [ ] **Step 5:** Commit `feat(problem-sla): problem_sla_targets and problem_sla_timers tables`.
+- [x] **Step 1:** Failing tests `Targets_are_seeded_for_every_impact` (3 rows, defaults), `Second_timer_for_a_problem_is_rejected` (unique violation).
+- [x] **Step 2:** Run `--filter-class "*ProblemSlaPersistenceTests"` — FAIL.
+- [x] **Step 3:** Configurations + migration (seed rows with fixed `uuid` v7 constants named in the migration).
+- [x] **Step 4:** Run — PASS; `tools/migrate.sh` on the dev database.
+- [x] **Step 5:** Commit `feat(problem-sla): problem_sla_targets and problem_sla_timers tables`.
 
 ### Task 3: Admin targets — API and page
 
@@ -84,10 +84,10 @@
 - Produces: `GET /api/v1/admin/sla/problem-targets` → `ProblemTargetsDto(IReadOnlyList<ProblemTargetDto> Targets, uint Version)`, `ProblemTargetDto(Level Impact, int TargetMinutes, int WarningPercent)`; `PUT` same route with `UpdateProblemTargetsCommand(IReadOnlyList<ProblemTargetDto> Targets, uint Version)` — all three impacts required exactly once (400 `validation.invalid` on `targets`), stale version 409. `Version` = the highest `xmin` of the three rows is not stable; use the `xmin` of the `High` row as the set's version and update all three rows in one save under `SerializationLocks.SlaPolicy`.
 - Frontend: a `SectionCard` "Problem hedefleri" below the ticket policy on `/admin/sla/policy` with one row per impact (target via the same duration fields the ticket editor uses, warning percent), "Kaydet".
 
-- [ ] **Step 1:** Failing API tests: `Admin_reads_default_targets`, `Admin_updates_targets_and_audit_records_old_and_new`, `Missing_impact_is_400`, `Stale_version_is_409`, `Non_admin_is_403`.
-- [ ] **Step 2:** Run — FAIL. **Step 3:** Implement handlers + endpoints; `tools/gen-api-types.sh`.
-- [ ] **Step 4:** Failing frontend test `saves_problem_targets_with_version`; implement section; tests PASS; `tools/lint.sh`.
-- [ ] **Step 5:** Commit `feat(problem-sla): admin targets by impact`.
+- [x] **Step 1:** Failing API tests: `Admin_reads_default_targets`, `Admin_updates_targets_and_audit_records_old_and_new`, `Missing_impact_is_400`, `Stale_version_is_409`, `Non_admin_is_403`.
+- [x] **Step 2:** Run — FAIL. **Step 3:** Implement handlers + endpoints; `tools/gen-api-types.sh`.
+- [x] **Step 4:** Failing frontend test `saves_problem_targets_with_version`; implement section; tests PASS; `tools/lint.sh`.
+- [x] **Step 5:** Commit `feat(problem-sla): admin targets by impact`.
 
 ### Task 4: Timer lifecycle in problem handlers, calendar re-plan, DTO
 
@@ -101,9 +101,9 @@
 - `ProblemSlaDto(string Metric = "known_error", DateTimeOffset DueAt, long? RemainingSeconds, bool IsPaused = false, bool IsWarned, bool IsBreached, SlaResult? Result)` — same JSON shape as one ticket `sla` entry so `SlaBadge` renders it; `ProblemDetail.Sla` and `ProblemListItem.Sla` (`ProblemSlaDto?`, null for old problems).
 - `SlaCalendarReplanner.RunAsync` also locks and re-plans running `ProblemSlaTimers` in the same transaction.
 
-- [ ] **Step 1:** Failing tests: `Create_starts_timer_with_impact_target`, `Known_error_stops_timer_met`, `Resolve_after_known_error_keeps_result`, `Resolve_from_open_stops_timer`, `Cancel_sets_cancelled`, `Impact_change_retargets_running_timer`, `Impact_change_after_warning_resets_warning_mark` (Review Focus 5), `Calendar_change_replans_running_problem_timer`, `Old_problem_without_timer_has_null_sla`, `Detail_and_list_carry_sla`.
-- [ ] **Step 2:** Run `--filter-class "*ProblemSlaLifecycleTests"` — FAIL. **Step 3:** Implement. **Step 4:** PASS; `tools/gen-api-types.sh`; `tools/lint.sh`.
-- [ ] **Step 5:** Commit `feat(problem-sla): start, retarget and stop the timer with the problem`.
+- [x] **Step 1:** Failing tests: `Create_starts_timer_with_impact_target`, `Known_error_stops_timer_met`, `Resolve_after_known_error_keeps_result`, `Resolve_from_open_stops_timer`, `Cancel_sets_cancelled`, `Impact_change_retargets_running_timer`, `Impact_change_after_warning_resets_warning_mark` (Review Focus 5), `Calendar_change_replans_running_problem_timer`, `Old_problem_without_timer_has_null_sla`, `Detail_and_list_carry_sla`.
+- [x] **Step 2:** Run `--filter-class "*ProblemSlaLifecycleTests"` — FAIL. **Step 3:** Implement. **Step 4:** PASS; `tools/gen-api-types.sh`; `tools/lint.sh`.
+- [x] **Step 5:** Commit `feat(problem-sla): start, retarget and stop the timer with the problem`.
 
 ### Task 5: Monitor pass and SLA email events
 
@@ -115,9 +115,9 @@
 - Produces: `MonitorSlaHandler.HandleAsync` returns the ticket counts as before and also processes problem timers (same `batch`); each mark is a conditional `ExecuteUpdateAsync` (`WarnedAt == null && WarnAt <= now && StoppedAt == null`, same for breach) and adds `outbox.AddForSubject(eventType, OutboxSubjectTypes.Problem, problemId, userId: null, data with dueAt)` in the same per-timer transaction.
 - Recipients and templates for these two events come in Task 6; until then `RecipientResolver` must not throw: add the two cases in this task returning owner else owner-team active members.
 
-- [ ] **Step 1:** Failing tests: `Due_timer_is_breached_once_and_one_event_is_written`, `Two_monitor_runs_at_once_write_one_breach` (Review Focus 4; run two handlers concurrently on separate scopes), `Stopped_timer_is_ignored`, `Warn_then_breach_write_two_events`.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat(problem-sla): monitor warns and breaches problem timers`.
+- [x] **Step 1:** Failing tests: `Due_timer_is_breached_once_and_one_event_is_written`, `Two_monitor_runs_at_once_write_one_breach` (Review Focus 4; run two handlers concurrently on separate scopes), `Stopped_timer_is_ignored`, `Warn_then_breach_write_two_events`.
+- [x] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat(problem-sla): monitor warns and breaches problem timers`.
 
 ### Task 6: Problem email events, recipients, templates
 
@@ -133,9 +133,9 @@
   - `Resolve`: `ProblemResolved` + per linked incident `TicketCauseResolved`.
 - Recipients: `ProblemCreated` → owner-team active members minus event `userId` (the creation owner) minus actor; `ProblemAssigned` → `userId` or team members, minus actor; SLA events → owner else team; `ProblemKnownError`/`ProblemResolved` → for each linked incident not completed/cancelled now: its assignee else team members, distinct, minus actor; `TicketCause*` → the ticket's requester when the ticket is not completed/cancelled now, else none. Actor id comes from the event data the same way existing events carry it.
 
-- [ ] **Step 1:** Failing tests: `Created_mails_team_members_except_actor`, `Created_with_owner_sends_owner_only_assigned` (Review Focus 1), `Owner_change_mails_new_owner`, `Transfer_mails_new_team`, `Known_error_mails_linked_incident_assignees_once_each`, `Known_error_mails_open_incident_requesters_without_problem_data` (assert rendered body has no problem number), `Completed_incident_gets_no_cause_mail` (Review Focus 3), `Resolve_after_known_error_sends_resolved_pair` (Review Focus 2), `Templates_exist_for_all_new_events`, `TranslationCoverageTests` pass.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement; seed templates. **Step 4:** PASS; `tools/lint.sh`.
-- [ ] **Step 5:** Commit `feat(problem-sla): problem email events and default templates`.
+- [x] **Step 1:** Failing tests: `Created_mails_team_members_except_actor`, `Created_with_owner_sends_owner_only_assigned` (Review Focus 1), `Owner_change_mails_new_owner`, `Transfer_mails_new_team`, `Known_error_mails_linked_incident_assignees_once_each`, `Known_error_mails_open_incident_requesters_without_problem_data` (assert rendered body has no problem number), `Completed_incident_gets_no_cause_mail` (Review Focus 3), `Resolve_after_known_error_sends_resolved_pair` (Review Focus 2), `Templates_exist_for_all_new_events`, `TranslationCoverageTests` pass.
+- [x] **Step 2:** FAIL. **Step 3:** Implement; seed templates. **Step 4:** PASS; `tools/lint.sh`.
+- [x] **Step 5:** Commit `feat(problem-sla): problem email events and default templates`.
 
 ### Task 7: UI badge and report metric
 
@@ -143,9 +143,9 @@
 - Modify: `frontend/src/features/problems/ProblemDetailPage.tsx`, `ProblemListPage.tsx` (badge via `SlaBadge`, label "Bilinen hataya kadar"), `frontend/src/features/tickets/SlaBadge.tsx` only if its prop type must widen to `TicketSla | ProblemSla`; `backend/src/Proteone.Application/Reports/Metrics/ProblemMetrics.cs` (`KnownErrorSlaCompliance = "known_error_sla_compliance"`: met ÷ stopped non-cancelled timers, dated by `stopped_at`, drill-down rows = problems), `reports.json` label "Bilinen hata SLA uyumu"
 - Test: `ProblemDetailPage.test.tsx`, `ProblemListPage.test.tsx`, `backend/tests/Proteone.Api.IntegrationTests/Reports/ProblemReportTests.cs` (extend)
 
-- [ ] **Step 1:** Failing tests: `detail_shows_known_error_sla_badge`, `old_problem_shows_no_badge`, `list_shows_sla_state`; backend `Known_error_sla_compliance_counts_met_over_stopped_excluding_cancelled` with drill-down numerator/denominator.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement; `tools/gen-api-types.sh`. **Step 4:** PASS; `tools/lint.sh`.
-- [ ] **Step 5:** Commit `feat(problem-sla): SLA badge on problems and compliance in the problem report`.
+- [x] **Step 1:** Failing tests: `detail_shows_known_error_sla_badge`, `old_problem_shows_no_badge`, `list_shows_sla_state`; backend `Known_error_sla_compliance_counts_met_over_stopped_excluding_cancelled` with drill-down numerator/denominator.
+- [x] **Step 2:** FAIL. **Step 3:** Implement; `tools/gen-api-types.sh`. **Step 4:** PASS; `tools/lint.sh`.
+- [x] **Step 5:** Commit `feat(problem-sla): SLA badge on problems and compliance in the problem report`.
 
 ### Task 8: E2E, UI sweep, ADR
 
@@ -153,7 +153,7 @@
 - Create: `frontend/e2e/problem-sla.spec.ts`, `docs/adr/0046-problem-sla-and-email.md`
 - Modify: UI sweep spec (add `/admin/sla/policy` problem section state if not already covered), `docs/adr/README.md`
 
-- [ ] **Step 1:** E2E: admin sets the High target; IT creates a High problem with a linked incident → badge visible; marks known error → badge "karşılandı"; pickup folder has the team mail and the requester mail (requester mail without `PRB-`).
-- [ ] **Step 2:** `tools/e2e.sh` (end of phase, with the full gates).
-- [ ] **Step 3:** ADR-0046 from the template: decision B, alternatives A and C, commits; index row.
-- [ ] **Step 4:** Commit `test(problem-sla): E2E for targets, badge and mails` and `docs(adr): ADR-0046 problem SLA and email`.
+- [x] **Step 1:** E2E: admin sets the High target; IT creates a High problem with a linked incident → badge visible; marks known error → badge "karşılandı"; pickup folder has the team mail and the requester mail (requester mail without `PRB-`).
+- [x] **Step 2:** `tools/e2e.sh` (end of phase, with the full gates).
+- [x] **Step 3:** ADR-0046 from the template: decision B, alternatives A and C, commits; index row.
+- [x] **Step 4:** Commit `test(problem-sla): E2E for targets, badge and mails` and `docs(adr): ADR-0046 problem SLA and email`.

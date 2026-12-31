@@ -18,11 +18,11 @@ Spec: `docs/superpowers/specs/2026-11-28-backlog-operations.md` section C (owner
 
 | # | Step | Check | Status |
 |---|------|-------|--------|
-| 1 | `StaleAfterSeconds` in heartbeat health | unit/integration test red then green | pending |
-| 2 | `alerted_run_at` column, `backup_failed` event, template, variables, recipients, `BackupMonitor` job | integration tests: failed run mails admins once, stale run mails, ok run does not; red-proof | pending |
-| 3 | Turkish texts, admin template label, `tools/gen-api-types.sh` | `TranslationCoverageTests`; lint exit 0 | pending |
-| 4 | `proteosm-backup` image, `offsite.sh`, heartbeat writes, scheduler, compose, `offsite.env.example` | shellcheck-free `bash -n`; drill | pending |
-| 5 | `tools/backup-key.sh`, `tools/restore-offsite.sh` | drill | pending |
-| 6 | `tools/offsite-drill.sh` + `docs/release/offsite-drill.md` | drill exit 0 (Docker) | pending |
-| 7 | ADR-0057, `docs/operations.md` backup section | `tools/check-doc-paths.sh` exit 0 | pending |
-| 8 | Phase end | full `tools/test.sh`; CI | pending |
+| 1 | `StaleAfterSeconds` in heartbeat health | unit/integration test red then green | done |
+| 2 | `alerted_run_at` column, `backup_failed` event, template, variables, recipients, `BackupMonitor` job | integration tests: failed run mails admins once, stale run mails, ok run does not; red-proof | done |
+| 3 | Turkish texts, admin template label, `tools/gen-api-types.sh` | `TranslationCoverageTests`; lint exit 0 | done |
+| 4 | `proteosm-backup` image, `offsite.sh`, heartbeat writes, scheduler, compose, `offsite.env.example` | shellcheck-free `bash -n`; drill | done |
+| 5 | `tools/backup-key.sh`, `tools/restore-offsite.sh` | drill | done |
+| 6 | `tools/offsite-drill.sh` + `docs/release/offsite-drill.md` | drill exit 0 (Docker) | done |
+| 7 | ADR-0057, `docs/operations.md` backup section | `tools/check-doc-paths.sh` exit 0 | done |
+| 8 | Phase end | full `tools/test.sh`; CI | done |

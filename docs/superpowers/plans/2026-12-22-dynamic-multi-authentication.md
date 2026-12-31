@@ -90,20 +90,20 @@
 
 **Produces:** `SignInRouting.RouteAsync(string identifier, ct) : SignInRoute(SignInRouteKind Kind, IReadOnlyList<PublicProvider> Providers)`; `SignInRouting.UsesLocalPasswordAsync(string email, UserRole role, ct) : bool`.
 
-- [ ] Tests: a domain goes to its default; alternatives are listed, never started on their own; a disabled default leaves only the choice; same answer for known and unknown users; no domain gives the choice, one provider is used directly; no fallback after a failed provider; Local off refuses non-admins and accepts admins; a user of a mapped domain cannot use a local password or get a reset mail; `CreateUser` follows the same rule; an open session continues after its provider is disabled while a new sign-in is refused; a deactivated user's session ends.
-- [ ] Code, tests green, `tools/gen-api-types.sh`, commit `feat(auth): sign-in routing by email domain`.
+- [x] Tests: a domain goes to its default; alternatives are listed, never started on their own; a disabled default leaves only the choice; same answer for known and unknown users; no domain gives the choice, one provider is used directly; no fallback after a failed provider; Local off refuses non-admins and accepts admins; a user of a mapped domain cannot use a local password or get a reset mail; `CreateUser` follows the same rule; an open session continues after its provider is disabled while a new sign-in is refused; a deactivated user's session ends.
+- [x] Code, tests green, `tools/gen-api-types.sh`, commit `feat(auth): sign-in routing by email domain`.
 
 ### Task 7: Frontend
 
 **Files:** `frontend/src/features/admin/auth/*` (list, LDAP, Entra and OIDC forms), `features/auth/LoginPage.tsx`, `features/admin/users/*`, routes, route metadata, `locales/tr/*.json`. Follow `frontend/CLAUDE.md`.
 
-- [ ] Tests: list states; forms never show a secret; enable is off until tested; disable dialog says open sessions continue; the login page is one-step with one provider and identifier-first with several; provider choice; identities section with remove and allow-link.
-- [ ] Code, tests and lint green, commit `feat(auth): identity provider screens and identifier-first login`.
+- [x] Tests: list states; forms never show a secret; enable is off until tested; disable dialog says open sessions continue; the login page is one-step with one provider and identifier-first with several; provider choice; identities section with remove and allow-link.
+- [x] Code, tests and lint green, commit `feat(auth): identity provider screens and identifier-first login`.
 
 ### Task 8: Whole-system checks and documents
 
-- [ ] E2E for the provider screen, login and emergency admin; `tools/e2e.sh`, `tools/ui-qa.sh`.
-- [ ] `tools/directory-contract-test.sh` with two directories and two issuers; `tools/rollback-drill.sh`.
-- [ ] `tools/build.sh`; restart the dev services.
-- [ ] ADR-0063, ADR-0030 superseded, index; `README.md`, `capabilities.md`, `SECURITY.md`, `docs/operations.md`.
+- [x] E2E for the provider screen, login and emergency admin; `tools/e2e.sh`, `tools/ui-qa.sh`.
+- [x] `tools/directory-contract-test.sh` with two directories and two issuers; `tools/rollback-drill.sh`.
+- [x] `tools/build.sh`; restart the dev services.
+- [x] ADR-0063, ADR-0030 superseded, index; `README.md`, `capabilities.md`, `SECURITY.md`, `docs/operations.md`.
 - [ ] Review of the whole branch; report open risks and everything not run. Push and merge only after approval.
