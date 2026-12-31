@@ -21,27 +21,27 @@ Spec: `docs/superpowers/specs/2026-11-28-backlog-sla-escalation.md` (owner decis
 
 ## Tasks
 
-### Task 1: Settings, team field, migration
+### Task 1: Settings, team field, migration (done 2026-12-03)
 - `SystemSettings.EscalationUserId`, `Team.EscalationUserId` (FK restrict to users), `OutboxEvent.SkipReason`, ticket event kind `sla_escalated` (check constraint), event type `sla_escalated` + template seed row. Migration `SlaEscalation`.
 - Settings API: get/update carry `escalationUserId`; validator: active admin or IT staff. Team API: create/update carry `escalationUserId`, same rule. Error code + Turkish text. Audit values include the field.
 - Tests: integration tests for both endpoints (valid, inactive user, employee rejected).
 - Check: focused tests green; `tools/gen-api-types.sh`; `TranslationCoverageTests` green.
 
-### Task 2: Monitor and dispatcher
+### Task 2: Monitor and dispatcher (done 2026-12-03)
 - `MonitorSlaHandler`: breach adds `sla_escalated` outbox event.
 - `RecipientResolver` / dispatcher: escalation resolution and skip reasons; dispatcher writes the internal `sla_escalated` ticket event.
 - Timeline read: `deliveryStatus` for `sla_escalated`.
 - Tests: integration tests for spec scenarios 1–7 (two concurrent monitor runs → one outbox row; second metric → second mail; inactive → skipped + breach mail still goes; no access → skipped; SMTP failure → failed; team/assignee/priority unchanged; paused → none). Red-proof one guard.
 - Check: focused tests green; `tools/lint.sh` exit 0.
 
-### Task 3: Admin UI and timeline
+### Task 3: Admin UI and timeline (done 2026-12-03)
 - System settings page: "SLA eskalasyon alıcısı" picker. Team form: override picker with the hint "Boşsa genel alıcı kullanılır".
 - Timeline: "Eskalasyon bildirimi: <ad>" with a status token (Kuyrukta, Gönderildi, Hata, Atlandı + reason).
 - i18n: event label, statuses, reasons, template/event-type label.
 - Tests: page tests, timeline test.
 - Check: vitest focused green; `tools/lint.sh` exit 0.
 
-### Task 4: ADR and gates
+### Task 4: ADR and gates (done 2026-12-03)
 - `docs/adr/0051-sla-escalation.md`; amendment to ADR-0018; index row.
 - Phase end: `tools/test.sh`, stop dev services, `tools/e2e.sh`, `tools/ui-qa.sh`, `tools/dev-service.sh start`.
 - Docs that will need a line (not edited without a request): `capabilities.md`, user guide admin pages (teams, settings).

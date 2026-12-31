@@ -62,13 +62,13 @@
 - Produces: `static string SettingsFingerprint.Compute(params string[] parts)` (SHA-256 hex over parts joined by `'\n'`).
 - Produces: table `email_settings` (`provider`, `security` snake_case enum text; `sender_name` 100, `sender_address` 254, `host` 253, `user_name` 254, `password_protected text null`, `tested_fingerprint`, `is_active`, `last_tested_at`, `last_test_succeeded`, `last_test_error_code` 100, `updated_at`, `xmin`), CHECK `ck_email_settings_port` (`port BETWEEN 1 AND 65535`), seed row: `google`, `''`, `smtp.gmail.com`, `587`, `start_tls`, inactive.
 
-- [ ] **Step 1: Write the failing domain tests** — `Google_update_forces_preset_host_port_and_security` (input `"x.local"`, 25, `None` → `smtp.gmail.com`, 587, `StartTls`), `Null_password_keeps_the_stored_one`, `Clearing_the_user_name_drops_the_stored_password`, `None_security_with_a_user_name_throws_plain_text_login`, `Each_field_change_breaks_the_tested_fingerprint` (theory over provider, name, address, host, port, security, user name, password), `Activate_untested_throws_not_tested`, `Passing_test_then_activate_sets_active`, `Failed_test_clears_fingerprint_but_keeps_active` (`LastTestSucceeded == false`, `LastTestErrorCode` stored, `IsActive` still true), `Use_environment_keeps_every_value`, `Google_password_loses_its_spaces` (`NormalizePassword(Google, "abcd efgh ijkl mnop") == "abcdefghijklmnop"`; Smtp keeps spaces). Existing `AuthSettings` tests stay green after the fingerprint move.
-- [ ] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Domain.Tests --filter-class "*EmailSettingsTests"` → FAIL (types missing).
-- [ ] **Step 3: Implement** the enums, entity, `SettingsFingerprint`, `AuthSettings.Fingerprint` on top of it, error codes and Turkish error texts.
-- [ ] **Step 4: Run** the same command and `--filter-class "*AuthSettings*"` → PASS.
-- [ ] **Step 5: Write the failing persistence tests** `Migration_seeds_one_inactive_google_row` (`SingleAsync` → `Provider == Google`, `Host == "smtp.gmail.com"`, `IsActive == false`), `Port_check_rejects_zero` (raw SQL `UPDATE email_settings SET port = 0` → `PostgresException` with constraint `ck_email_settings_port`), `Stale_version_save_throws_concurrency` (two contexts, both `SetExpectedVersion`, second save → `ConcurrencyException`).
-- [ ] **Step 6: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*EmailSettingsPersistenceTests"` → FAIL; implement configuration, DbSet, `SetExpectedVersion` overload, migration, test reset SQL; run → PASS; `tools/migrate.sh` applies cleanly; `TranslationCoverageTests` → PASS.
-- [ ] **Step 7:** `tools/lint.sh` → exit 0. **Commit** `feat(email-settings): one-row outgoing mail settings with tested fingerprint`.
+- [x] **Step 1: Write the failing domain tests** — `Google_update_forces_preset_host_port_and_security` (input `"x.local"`, 25, `None` → `smtp.gmail.com`, 587, `StartTls`), `Null_password_keeps_the_stored_one`, `Clearing_the_user_name_drops_the_stored_password`, `None_security_with_a_user_name_throws_plain_text_login`, `Each_field_change_breaks_the_tested_fingerprint` (theory over provider, name, address, host, port, security, user name, password), `Activate_untested_throws_not_tested`, `Passing_test_then_activate_sets_active`, `Failed_test_clears_fingerprint_but_keeps_active` (`LastTestSucceeded == false`, `LastTestErrorCode` stored, `IsActive` still true), `Use_environment_keeps_every_value`, `Google_password_loses_its_spaces` (`NormalizePassword(Google, "abcd efgh ijkl mnop") == "abcdefghijklmnop"`; Smtp keeps spaces). Existing `AuthSettings` tests stay green after the fingerprint move.
+- [x] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Domain.Tests --filter-class "*EmailSettingsTests"` → FAIL (types missing).
+- [x] **Step 3: Implement** the enums, entity, `SettingsFingerprint`, `AuthSettings.Fingerprint` on top of it, error codes and Turkish error texts.
+- [x] **Step 4: Run** the same command and `--filter-class "*AuthSettings*"` → PASS.
+- [x] **Step 5: Write the failing persistence tests** `Migration_seeds_one_inactive_google_row` (`SingleAsync` → `Provider == Google`, `Host == "smtp.gmail.com"`, `IsActive == false`), `Port_check_rejects_zero` (raw SQL `UPDATE email_settings SET port = 0` → `PostgresException` with constraint `ck_email_settings_port`), `Stale_version_save_throws_concurrency` (two contexts, both `SetExpectedVersion`, second save → `ConcurrencyException`).
+- [x] **Step 6: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*EmailSettingsPersistenceTests"` → FAIL; implement configuration, DbSet, `SetExpectedVersion` overload, migration, test reset SQL; run → PASS; `tools/migrate.sh` applies cleanly; `TranslationCoverageTests` → PASS.
+- [x] **Step 7:** `tools/lint.sh` → exit 0. **Commit** `feat(email-settings): one-row outgoing mail settings with tested fingerprint`.
 
 ### Task 2: SMTP transport, test sender and secret protector (Infrastructure)
 
@@ -90,7 +90,7 @@
 - DI: `IEmailSecretProtector` and `IEmailEnvironment` singletons, `IEmailTestSender` scoped.
 - Test helper: `sealed class ScriptedSmtpServer : IAsyncDisposable` on `IPAddress.Loopback`, port 0; `static ScriptedSmtpServer Start(SmtpScript script)`; `record SmtpScript(bool Silent = false, bool OfferAuth = false, int AuthReply = 235, int MailFromReply = 250, int RcptReply = 250)`; `int Port`; `IReadOnlyList<string> Commands`. Plain text only (no TLS); no network beyond loopback.
 
-- [ ] **Step 1: Write the failing tests** (mode Smtp, `TimeoutSeconds = 1`, `FixedOptionsMonitor` as in `SmtpEmailSenderTimeoutTests`):
+- [x] **Step 1: Write the failing tests** (mode Smtp, `TimeoutSeconds = 1`, `FixedOptionsMonitor` as in `SmtpEmailSenderTimeoutTests`):
   - `Happy_server_gets_the_panel_sender_and_recipient` (`Ok`, `Commands` contains `MAIL FROM:<no-reply@firma.com>` and `RCPT TO:<admin@firma.com>`).
   - `Closed_port_is_connect_failed` (listener started and stopped to get a free port).
   - `Ssl_tls_against_a_plain_server_is_tls_failed`; `Start_tls_not_offered_is_tls_failed`.
@@ -100,10 +100,10 @@
   - `Detail_redacts_credential_shaped_text` (server replies `535 password=hunter2` → `Detail` contains `[redacted]`, not `hunter2`).
   - `Pickup_mode_writes_an_eml_with_the_panel_sender` (`.eml` in the folder, `From:` has the panel address, no TCP connection).
   - `Smtp_transport_to_string_omits_the_password`.
-- [ ] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*MailKitEmailTestSenderTests"` → FAIL.
-- [ ] **Step 3: Implement** the ports, endpoint, client, classifier, test sender, protector, environment, DI; move `SmtpEmailSender` onto `SmtpMailClient` (its catch blocks and sanitizing stay).
-- [ ] **Step 4: Run** the new tests and `--filter-class "*SmtpEmailSenderTimeoutTests"` and `"*EmailSenderTests"` → PASS.
-- [ ] **Step 5:** `tools/lint.sh` → exit 0. **Commit** `feat(email-settings): shared SMTP client and a test sender that names the failing step`.
+- [x] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*MailKitEmailTestSenderTests"` → FAIL.
+- [x] **Step 3: Implement** the ports, endpoint, client, classifier, test sender, protector, environment, DI; move `SmtpEmailSender` onto `SmtpMailClient` (its catch blocks and sanitizing stay).
+- [x] **Step 4: Run** the new tests and `--filter-class "*SmtpEmailSenderTimeoutTests"` and `"*EmailSenderTests"` → PASS.
+- [x] **Step 5:** `tools/lint.sh` → exit 0. **Commit** `feat(email-settings): shared SMTP client and a test sender that names the failing step`.
 
 ### Task 3: Admin use cases and endpoints
 
@@ -127,7 +127,7 @@
 - Endpoints (tag "Admin: Email sending"): `GET /api/v1/admin/email-settings`; `PUT /api/v1/admin/email-settings` (`UpdateEmailSettingsRequest`, 400/409); `POST /api/v1/admin/email-settings/test` (200 with `EmailTestResult`, 409); `POST /api/v1/admin/email-settings/activate` and `/use-environment` (`EmailSourceRequest(uint Version)`, 409). Audit `email_settings.activated` / `email_settings.environment_restored`.
 - Test fake: `FakeEmailTestSender : IEmailTestSender` with `EmailTestResult Result` (default ok), `Func<Task>? BeforeSend`, `IReadOnlyList<(SmtpTransport Transport, EmailMessage Message)> Sent`, `Reset()`.
 
-- [ ] **Step 1: Write the failing tests** (`[Collection(ApiCollection.Name)]`, reset factory + fake in `InitializeAsync`, admin via `ApiClient.LoginAsNewUserAsync`):
+- [x] **Step 1: Write the failing tests** (`[Collection(ApiCollection.Name)]`, reset factory + fake in `InitializeAsync`, admin via `ApiClient.LoginAsNewUserAsync`):
   - `Password_is_write_only_and_never_in_responses_or_audit` (PUT with `"gizli-şifre-123"` → GET body lacks it, `hasPassword == true`, row value differs, audit text lacks it).
   - `Google_save_stores_the_preset` (host `"x"`, port 25, `none` → GET `smtp.gmail.com`, 587, `start_tls`).
   - `Invalid_values_are_field_errors` (port 0 and 65536, host of 254 chars, sender `"no-reply"`, Google without user name → 400 with those fields); `None_security_with_a_user_name_is_plain_text_login`.
@@ -138,11 +138,11 @@
   - `Saving_active_settings_with_a_failing_test_keeps_the_old_ones` (Review Focus 1: active, fake fails, PUT new host → 409 `email_settings.auth_failed`; GET still old host, still active).
   - `Test_racing_a_save_is_409_and_does_not_mark_tested` (Review Focus 2: `BeforeSend` PUTs a new port through a second admin client → test response 409; GET `isTested == false`).
   - `Stale_version_is_409`; `Only_admins_reach_email_settings` (theory over the other roles → 403).
-- [ ] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*Admin.EmailSettingsTests"` → FAIL.
-- [ ] **Step 3: Implement** handlers, tester, audit constants, endpoints, routes, fake, Turkish labels.
-- [ ] **Step 4: Run** the tests → PASS; `TranslationCoverageTests`, `DependencyInjectionTests` → PASS.
-- [ ] **Step 5:** `tools/gen-api-types.sh`; `tools/lint.sh` → exit 0.
-- [ ] **Step 6: Commit** `feat(email-settings): admin endpoints to save, test and switch the sender`.
+- [x] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*Admin.EmailSettingsTests"` → FAIL.
+- [x] **Step 3: Implement** handlers, tester, audit constants, endpoints, routes, fake, Turkish labels.
+- [x] **Step 4: Run** the tests → PASS; `TranslationCoverageTests`, `DependencyInjectionTests` → PASS.
+- [x] **Step 5:** `tools/gen-api-types.sh`; `tools/lint.sh` → exit 0.
+- [x] **Step 6: Commit** `feat(email-settings): admin endpoints to save, test and switch the sender`.
 
 ### Task 4: Worker sends with the active panel settings
 
@@ -158,7 +158,7 @@
 - Cache rule: inside `CacheLifetime` no database query; after it, read only `Version`; reload the row and unprotect only when the version changed. Panel endpoint only when `IsActive` (a failed test on active settings never switches the sender; Global Constraints ruling), else `SmtpEndpoint.FromEnvironment(options.CurrentValue)` (read fresh on every call). An unprotect failure throws `InvalidOperationException("The stored SMTP password of the panel settings cannot be read.")` and is not cached. Thread-safe (one `SemaphoreSlim` for the refresh).
 - `IEmailSender` selection by `Email:Mode` stays in `DependencyInjection.cs`; Pickup never resolves the provider.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `No_active_row_uses_the_environment_values` (env host `"env.example"` → `Host == "env.example"`, `Socket == Auto` when `UseStartTls = false`).
   - `Activated_settings_are_used_after_the_cache_lifetime` (first call env; activate in the DB; call → still env; `factory.Clock.Advance(CacheLifetime)` → panel host, plain password).
   - `Use_environment_switches_back_after_the_cache_lifetime`.
@@ -166,10 +166,10 @@
   - `Unreadable_password_fails_each_send_without_caching` (Review Focus 4: raw SQL `password_protected = 'broken'` → `InvalidOperationException` whose message lacks `broken`; restore a valid value → next call after the lifetime succeeds; `GET /api/v1/admin/email-settings` → 200).
   - `Smtp_sender_uses_the_panel_sender_address` (active row pointing at `ScriptedSmtpServer` → `MAIL FROM:<panel address>`).
   - `Pickup_mode_ignores_active_panel_settings` (Mode Pickup, active row → `IEmailSender` resolves to `PickupFolderEmailSender`, `.eml` written, scripted server got no connection).
-- [ ] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*ActiveSmtpEndpointProviderTests"` → FAIL.
-- [ ] **Step 3: Implement** the provider, the sender change, DI.
-- [ ] **Step 4: Run** the new tests, `"*SmtpEmailSenderTimeoutTests"`, `"*EmailSenderTests"`, `"*WorkerServicesTests"` → PASS.
-- [ ] **Step 5:** `tools/lint.sh` → exit 0. **Commit** `feat(email-settings): the worker sends with the active panel settings`.
+- [x] **Step 2: Run** `dotnet test --project backend/tests/Proteone.Api.IntegrationTests --filter-class "*ActiveSmtpEndpointProviderTests"` → FAIL.
+- [x] **Step 3: Implement** the provider, the sender change, DI.
+- [x] **Step 4: Run** the new tests, `"*SmtpEmailSenderTimeoutTests"`, `"*EmailSenderTests"`, `"*WorkerServicesTests"` → PASS.
+- [x] **Step 5:** `tools/lint.sh` → exit 0. **Commit** `feat(email-settings): the worker sends with the active panel settings`.
 
 ### Task 5: Admin page "E-posta gönderimi" with its route and menu entry
 
@@ -183,7 +183,7 @@
 - Produces: `useEmailSettings()`, `useSaveEmailSettings()`, `useActivateEmailSettings()`, `useUseEnvironmentEmail()` (set the query data from the response), `useTestEmailSettings()` (invalidates the settings query). Query key `['admin', 'email-settings']`.
 - Produces: `export function EmailSendingPage()` with `PageHeader icon={ROUTE_META.adminEmailSending.icon}`; route id `adminEmailSending`, path `/admin/email-sending`.
 
-- [ ] **Step 1: Write the failing tests** (pattern of `LoginMethodPage.test.tsx`, `mockApi` + `renderRoute('/admin/email-sending')`):
+- [x] **Step 1: Write the failing tests** (pattern of `LoginMethodPage.test.tsx`, `mockApi` + `renderRoute('/admin/email-sending')`):
   - `shows_panel_status_with_last_test_and_env_button` (`isActive`, `lastTestSucceeded` → "Gönderim şu an: Panel ayarları (son test …, başarılı)" with `formatDateTime`; ".env ayarlarına dön" visible).
   - `google_shows_preset_server_read_only` ("Sunucu" `smtp.gmail.com` disabled, "Port" 587, "Güvenlik" STARTTLS).
   - `other_smtp_security_change_suggests_its_port` ("SSL/TLS" → port 465; "Yok" → 25).
@@ -194,10 +194,10 @@
   - `env_button_confirms_then_posts_use_environment` (confirm dialog text my call: "Gönderim .env ayarlarına dönsün mü? Panel ayarları silinmez.").
   - `admin_menu_lists_e_posta_gonderimi_under_sistem_ve_denetim`.
   - `pickup_mode_shows_the_file_banner` (`isPickup` → banner, my call: "Bu kurulum e-postaları dosyaya yazar (Pickup). Panel ve .env SMTP ayarları kullanılmaz.").
-- [ ] **Step 2: Run** `cd frontend && npx vitest run src/features/admin/email/EmailSendingPage.test.tsx` → FAIL.
-- [ ] **Step 3: Implement** with react-hook-form + zod and the bound fields of `src/shared/form`; provider as `RadioList`/`RadioListItem` (see `features/admin/users/DeliveryChoice.tsx`); `UnsavedChangesGuard`; one `SectionCard`; primary action "Kaydet", the other two secondary. Look up props with `npx astryx component <Name> --dense`. Google hint (my call): "Google hesabında iki adımlı doğrulama açık olmalı; Şifre alanına uygulama şifresini yazın."
-- [ ] **Step 4: Run** → PASS; `tools/lint.sh` → exit 0.
-- [ ] **Step 5: Commit** `feat(email-settings): admin page to set, test and switch the sender`.
+- [x] **Step 2: Run** `cd frontend && npx vitest run src/features/admin/email/EmailSendingPage.test.tsx` → FAIL.
+- [x] **Step 3: Implement** with react-hook-form + zod and the bound fields of `src/shared/form`; provider as `RadioList`/`RadioListItem` (see `features/admin/users/DeliveryChoice.tsx`); `UnsavedChangesGuard`; one `SectionCard`; primary action "Kaydet", the other two secondary. Look up props with `npx astryx component <Name> --dense`. Google hint (my call): "Google hesabında iki adımlı doğrulama açık olmalı; Şifre alanına uygulama şifresini yazın."
+- [x] **Step 4: Run** → PASS; `tools/lint.sh` → exit 0.
+- [x] **Step 5: Commit** `feat(email-settings): admin page to set, test and switch the sender`.
 
 ### Task 6: E2E, ui-qa, ADR-0045
 
@@ -206,10 +206,10 @@
 - Modify: `frontend/e2e/ui-qa.spec.ts` (add `'/admin/email-sending'` to the admin list); `tools/guide-screenshots.sh` only if it lists admin pages
 - Create: `docs/adr/0045-outgoing-mail-settings.md`; modify `docs/adr/README.md`, `proteone.md` §2 (Office 365 sending out of scope; outgoing SMTP set and tested in `/admin`, ADR-0045) and §19 (row "Giden posta ayarları")
 
-- [ ] **Step 1: Failing E2E** `admin_tests_and_activates_the_panel_sender_and_returns_to_env`: admin opens `/admin/email-sending`, sees the Pickup banner, chooses "Diğer SMTP", fills sender `no-reply@firma.com`, server `smtp.firma.local`, "Güvenlik" "Yok", empty "Kullanıcı", "Kaydet"; "Kullanıma al" is disabled; "Test maili gönder" → success message; `waitForEmail(adminEmail, 'giden posta ayarlarını denemek')` returns a mail with `From` `no-reply@firma.com`; "Kullanıma al" → status "Panel ayarları"; ".env ayarlarına dön" → confirm → status ".env ayarları", the sender field still `no-reply@firma.com`; `expectNoHorizontalScroll`. Menu group "Sistem ve denetim" lists "E-posta gönderimi".
-- [ ] **Step 2: Run** `E2E_PROJECTS=mobile-360 tools/e2e.sh email-sending.spec.ts` → fix what fails (first run against the real API in Pickup mode), then both viewports → PASS.
-- [ ] **Step 3:** ADR-0045 from `~/.claude/templates/adr-template.md` (status `accepted`, Deciders `Tugay İLTUŞ`, cite the commits): approach A (database row read per send, 10 s cache with version check), test before use by fingerprint, save of active settings tested first, `.env` fallback, Pickup rule, no clear-text password (write-only, Data Protection, redacted detail), timeout from the environment; alternatives B (write `deploy/.env`) and C (reloadable file on a volume) with why not; later: Office 365 through Graph `Mail.Send`. Index row; `proteone.md` lines; `tools/check-doc-paths.sh docs/adr/0045-outgoing-mail-settings.md proteone.md` → exit 0.
-- [ ] **Step 4: Commit** `feat(email-settings): admin menu entry, E2E and ADR-0045`.
-- [ ] **Step 5: Phase end:** `tools/test.sh`, `tools/e2e.sh`, `tools/ui-qa.sh` (zero problems), one whole-branch review; findings fixed; then the owner's merge question.
+- [x] **Step 1: Failing E2E** `admin_tests_and_activates_the_panel_sender_and_returns_to_env`: admin opens `/admin/email-sending`, sees the Pickup banner, chooses "Diğer SMTP", fills sender `no-reply@firma.com`, server `smtp.firma.local`, "Güvenlik" "Yok", empty "Kullanıcı", "Kaydet"; "Kullanıma al" is disabled; "Test maili gönder" → success message; `waitForEmail(adminEmail, 'giden posta ayarlarını denemek')` returns a mail with `From` `no-reply@firma.com`; "Kullanıma al" → status "Panel ayarları"; ".env ayarlarına dön" → confirm → status ".env ayarları", the sender field still `no-reply@firma.com`; `expectNoHorizontalScroll`. Menu group "Sistem ve denetim" lists "E-posta gönderimi".
+- [x] **Step 2: Run** `E2E_PROJECTS=mobile-360 tools/e2e.sh email-sending.spec.ts` → fix what fails (first run against the real API in Pickup mode), then both viewports → PASS.
+- [x] **Step 3:** ADR-0045 from `~/.claude/templates/adr-template.md` (status `accepted`, Deciders `Tugay İLTUŞ`, cite the commits): approach A (database row read per send, 10 s cache with version check), test before use by fingerprint, save of active settings tested first, `.env` fallback, Pickup rule, no clear-text password (write-only, Data Protection, redacted detail), timeout from the environment; alternatives B (write `deploy/.env`) and C (reloadable file on a volume) with why not; later: Office 365 through Graph `Mail.Send`. Index row; `proteone.md` lines; `tools/check-doc-paths.sh docs/adr/0045-outgoing-mail-settings.md proteone.md` → exit 0.
+- [x] **Step 4: Commit** `feat(email-settings): admin menu entry, E2E and ADR-0045`.
+- [x] **Step 5: Phase end:** `tools/test.sh`, `tools/e2e.sh`, `tools/ui-qa.sh` (zero problems), one whole-branch review; findings fixed; then the owner's merge question.
 
 Docs that need a line after this lands (only on request): `capabilities.md` (admin email sending, endpoints, `email_settings`), `README.md` feature list, `SECURITY.md` (SMTP password in the database, protected), `docs/operations.md` (operator note: `.env` values are the fallback; Pickup ignores the panel), user guide admin page.
