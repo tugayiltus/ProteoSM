@@ -7,4 +7,8 @@ import {proteosmSettings} from './proteosm.settings';
 export const proteosmTheme = defineTheme({
   extends: proteosmSettings,
   name: 'proteosm',
+  tokens: {
+    // Neutral's own value is about 1.5:1 on a white card; a field edge needs 3:1 (WCAG 2.2, 1.4.11).
+    '--color-border-control': ['#848484', '#777777'],
+  },
 });
